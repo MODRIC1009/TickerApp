@@ -325,7 +325,22 @@ The goal is to keep the financial calculations deterministic, testable, and inde
 
 TickerApp began as a Python/Streamlit ticker analytics project based on a static 1,591-ticker dataset. The project has since been rebuilt into a modular TypeScript monorepo with provider abstraction, reusable quantitative analytics, strategy/backtesting infrastructure, portfolio intelligence, AI/research foundations, and a Next.js product layer.
 
-The old Python application and historical artifacts may remain in repository history for provenance; the TypeScript monorepo is the current product architecture.
+The old Python application, static dataset, documentation, and early portfolio module are preserved in [legacy/streamlit](legacy/streamlit/README.md). They are an archive, not the active website. The repository root runs the single TypeScript application through `npm run dev`, `npm run build`, and `npm start`.
+
+### Phase branch consolidation
+
+All phase branches are consolidated into `main`; they are retained as historical milestones. Continue new development from `main` instead of treating each phase as a separate project.
+
+| Branch group | Integration decision |
+| --- | --- |
+| `codex/ticker-phase-01-foundation-v2` through `codex/ticker-phase-06-product-experience` | Phase 6 contains phases 1–5. Its final tree (`8ebfc12`) exactly matches the existing main squash (`53c76d0`). Retain the newer main implementation and join the original history. |
+| `fix/phase6-production-hardening` | Its final tree (`8294ea4`) exactly matches main's squash (`aac5ca0`). Retain later caching, discovery, and portfolio improvements. |
+| `fix/phase6-runtime-issues`, `fix/phase6-search-quality` | Earlier search, exchange, dependency, and portfolio fixes are superseded by the subsequent hardening and current global directory/private portfolio implementation. Preserve their history without restoring obsolete versions. |
+| `fix/global-search-catalog-fallback`, `fix/production-hardening`, `fix/runtime-errors-search-portfolio` | Already ancestors of main. |
+| `fix/ai-research-timeout-body` | Response-body timeout and deferred risk effect already present; incorporate the additional aborted-signal check and cover non-AbortError transport failures. |
+| `codex/ticker-flagship`, `codex/ticker-phase-01-foundation` | These share the early Python portfolio work. Preserve the module, tests, and retired workflow in the legacy archive; the current application uses the TypeScript analytics and portfolio packages. |
+
+The merge intentionally preserves current main on overlapping files: replaying old phase snapshots would undo subsequent fixes. The original commits remain reachable through main's consolidated ancestry.
 
 ---
 

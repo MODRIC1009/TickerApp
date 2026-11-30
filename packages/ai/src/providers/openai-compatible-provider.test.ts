@@ -204,7 +204,7 @@ describe("OpenAICompatibleProvider", () => {
     ).toHaveBeenCalledOnce();
   });
 
-  it("keeps the timeout active while reading the response body", async () => {
+  it.each(["AbortError", "TypeError"])("keeps the body timeout active when transport rejects with %s", async (errorName) => {
     const fetchMock = vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(async (_input, init) => {
@@ -231,7 +231,7 @@ describe("OpenAICompatibleProvider", () => {
                   reject(
                     new DOMException(
                       "The operation was aborted.",
-                      "AbortError",
+                      errorName,
                     ),
                   );
                 },

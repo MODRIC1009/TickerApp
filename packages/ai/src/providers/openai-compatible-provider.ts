@@ -210,6 +210,7 @@ export class OpenAICompatibleProvider implements AIResearchProvider {
           (await response.json()) as ChatCompletionResponse;
       } catch (error) {
         const timedOut =
+          controller.signal.aborted ||
           error instanceof Error &&
           error.name === "AbortError";
 
@@ -307,6 +308,7 @@ export class OpenAICompatibleProvider implements AIResearchProvider {
       }
 
       const timedOut =
+        controller.signal.aborted ||
         error instanceof Error &&
         error.name === "AbortError";
 
