@@ -9,10 +9,6 @@ export default defineConfig({
   },
   test: {
     pool: "threads",
-    poolOptions: {
-      threads: {
-        singleThread: true,
-      },
-    },
+    maxWorkers: 1,
   },
 });

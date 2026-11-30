@@ -4,10 +4,34 @@ import type {
   Quote,
 } from "@tickerapp/shared";
 
+export interface ResearchFundamentalFact {
+  label: string;
+  value: number;
+  unit: string;
+  periodStart?: string;
+  periodEnd: string;
+  filed: string;
+  form: string;
+  sourceUrl: string;
+}
+
+export interface ResearchFundamentals {
+  provider: "SEC EDGAR";
+  companyName?: string;
+  cik?: string;
+  sourceUrl?: string;
+  retrievedAt: string;
+  facts: ResearchFundamentalFact[];
+  limitation?: string;
+}
+
 export interface ResearchInput {
   instrument: Instrument;
   quote?: Quote;
   metrics?: FinancialMetrics;
+  fundamentals?: ResearchFundamentals;
+  /** Computed by the server; never accepted as verified browser evidence. */
+  riskEvidence?: { result: unknown; provenance: unknown };
   question?: string;
 }
 
@@ -61,8 +85,8 @@ export interface AIResearchProvider {
   readonly capabilities: AIProviderCapabilities;
 
   research(
-  request: AIResearchRequest,
-): Promise<ResearchResult>;
+    request: AIResearchRequest,
+  ): Promise<ResearchResult>;
 
   healthCheck(): Promise<AIProviderHealth>;
 }

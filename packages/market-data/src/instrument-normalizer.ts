@@ -63,9 +63,12 @@ export function normalizeProviderInstrument(
 
   const exchangeResolution =
     resolveExchange(providerExchangeId);
+  const resolved = exchangeResolution.confidence === "unknown" && input.exchange
+    ? resolveExchange(input.exchange)
+    : exchangeResolution;
 
   const countryCode =
-    exchangeResolution.countryCode ||
+    resolved.countryCode ||
     normalizeCountryCode(
       input.countryCode,
     );
@@ -76,7 +79,7 @@ export function normalizeProviderInstrument(
       input.name?.trim() ||
       symbol,
     exchangeId:
-      exchangeResolution.exchangeId,
+      resolved.exchangeId,
     countryCode,
     currency:
       input.currency?.trim().toUpperCase() ||

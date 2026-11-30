@@ -2,7 +2,27 @@
 
 A full-stack **global equity intelligence and quantitative analytics platform** built as a TypeScript monorepo. TickerApp combines market-data ingestion, reusable analytics, portfolio intelligence, strategy/backtesting tools, quantitative risk scoring, and a Next.js product experience.
 
-> **Status:** Phase 6 is complete on `main`, with production hardening for search, market-data caching, provider rate limits, portfolio initialization, and regression coverage.
+> **Status:** Working local release with global directory discovery, provider-backed company profiles, quantitative risk, private browser portfolios, and grounded AI research. Public launch still requires hosting, suitable market-data entitlements, and a reachable AI provider. See the release notes below before deploying.
+
+## Release operation
+
+Use Node.js 24 and run `npm ci`, `npm test`, `npm run lint`, `npm run typecheck`, then `npm run build`. Start the production server with `npm start` (default port 3000). For local development use `npm run dev`.
+
+Copy [the environment template](apps/web/.env.example) to `apps/web/.env.local`. Set `MARKET_DATA_PROVIDER=twelve-data` and the server-only `TWELVE_DATA_API_KEY` for real data. Directory coverage is not a guarantee that your plan includes quotes, historical prices, or profiles for every listing. Never expose API keys through `NEXT_PUBLIC_` variables.
+
+- **Discovery:** `/markets` searches the provider's global reference directory and keeps exchange-qualified symbols. It explicitly labels fallback coverage if the directory is unavailable. Company profiles load on demand to save credits.
+- **Risk:** risk scores are model outputs, not official ratings. Benchmark returns are paired by observation period. Missing USD liquidity conversions remain unknown. Backtests report return percentages and percentage drawdowns separately from monetary losses; closed-trade counts exclude open positions.
+- **Portfolios:** the current `/portfolio` saves holdings privately in that browser, with JSON backup/import and on-demand analysis. Values remain grouped by currency; no invented FX conversion or covariance-adjusted portfolio risk is presented. There are no accounts or cross-device sync. The legacy shared-memory portfolio service is disabled in production.
+- **AI:** configure `AI_PROVIDER`, `AI_BASE_URL` (OpenAI-compatible endpoint), `AI_API_KEY`, and `AI_MODEL`. `demo-ai` is illustrative. A localhost Ollama endpoint is suitable only when reachable from the application server; it does not move to a cloud host with your code. Research uses server-verified instrument/quote data, calculated risk, and available SEC facts. Repeated identical requests share a five-minute process cache. Generated text still needs evaluation; schema validation is not factual verification. SEC enrichment currently covers verified US listings only.
+- **Provider limits:** quote/history caching, request coalescing, cooldowns, and slower background polling reduce consumption. They cannot increase the provider's minute/daily allowance. Daily exhaustion waits until the next UTC day. Directory refresh failures back off and expose stale/fallback status.
+
+### Public launch requirements
+
+The application needs a Node.js host; static-only hosting cannot run these API routes. Configure runtime secrets on the host, build from the monorepo root, and use `npm start`. Put HTTPS and a reverse proxy or managed ingress in front of a self-hosted server. Configure ingress request/body limits and per-client abuse protection before opening paid AI endpoints to the public. The built-in request budgets and caches are process-local; multiple instances require a shared quota/cache service to enforce an account-wide provider budget.
+
+Choose a hosted AI model and evaluate latency and answer quality against representative questions before promising fast responses. The local model tested during this release took roughly 86 seconds for a research answer. Confirm Twelve Data plan coverage and permission to display/redistribute market data to public visitors. Provision persistent authenticated storage if adding account-based portfolios; the current browser-local design intentionally does not provide that feature.
+
+GitHub Actions runs type checking, lint, tests, and the production build. Keep the previous Git commit available for rollback. A successful local build is not evidence that a deployment or its live credentials work; verify directory → listing → quote/history/risk → portfolio analysis → AI on the deployed URL.
 
 ## Product vision
 

@@ -24,6 +24,8 @@ export type RiskEngineInput = {
 
   returns?: number[] | null;
   benchmarkReturns?: number[] | null;
+  /** Asset returns paired by date with benchmarkReturns, when available. */
+  benchmarkAssetReturns?: number[] | null;
 
   currentPrice?: number | null;
   previousPeakPrice?: number | null;
@@ -909,13 +911,13 @@ export function calculateRisk(
    */
   const correlationValue =
     correlation(
-      returns,
+      input.benchmarkAssetReturns ?? returns,
       benchmarkReturns,
     );
 
   const calculatedBeta =
     calculateBeta(
-      returns,
+      input.benchmarkAssetReturns ?? returns,
       benchmarkReturns,
     );
 

@@ -48,6 +48,7 @@ export interface MarketDataProvider {
   getInstrument(symbol: string): Promise<Instrument | null>;
 
   getQuote(symbol: string): Promise<Quote | null>;
+  getCompanyProfile?(symbol: string): Promise<{ name: string; description: string; sector?: string; industry?: string; website?: string }>;
 
   getHistoricalPrices(
     request: HistoricalPriceRequest,

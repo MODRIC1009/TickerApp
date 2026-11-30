@@ -155,7 +155,7 @@ export function ResearchWorkspace() {
               </span>
 
               <span className="rounded-full border border-border-subtle bg-surface-hover px-2.5 py-1.5 text-[9px] font-medium uppercase tracking-[0.12em] text-muted">
-                Live data
+                Provider data
               </span>
             </div>
           </div>

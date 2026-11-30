@@ -81,6 +81,15 @@ function errorMessage(
 export function getMarketDataErrorStatus(
   error: unknown,
 ): number {
+  if (typeof error === "object" && error !== null && "code" in error) {
+    switch (error.code) {
+      case "rate_limited": return 429;
+      case "invalid_request": return 400;
+      case "not_found": return 404;
+      case "provider_unavailable": return 503;
+      case "provider_error": return 502;
+    }
+  }
   const message =
     errorMessage(error).toLowerCase();
 
@@ -136,6 +145,7 @@ function getMarketDataErrorCode(
   if (status === 503) {
     return "provider_unavailable";
   }
+  if (status === 502) return "provider_error";
 
   return "internal_error";
 }

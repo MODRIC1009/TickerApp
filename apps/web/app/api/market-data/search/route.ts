@@ -118,6 +118,7 @@ function cacheAndRespond(
   >,
   extraHeaders: Record<string, string> = {},
 ) {
+  if (searchCache.size >= 500) searchCache.delete(searchCache.keys().next().value!);
   searchCache.set(cacheKey, {
     results,
     expiresAt:

@@ -14,16 +14,16 @@ const metrics = [
       "Explore supported securities, exchanges, and global market regions.",
   },
   {
-    label: "Live Quotes",
-    value: "ACTIVE",
-    change: "REAL-TIME",
+    label: "Market Quotes",
+    value: "ON DEMAND",
+    change: "PROVIDER DATA",
     changeType: "positive" as const,
     description:
       "Current quotes supplied by the configured market-data provider.",
   },
   {
     label: "AI Research",
-    value: "READY",
+    value: "RESEARCH",
     change: "INTELLIGENCE",
     changeType: "positive" as const,
     description:
@@ -45,8 +45,8 @@ const capabilityCards = [
     title: "Discover",
     description:
       "Search securities, explore markets, and inspect current provider-backed information.",
-    href: "/",
-    action: "Market Overview",
+    href: "/markets",
+    action: "Explore Global Directory",
   },
   {
     number: "02",

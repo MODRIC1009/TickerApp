@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
@@ -13,7 +14,7 @@
     "@tickerapp/market-data": "0.1.0",
     "@tickerapp/portfolio": "0.1.0",
     "@tickerapp/shared": "0.1.0",
-    "next": "16.3.8",
+    "next": "16.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "recharts": "^3.2.1"
@@ -25,7 +26,7 @@
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
     "eslint": "^9.35.0",
-    "eslint-config-next": "16.3.4",
+    "eslint-config-next": "16.4.6",
     "typescript": "^5.9.2"
   }
 }

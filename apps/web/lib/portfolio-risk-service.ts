@@ -1,9 +1,7 @@
 import type { Position } from "@tickerapp/portfolio";
 
-import {
-  calculateRisk,
-  type RiskResult,
-} from "@/lib/risk-api";
+import type { RiskResult } from "@/lib/risk-api";
+import { getRiskAnalysis } from "@/lib/risk-service";
 
 export type PortfolioRiskPosition = {
   symbol: string;
@@ -167,10 +165,7 @@ export async function getPortfolioRiskAnalysis(
             position.instrument.symbol.trim().toUpperCase();
 
           try {
-            const risk =
-              await calculateRisk({
-                symbol,
-              });
+            const { result: risk } = await getRiskAnalysis(symbol);
 
             return {
               symbol,

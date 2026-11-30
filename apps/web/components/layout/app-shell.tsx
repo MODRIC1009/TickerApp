@@ -12,6 +12,7 @@ interface AppShellProps {
 }
 
 const mobileNavigation = [
+  { label: "Markets", href: "/markets", icon: <span aria-hidden="true">◎</span> },
   {
     label: "Overview",
     href: "/",

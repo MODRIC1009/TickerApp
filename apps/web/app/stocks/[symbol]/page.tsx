@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { RiskScorePanel } from "@/components/analytics/risk-score-panel";
 import { PriceHistoryChart } from "@/components/market-data/price-history-chart";
+import { CompanyProfile } from "@/components/market-data/company-profile";
 import { StockResearchPanel } from "@/components/research/stock-research-panel";
 import { StrategyLab } from "@/components/strategy/strategy-lab";
 import { getMarketDataService } from "@/lib/market-data";
@@ -193,9 +194,7 @@ export default async function StockPage({
 
   const start = new Date(today);
 
-  start.setFullYear(
-    start.getFullYear() - 1,
-  );
+  start.setUTCDate(start.getUTCDate() - 365);
 
   const startDate = start
     .toISOString()
@@ -309,7 +308,7 @@ export default async function StockPage({
                     className="h-1.5 w-1.5 rounded-full bg-accent"
                     aria-hidden="true"
                   />
-                  Live quote
+                  Provider quote
                 </span>
               ) : (
                 <span className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.1em] text-warning">
@@ -441,6 +440,7 @@ export default async function StockPage({
         />
       </section>
 
+      <CompanyProfile key={symbol} symbol={symbol} />
       <section className="mt-6 grid gap-6 xl:grid-cols-[1.5fr_1fr]">
         <div className="rounded-xl border border-border bg-surface">
           <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-4">
@@ -519,7 +519,7 @@ export default async function StockPage({
             <ScoreRow label="Financial Health" />
 
             <ScoreRow
-              label="Risk"
+              label="Resilience (100 − risk)"
               value={
                 riskAnalysis
                   ? Math.max(

@@ -56,6 +56,9 @@ function createDefaultPortfolio(
 }
 
 export function getPortfolioService(): PortfolioService {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Shared in-memory portfolios are disabled in production. Use the private portfolio workspace.");
+  }
   if (!portfolioService) {
     portfolioService = createPortfolioService({
       fxService: getFxService(),

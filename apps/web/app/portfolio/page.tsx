@@ -1,6 +1,5 @@
 
-import { PortfolioWorkspace } from "@/components/portfolio/portfolio-workspace";
-import { PortfolioRiskPanel } from "@/components/portfolio/portfolio-risk-panel";
+import { PrivatePortfolioWorkspace } from "@/components/portfolio/private-portfolio-workspace";
 
 export default function PortfolioPage() {
   return (
@@ -21,8 +20,7 @@ export default function PortfolioPage() {
       </section>
 
       <div className="space-y-6">
-        <PortfolioWorkspace />
-        <PortfolioRiskPanel />
+        <PrivatePortfolioWorkspace />
       </div>
     </div>
   );

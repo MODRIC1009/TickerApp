@@ -17,8 +17,15 @@ import {
   normalizeProviderInstrument,
 } from "../instrument-normalizer";
 import { GLOBAL_INSTRUMENTS } from "../instrument-catalog";
+import { resolveExchange } from "../exchange-resolution";
+
+function listingParams(value: string): Record<string, string> {
+  const [symbol, exchange] = value.trim().toUpperCase().split(":");
+  return { symbol, ...(exchange ? (/^[A-Z0-9]{4}$/.test(exchange) ? { mic_code: exchange } : { exchange }) : {}) };
+}
 
 interface TwelveDataResponse {
+  code?: number;
   status?: string;
   message?: string;
 }
@@ -92,6 +99,7 @@ const SEARCH_CACHE_TTL_MS = 5 * 60_000;
 const QUOTE_CACHE_TTL_MS = 60_000;
 const HISTORICAL_CACHE_TTL_MS = 6 * 60 * 60_000;
 const STALE_CACHE_MAX_AGE_MS = 24 * 60 * 60_000;
+const MAX_CACHE_ENTRIES = 2000;
 
 export class TwelveDataProvider
   implements MarketDataProvider
@@ -162,6 +170,7 @@ export class TwelveDataProvider
           Accept: "application/json",
         },
         cache: "no-store",
+        signal: AbortSignal.timeout(15_000),
       });
     } catch (error) {
       throw new MarketDataError(
@@ -177,12 +186,12 @@ export class TwelveDataProvider
     if (response.status === 429) {
       this.rateLimitedUntil = Math.max(
         this.rateLimitedUntil,
-        Date.now() + 61_000,
+        Date.now() + this.retryDelay(response.headers.get("Retry-After")),
       );
 
       throw new MarketDataError(
         "rate_limited",
-        "Twelve Data API rate limit exceeded. Cached market data will be used when available; the provider quota resets every minute.",
+        "Twelve Data API quota exceeded. Cached market data will be used when available. Minute quotas reset each minute; daily quotas reset at midnight UTC.",
         {
           providerId: this.id,
         },
@@ -203,6 +212,15 @@ export class TwelveDataProvider
       (await response.json()) as T;
 
     if (data.status === "error") {
+      if (data.code === 429) {
+        const daily = /daily|per day|a day/i.test(data.message ?? "");
+        const now = new Date();
+        const reset = daily
+          ? Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)
+          : Date.now() + 61_000;
+        this.rateLimitedUntil = Math.max(this.rateLimitedUntil, reset);
+        throw new MarketDataError("rate_limited", data.message ?? "Twelve Data quota exceeded.", { providerId: this.id });
+      }
       throw new MarketDataError(
         "provider_error",
         data.message ??
@@ -267,7 +285,11 @@ export class TwelveDataProvider
       params,
     )
       .then((value) => {
-        this.rateLimitedUntil = 0;
+        // A concurrent success must not erase a quota cooldown.
+        if (this.cache.size >= MAX_CACHE_ENTRIES) {
+          const oldest = this.cache.keys().next().value;
+          if (oldest !== undefined) this.cache.delete(oldest);
+        }
         this.cache.set(cacheKey, {
           value,
           expiresAt:
@@ -392,32 +414,31 @@ export class TwelveDataProvider
   ): Promise<Instrument | null> {
     const normalizedSymbol =
       symbol.trim().toUpperCase();
+    const [ticker, listing] = normalizedSymbol.split(":");
+    const listingExchange = listing ? resolveExchange(listing).exchangeId : undefined;
 
     const catalogInstrument =
       GLOBAL_INSTRUMENTS.find(
         (instrument) =>
           instrument.symbol.toUpperCase() ===
-          normalizedSymbol,
+          ticker && (!listing || instrument.exchangeId === listingExchange),
       );
 
     if (catalogInstrument) {
-      return catalogInstrument;
+      return listing ? { ...catalogInstrument, symbol: normalizedSymbol } : catalogInstrument;
     }
 
     const results =
       await this.searchInstruments(
-        normalizedSymbol,
+        ticker,
       );
 
-    return (
-      results.find(
+    const match = results.find(
         (result) =>
           result.instrument.symbol.toUpperCase() ===
-          normalizedSymbol,
-      )?.instrument ??
-      results[0]?.instrument ??
-      null
-    );
+          ticker && (!listing || result.instrument.metadata?.source?.providerExchangeId?.toUpperCase() === listing || (listingExchange !== "unknown" && result.instrument.exchangeId === listingExchange)),
+      )?.instrument;
+    return match ? (listing ? { ...match, symbol: normalizedSymbol } : match) : null;
   }
 
   async getQuote(
@@ -432,7 +453,7 @@ export class TwelveDataProvider
         QUOTE_CACHE_TTL_MS,
         "/quote",
         {
-          symbol: normalizedSymbol,
+          ...listingParams(normalizedSymbol),
         },
       );
 
@@ -452,6 +473,7 @@ export class TwelveDataProvider
 
     return {
       symbol: response.symbol,
+      ...(response.currency ? { currency: response.currency } : {}),
       price,
       change:
         this.toNumber(
@@ -485,7 +507,7 @@ export class TwelveDataProvider
         HISTORICAL_CACHE_TTL_MS,
         "/time_series",
         {
-          symbol: request.symbol.trim(),
+          ...listingParams(request.symbol),
           interval:
             this.mapInterval(
               request.interval,
@@ -559,7 +581,7 @@ export class TwelveDataProvider
   async healthCheck(): Promise<MarketDataProviderHealth> {
     try {
       await this.cachedRequest<TwelveDataQuoteResponse>(
-        "health:AAPL",
+        "quote:AAPL",
         QUOTE_CACHE_TTL_MS,
         "/quote",
         {
@@ -587,6 +609,14 @@ export class TwelveDataProvider
     }
   }
 
+  async getCompanyProfile(symbol: string) {
+    const response = await this.cachedRequest<TwelveDataResponse & { name?: string; description?: string; sector?: string; industry?: string; website?: string }>(
+      `profile:${symbol.trim().toUpperCase()}`, 86_400_000, "/profile", listingParams(symbol),
+    );
+    if (!response.description?.trim()) throw new MarketDataError("not_found", "No company description is available for this listing.", { providerId: this.id });
+    return { name: response.name ?? symbol, description: response.description, sector: response.sector, industry: response.industry, website: response.website };
+  }
+
   async listExchanges(): Promise<Exchange[]> {
     throw new Error(
       "Twelve Data exchange listing is not implemented yet.",
@@ -606,6 +636,13 @@ export class TwelveDataProvider
       case "5m":
         return "5min";
     }
+  }
+
+  private retryDelay(value: string | null): number {
+    if (!value) return 61_000;
+    const seconds = Number(value);
+    const delay = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(value) - Date.now();
+    return Number.isFinite(delay) && delay > 0 ? Math.min(delay, 86_400_000) : 61_000;
   }
 
   private toNumber(

@@ -435,8 +435,11 @@ export function StockResearchPanel({
             </div>
 
             <div className="px-5 py-6">
-              <div className="whitespace-pre-wrap text-sm leading-7 text-muted-strong">
-                {answer}
+              <div className="space-y-3 text-sm leading-7 text-muted-strong">
+                {answer.split("\n").filter(Boolean).map((line, index) =>
+                  line.startsWith("## ") ? <h3 key={index} className="pt-3 text-base font-semibold text-foreground">{line.slice(3)}</h3>
+                    : <p key={index}>{line.startsWith("- ") ? `• ${line.slice(2)}` : line}</p>,
+                )}
               </div>
             </div>
 

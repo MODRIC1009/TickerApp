@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-import type { StrategyInput } from "@tickerapp/analytics";
+import type { StrategyInput, BacktestResult as EngineBacktestResult } from "@tickerapp/analytics";
 
 interface StrategyLabProps {
   symbol: string;
@@ -23,8 +23,8 @@ type BacktestResult = {
 };
 
 type BacktestResponse = {
-  result?: BacktestResult;
-  error?: string;
+  result?: EngineBacktestResult;
+  error?: string | { message?: string };
 };
 
 const strategies: {
@@ -212,12 +212,16 @@ export function StrategyLab({
         !payload.result
       ) {
         throw new Error(
-          payload.error ??
+          (typeof payload.error === "string" ? payload.error : payload.error?.message) ??
             "Backtest request failed.",
         );
       }
 
-      setResult(payload.result);
+      setResult({
+        ...payload.result.summary,
+        totalReturn: payload.result.summary.totalReturn * 100,
+        maxDrawdown: payload.result.summary.maxDrawdownPercent,
+      });
     } catch (requestError) {
       setResult(null);
 
@@ -695,7 +699,7 @@ export function StrategyLab({
                 />
 
                 <ResultCard
-                  label="Trades"
+                  label="Closed trades"
                   value={result.tradeCount.toLocaleString(
                     "en-US",
                   )}
@@ -763,7 +767,7 @@ export function StrategyLab({
                     />
 
                     <DetailRow
-                      label="Trade count"
+                      label="Closed trade count"
                       value={result.tradeCount.toLocaleString(
                         "en-US",
                       )}

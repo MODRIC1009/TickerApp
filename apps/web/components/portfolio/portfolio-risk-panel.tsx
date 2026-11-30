@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -110,11 +109,7 @@ export function PortfolioRiskPanel() {
     async (signal?: AbortSignal) => {
       setError(null);
 
-      if (analysis === null) {
-        setLoading(true);
-      } else {
-        setRefreshing(true);
-      }
+      setRefreshing(true);
 
       try {
         const result = await getPortfolioRisk(portfolioId, {
@@ -141,13 +136,17 @@ export function PortfolioRiskPanel() {
         }
       }
     },
-    [analysis],
+    [],
   );
 
   useEffect(() => {
     const controller = new AbortController();
 
-    void loadRisk(controller.signal);
+    queueMicrotask(() => {
+      if (!controller.signal.aborted) {
+        void loadRisk(controller.signal);
+      }
+    });
 
     return () => {
       controller.abort();

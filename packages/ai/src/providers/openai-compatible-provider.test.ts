@@ -82,31 +82,186 @@ describe("OpenAICompatibleProvider", () => {
   });
 
   it("maps network failures to provider_unavailable", async () => {
-  vi
-    .spyOn(globalThis, "fetch")
-    .mockRejectedValue(
-      new Error("Network connection failed"),
-    );
+    vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(
+        new Error("Network connection failed"),
+      );
 
-  const provider =
-    new OpenAICompatibleProvider(
-      config,
-    );
+    const provider =
+      new OpenAICompatibleProvider(
+        config,
+      );
 
-  await expect(
-    provider.research({
-      input,
-      prompt: "Research AAPL.",
-    }),
-  ).rejects.toMatchObject({
-    code: "provider_unavailable",
-    providerId:
-      "openai-compatible",
+    await expect(
+      provider.research({
+        input,
+        prompt: "Research AAPL.",
+      }),
+    ).rejects.toMatchObject({
+      code: "provider_unavailable",
+      providerId:
+        "openai-compatible",
+    });
   });
-});
 
-it("passes an abort signal to fetch and supports a custom timeout", async () => {
-  const fetchMock =
+  it("passes an abort signal to fetch and supports a custom timeout", async () => {
+    const fetchMock =
+      vi
+        .spyOn(globalThis, "fetch")
+        .mockImplementation(
+          async (
+            _input,
+            init,
+          ) => {
+            expect(
+              init?.signal,
+            ).toBeInstanceOf(
+              AbortSignal,
+            );
+
+            return new Response(
+              JSON.stringify({
+                choices: [
+                  {
+                    message: {
+                      content:
+                        JSON.stringify({
+                          thesis:
+                            "Test thesis.",
+                          bullCase: [
+                            "Test bull case",
+                          ],
+                          bearCase: [
+                            "Test bear case",
+                          ],
+                          catalysts: [
+                            "Test catalyst",
+                          ],
+                          risks: [
+                            "Test risk",
+                          ],
+                          sections: [
+                            {
+                              title:
+                                "Test Section",
+                              summary:
+                                "Test summary.",
+                              keyPoints: [
+                                "Test point",
+                              ],
+                            },
+                          ],
+                          evidence: [
+                            {
+                              source:
+                                "Test source",
+                              claim:
+                                "Test claim",
+                              relevance:
+                                "high",
+                            },
+                          ],
+                          confidence:
+                            "low",
+                          limitations: [
+                            "Test limitation",
+                          ],
+                        }),
+                    },
+                  },
+                ],
+              }),
+              {
+                status: 200,
+                headers: {
+                  "content-type":
+                    "application/json",
+                },
+              },
+            );
+          },
+        );
+
+    const provider =
+      new OpenAICompatibleProvider({
+        ...config,
+        timeoutMs: 1_000,
+      });
+
+    const result =
+      await provider.research({
+        input,
+        prompt: "Research AAPL.",
+      });
+
+    expect(
+      result.thesis,
+    ).toBe("Test thesis.");
+
+    expect(
+      fetchMock,
+    ).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the timeout active while reading the response body", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async (_input, init) => {
+        const response = new Response("{}", {
+          status: 200,
+          headers: {
+            "content-type": "application/json",
+          },
+        });
+
+        vi.spyOn(response, "json").mockImplementation(
+          () =>
+            new Promise((_, reject) => {
+              const signal = init?.signal;
+
+              if (!signal) {
+                reject(new Error("Abort signal was not provided."));
+                return;
+              }
+
+              signal.addEventListener(
+                "abort",
+                () => {
+                  reject(
+                    new DOMException(
+                      "The operation was aborted.",
+                      "AbortError",
+                    ),
+                  );
+                },
+                { once: true },
+              );
+            }),
+        );
+
+        return response;
+      });
+
+    const provider = new OpenAICompatibleProvider({
+      ...config,
+      timeoutMs: 10,
+    });
+
+    await expect(
+      provider.research({
+        input,
+        prompt: "Research AAPL.",
+      }),
+    ).rejects.toMatchObject({
+      code: "provider_unavailable",
+      providerId: "openai-compatible",
+    });
+
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("maps an aborted request to provider_unavailable", async () => {
     vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(
@@ -114,155 +269,57 @@ it("passes an abort signal to fetch and supports a custom timeout", async () => 
           _input,
           init,
         ) => {
-          expect(
-            init?.signal,
-          ).toBeInstanceOf(
-            AbortSignal,
-          );
+          return new Promise<
+            Response
+          >((_, reject) => {
+            const signal =
+              init?.signal;
 
-          return new Response(
-            JSON.stringify({
-              choices: [
-                {
-                  message: {
-                    content:
-                      JSON.stringify({
-                        thesis:
-                          "Test thesis.",
-                        bullCase: [
-                          "Test bull case",
-                        ],
-                        bearCase: [
-                          "Test bear case",
-                        ],
-                        catalysts: [
-                          "Test catalyst",
-                        ],
-                        risks: [
-                          "Test risk",
-                        ],
-                        sections: [
-                          {
-                            title:
-                              "Test Section",
-                            summary:
-                              "Test summary.",
-                            keyPoints: [
-                              "Test point",
-                            ],
-                          },
-                        ],
-                        evidence: [
-                          {
-                            source:
-                              "Test source",
-                            claim:
-                              "Test claim",
-                            relevance:
-                              "high",
-                          },
-                        ],
-                        confidence:
-                          "low",
-                        limitations: [
-                          "Test limitation",
-                        ],
-                      }),
-                  },
-                },
-              ],
-            }),
-            {
-              status: 200,
-              headers: {
-                "content-type":
-                  "application/json",
+            if (!signal) {
+              reject(
+                new Error(
+                  "Abort signal was not provided.",
+                ),
+              );
+
+              return;
+            }
+
+            signal.addEventListener(
+              "abort",
+              () => {
+                reject(
+                  new DOMException(
+                    "The operation was aborted.",
+                    "AbortError",
+                  ),
+                );
               },
-            },
-          );
+              {
+                once: true,
+              },
+            );
+          });
         },
       );
 
-  const provider =
-    new OpenAICompatibleProvider({
-      ...config,
-      timeoutMs: 1_000,
+    const provider =
+      new OpenAICompatibleProvider({
+        ...config,
+        timeoutMs: 5,
+      });
+
+    await expect(
+      provider.research({
+        input,
+        prompt: "Research AAPL.",
+      }),
+    ).rejects.toMatchObject({
+      code: "provider_unavailable",
+      providerId:
+        "openai-compatible",
     });
-
-  const result =
-    await provider.research({
-      input,
-      prompt: "Research AAPL.",
-    });
-
-  expect(
-    result.thesis,
-  ).toBe("Test thesis.");
-
-  expect(
-    fetchMock,
-  ).toHaveBeenCalledOnce();
-});
-
-it("maps an aborted request to provider_unavailable", async () => {
-  vi
-    .spyOn(globalThis, "fetch")
-    .mockImplementation(
-      async (
-        _input,
-        init,
-      ) => {
-        return new Promise<
-          Response
-        >((_, reject) => {
-          const signal =
-            init?.signal;
-
-          if (!signal) {
-            reject(
-              new Error(
-                "Abort signal was not provided.",
-              ),
-            );
-
-            return;
-          }
-
-          signal.addEventListener(
-            "abort",
-            () => {
-              reject(
-                new DOMException(
-                  "The operation was aborted.",
-                  "AbortError",
-                ),
-              );
-            },
-            {
-              once: true,
-            },
-          );
-        });
-      },
-    );
-
-  const provider =
-    new OpenAICompatibleProvider({
-      ...config,
-      timeoutMs: 5,
-    });
-
-  await expect(
-    provider.research({
-      input,
-      prompt: "Research AAPL.",
-    }),
-  ).rejects.toMatchObject({
-    code: "provider_unavailable",
-    providerId:
-      "openai-compatible",
   });
-});
 
   it("sends the generated prompt to the chat completions endpoint", async () => {
     const fetchMock =

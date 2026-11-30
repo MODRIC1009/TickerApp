@@ -1,6 +1,61 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { TwelveDataProvider } from "./twelve-data-provider";
+
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+describe("Twelve Data quota handling", () => {
+  it("preserves the requested listing in provider calls and instrument identity", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ symbol: "AAPL", close: "200", currency: "USD" })));
+    vi.stubGlobal("fetch", fetchMock);
+    const provider = new TwelveDataProvider({ apiKey: "test" });
+    expect(await provider.getInstrument("AAPL:XNAS")).toMatchObject({ symbol: "AAPL:XNAS", exchangeId: "nasdaq" });
+    await provider.getQuote("AAPL:XNAS");
+    const url = fetchMock.mock.calls[0][0] as URL;
+    expect(url.searchParams.get("symbol")).toBe("AAPL");
+    expect(url.searchParams.get("mic_code")).toBe("XNAS");
+  });
+  it("handles JSON quota errors and prevents repeated requests during cooldown", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: "error", code: 429, message: "Minute quota exhausted" })));
+    vi.stubGlobal("fetch", fetchMock);
+    const provider = new TwelveDataProvider({ apiKey: "test" });
+    await expect(provider.getQuote("AAPL")).rejects.toMatchObject({ code: "rate_limited" });
+    await expect(provider.getQuote("MSFT")).rejects.toMatchObject({ code: "rate_limited" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("honors Retry-After and shares health-check quote cache", async () => {
+    let now = 100_000;
+    vi.spyOn(Date, "now").mockImplementation(() => now);
+    const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ symbol: "AAPL", close: "200", timestamp: 1757066400 })))
+      .mockResolvedValueOnce(new Response("quota", { status: 429, headers: { "Retry-After": "120" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const provider = new TwelveDataProvider({ apiKey: "test" });
+    await provider.getQuote("AAPL");
+    await provider.healthCheck();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    now += 61_000;
+    expect(await provider.getQuote("AAPL")).toMatchObject({ price: 200 });
+    now += 62_000;
+    await expect(provider.getQuote("MSFT")).rejects.toMatchObject({ code: "rate_limited" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("coalesces simultaneous requests for the same quote", async () => {
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ symbol: "AAPL", close: "200" })));
+    vi.stubGlobal("fetch", fetchMock);
+    const provider = new TwelveDataProvider({ apiKey: "test" });
+    const quotes = await Promise.all([provider.getQuote("AAPL"), provider.getQuote("aapl")]);
+    expect(quotes[0]).toEqual(quotes[1]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not substitute another company when no exact ticker matches", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ data: [{ symbol: "OTHER", instrument_name: "Other company" }] }))));
+    const provider = new TwelveDataProvider({ apiKey: "test" });
+    expect(await provider.getInstrument("UNKNOWNXYZ")).toBeNull();
+  });
+});
 
 describe("TwelveDataProvider cache resilience", () => {
   it("resolves catalog instruments without spending a provider search request", async () => {

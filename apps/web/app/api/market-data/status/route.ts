@@ -10,11 +10,10 @@ export async function GET() {
     const marketDataService =
       getMarketDataService();
 
-    const health =
-      await marketDataService.getHealth();
+    const health = await marketDataService.getProviderHealth();
 
     return NextResponse.json(
-      health,
+      { ...health, ...marketDataService.getProviderStatus() },
       {
         headers: {
           "Cache-Control":

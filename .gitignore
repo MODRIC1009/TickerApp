@@ -1,6 +1,13 @@
-echo "__pycache__/" >> .gitignore
-echo "*.pyc" >> .gitignore
-echo ".vscode/" >> .gitignore
+# Secrets must never be committed.
+.env
+.env.*
+!.env.example
+!.env.*.example
+.vercel/
+*.tsbuildinfo
+test-output.txt
+vitest-results.json
+coverage/
 
 # Local development
 .vscode/

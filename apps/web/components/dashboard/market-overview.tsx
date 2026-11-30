@@ -213,6 +213,7 @@ export function MarketOverview() {
     let cancelled = false;
 
     async function loadMarkets() {
+      if (document.hidden) return;
       try {
         setError(false);
 
@@ -257,7 +258,7 @@ export function MarketOverview() {
                     currency:
                       payload.quote
                         .currency ??
-                      "USD",
+                      "",
                     timestamp:
                       payload.quote
                         .timestamp ??
@@ -316,7 +317,7 @@ export function MarketOverview() {
     const interval =
       window.setInterval(
         loadMarkets,
-        60_000,
+        300_000,
       );
 
     return () => {
@@ -469,7 +470,7 @@ export function MarketOverview() {
             >
               {error
                 ? "Limited data"
-                : "Live layer"}
+                : "Market snapshot"}
             </span>
           </div>
         </div>

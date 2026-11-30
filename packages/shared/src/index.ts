@@ -62,6 +62,7 @@ export interface InstrumentMetadata {
 
 export interface Quote {
   symbol: string;
+  currency?: string;
   price: number;
   change: number;
   changePercent: number;

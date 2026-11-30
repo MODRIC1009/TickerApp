@@ -1,4 +1,3 @@
-
 import { AIError } from "../errors";
 import { parseResearchResult } from "../research-parser";
 import type {
@@ -55,7 +54,11 @@ export class OpenAICompatibleProvider implements AIResearchProvider {
     }
 
     try {
-      return await this.requestAndParse(request, request.prompt, 1);
+      return await this.requestAndParse(
+        request,
+        request.prompt,
+        1,
+      );
     } catch (error) {
       if (!this.isRepairableOutputError(error)) {
         throw error;
@@ -65,16 +68,21 @@ export class OpenAICompatibleProvider implements AIResearchProvider {
         request.prompt,
         "",
         "Your previous response failed the required JSON schema.",
-        "Return one complete corrected JSON object. Return valid JSON only.",
+        "Return one complete corrected JSON object.",
+        "Return valid JSON only. No Markdown.",
         "Required fields: thesis, bullCase, bearCase, catalysts, risks, sections, evidence, confidence, limitations.",
         "thesis must be a non-empty string.",
-        "bullCase, bearCase, catalysts, risks, and limitations must each be non-empty string arrays.",
-        "sections must contain at least one object with non-empty title, summary, and keyPoints string array.",
-        "evidence must be an array. Use [] if no evidence was supplied; never invent sources.",
-        'confidence must be exactly "high", "medium", or "low".',
+        "bullCase, bearCase, catalysts, risks, limitations must each contain at least one non-empty string.",
+        "sections must contain at least one object with non-empty title, summary, and keyPoints.",
+        "evidence must be an array. Use [] when no source was supplied.",
+        'confidence must be "high", "medium", or "low".',
       ].join("\n");
 
-      return this.requestAndParse(request, repairPrompt, 2);
+      return this.requestAndParse(
+        request,
+        repairPrompt,
+        2,
+      );
     }
   }
 
@@ -101,18 +109,38 @@ export class OpenAICompatibleProvider implements AIResearchProvider {
   ): Promise<ResearchResult> {
     const timeoutMs = this.config.timeoutMs ?? 90_000;
     const startedAt = Date.now();
+
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+    const timeout = setTimeout(() => {
+      controller.abort();
+    }, timeoutMs);
+
+    const isOllama = this.id === "ollama";
 
     const requestBody = {
       model: this.model,
-      messages: [{ role: "user", content: prompt }],
-      ...(this.id === "ollama"
+      messages: [
+        {
+          role: "user",
+          content: prompt,
+        },
+      ],
+
+      ...(isOllama
         ? {
             stream: false,
-            response_format: { type: "json_object" as const },
+
+            // Ollama supports structured JSON output.
+            response_format: {
+              type: "json_object" as const,
+            },
+
+            // The complete research schema needs more than 320 tokens.
+            // Truncating it forces a second generation and still loses data.
             max_tokens: 1200,
-            options: { num_thread: 4 },
+
+            temperature: 0,
           }
         : {}),
     };
@@ -132,106 +160,177 @@ export class OpenAICompatibleProvider implements AIResearchProvider {
           signal: controller.signal,
         },
       );
-    } catch (error) {
-      const timedOut =
-        error instanceof Error && error.name === "AbortError";
 
-      this.logAttempt(attempt, startedAt, "request_failed");
+      if (response.status === 429) {
+        this.logAttempt(
+          attempt,
+          startedAt,
+          "rate_limited",
+        );
+
+        throw new AIError(
+          "rate_limited",
+          `AI provider "${this.id}" is rate limited.`,
+          { providerId: this.id },
+        );
+      }
+
+      if (!response.ok) {
+        this.logAttempt(
+          attempt,
+          startedAt,
+          `http_${response.status}`,
+        );
+
+        throw new AIError(
+          "provider_error",
+          `AI provider "${this.id}" returned HTTP ${response.status}.`,
+          {
+            providerId: this.id,
+            details: {
+              status: response.status,
+            },
+          },
+        );
+      }
+
+      /*
+       * IMPORTANT:
+       * Keep the timeout active while reading the response body.
+       *
+       * Previously clearTimeout() lived in a finally block immediately
+       * after fetch(). That meant response.json() was no longer covered
+       * by the timeout. The provider test intentionally verifies that
+       * body consumption remains protected by the same timeout.
+       */
+      let payload: ChatCompletionResponse;
+
+      try {
+        payload =
+          (await response.json()) as ChatCompletionResponse;
+      } catch (error) {
+        const timedOut =
+          error instanceof Error &&
+          error.name === "AbortError";
+
+        this.logAttempt(
+          attempt,
+          startedAt,
+          timedOut
+            ? "response_body_timeout"
+            : "invalid_api_response",
+        );
+
+        throw new AIError(
+          timedOut
+            ? "provider_unavailable"
+            : "provider_error",
+          timedOut
+            ? `AI provider "${this.id}" timed out after ${timeoutMs} ms while reading the response.`
+            : `AI provider "${this.id}" returned an invalid API response.`,
+          {
+            providerId: this.id,
+            cause: error,
+          },
+        );
+      }
+
+      const content =
+        payload.choices?.[0]?.message?.content?.trim();
+
+      if (!content) {
+        this.logAttempt(
+          attempt,
+          startedAt,
+          "empty_response",
+        );
+
+        throw new AIError(
+          "provider_error",
+          `AI provider "${this.id}" returned an empty response.`,
+          { providerId: this.id },
+        );
+      }
+
+      let parsed: unknown;
+
+      try {
+        parsed = JSON.parse(content);
+      } catch (error) {
+        this.logAttempt(
+          attempt,
+          startedAt,
+          "invalid_json",
+        );
+
+        throw new AIError(
+          "provider_error",
+          `AI provider "${this.id}" returned invalid JSON.`,
+          {
+            providerId: this.id,
+            cause: error,
+          },
+        );
+      }
+
+      try {
+        const result = parseResearchResult(
+          parsed,
+          request.input,
+          this.id,
+          this.model,
+        );
+
+        this.logAttempt(
+          attempt,
+          startedAt,
+          payload.choices?.[0]?.finish_reason === "length"
+            ? "valid_json_generation_limit_reached"
+            : "success",
+        );
+
+        return result;
+      } catch (error) {
+        this.logAttempt(
+          attempt,
+          startedAt,
+          "schema_validation_failed",
+        );
+
+        throw error;
+      }
+    } catch (error) {
+      if (
+        error instanceof AIError
+      ) {
+        throw error;
+      }
+
+      const timedOut =
+        error instanceof Error &&
+        error.name === "AbortError";
+
+      this.logAttempt(
+        attempt,
+        startedAt,
+        timedOut
+          ? "request_timeout"
+          : "request_failed",
+      );
 
       throw new AIError(
         "provider_unavailable",
         timedOut
           ? `AI provider "${this.id}" timed out after ${timeoutMs} ms.`
           : `AI provider "${this.id}" could not be reached.`,
-        { providerId: this.id, cause: error },
-      );
-    } finally {
-      clearTimeout(timeout);
-    }
-
-    if (response.status === 429) {
-      this.logAttempt(attempt, startedAt, "rate_limited");
-
-      throw new AIError(
-        "rate_limited",
-        `AI provider "${this.id}" is rate limited.`,
-        { providerId: this.id },
-      );
-    }
-
-    if (!response.ok) {
-      this.logAttempt(attempt, startedAt, `http_${response.status}`);
-
-      throw new AIError(
-        "provider_error",
-        `AI provider "${this.id}" returned HTTP ${response.status}.`,
         {
           providerId: this.id,
-          details: { status: response.status },
+          cause: error,
         },
       );
-    }
-
-    let payload: ChatCompletionResponse;
-
-    try {
-      payload = (await response.json()) as ChatCompletionResponse;
-    } catch (error) {
-      this.logAttempt(attempt, startedAt, "invalid_api_response");
-
-      throw new AIError(
-        "provider_error",
-        `AI provider "${this.id}" returned an invalid API response.`,
-        { providerId: this.id, cause: error },
-      );
-    }
-
-    const content = payload.choices?.[0]?.message?.content?.trim();
-
-    if (!content) {
-      this.logAttempt(attempt, startedAt, "empty_response");
-
-      throw new AIError(
-        "provider_error",
-        `AI provider "${this.id}" returned an empty response.`,
-        { providerId: this.id },
-      );
-    }
-
-    let parsed: unknown;
-
-    try {
-      parsed = JSON.parse(content);
-    } catch (error) {
-      this.logAttempt(attempt, startedAt, "invalid_json");
-
-      throw new AIError(
-        "provider_error",
-        `AI provider "${this.id}" returned invalid JSON.`,
-        { providerId: this.id, cause: error },
-      );
-    }
-
-    try {
-      const result = parseResearchResult(
-        parsed,
-        request.input,
-        this.id,
-        this.model,
-      );
-
-      this.logAttempt(
-        attempt,
-        startedAt,
-        payload.choices?.[0]?.finish_reason === "length"
-          ? "valid_json_generation_limit_reached"
-          : "success",
-      );
-
-      return result;
-    } catch (error) {
-      this.logAttempt(attempt, startedAt, "schema_validation_failed");
-      throw error;
+    } finally {
+      // The timeout remains active through fetch + response.json().
+      clearTimeout(timeout);
     }
   }
 
@@ -254,14 +353,16 @@ export class OpenAICompatibleProvider implements AIResearchProvider {
       return {
         status: "unavailable",
         checkedAt: new Date().toISOString(),
-        message: "Provider API key is not configured.",
+        message:
+          "Provider API key is not configured.",
       };
     }
 
     return {
       status: "healthy",
       checkedAt: new Date().toISOString(),
-      message: "Provider configuration is present.",
+      message:
+        "Provider configuration is present.",
     };
   }
 }

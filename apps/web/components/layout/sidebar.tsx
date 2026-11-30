@@ -11,6 +11,7 @@ type NavigationItem = {
 };
 
 const navigation: NavigationItem[] = [
+  { label: "Markets", href: "/markets", description: "Worldwide security directory", icon: <span aria-hidden="true">◎</span> },
   {
     label: "Overview",
     href: "/",

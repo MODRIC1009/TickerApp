@@ -176,6 +176,7 @@ export function WatchlistPreview() {
     let cancelled = false;
 
     async function loadWatchlist() {
+      if (document.hidden) return;
       try {
         setError(false);
 
@@ -217,7 +218,7 @@ export function WatchlistPreview() {
                       null,
                     currency:
                       payload.quote.currency ??
-                      "USD",
+                      (item.region === "IN" ? "INR" : "USD"),
                     timestamp:
                       payload.quote.timestamp ??
                       null,
@@ -272,7 +273,7 @@ export function WatchlistPreview() {
     const interval =
       window.setInterval(
         loadWatchlist,
-        60_000,
+        300_000,
       );
 
     return () => {
@@ -353,7 +354,7 @@ export function WatchlistPreview() {
           </h2>
 
           <p className="mt-1 text-[11px] text-muted">
-            Live quote snapshot across your tracked names.
+            Latest available quotes across popular securities.
           </p>
         </div>
 
@@ -402,7 +403,7 @@ export function WatchlistPreview() {
 
             {error
               ? "Unavailable"
-              : "Live"}
+              : "Snapshot"}
           </span>
         </div>
       </div>

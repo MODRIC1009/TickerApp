@@ -197,7 +197,7 @@ export function GlobalSearch() {
           setError(null);
 
           const response = await fetch(
-            `/api/market-data/search?q=${encodeURIComponent(
+            `/api/market-data/directory?q=${encodeURIComponent(
               trimmed,
             )}`,
             {

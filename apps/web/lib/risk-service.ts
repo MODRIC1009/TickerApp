@@ -98,6 +98,31 @@ function getBenchmarkSymbol(
   }
 }
 
+// Match both endpoints of each return period. Matching only array lengths
+// silently compares different trading sessions when either series has gaps.
+export function alignBenchmarkReturns(asset: OHLCVBar[], benchmark: OHLCVBar[]) {
+  function periods(bars: OHLCVBar[]) {
+    const sorted = [...bars].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+    const result = new Map<string, number>();
+    for (let i = 1; i < sorted.length; i++) {
+      const previous = sorted[i - 1];
+      const current = sorted[i];
+      if (previous.close > 0 && current.close > 0 && Number.isFinite(previous.close) && Number.isFinite(current.close)) {
+        result.set(`${previous.timestamp.slice(0, 10)}:${current.timestamp.slice(0, 10)}`, current.close / previous.close - 1);
+      }
+    }
+    return result;
+  }
+  const reference = periods(benchmark);
+  const assetReturns: number[] = [];
+  const benchmarkReturns: number[] = [];
+  for (const [period, value] of periods(asset)) {
+    const other = reference.get(period);
+    if (other !== undefined) { assetReturns.push(value); benchmarkReturns.push(other); }
+  }
+  return { assetReturns, benchmarkReturns };
+}
+
 export async function getRiskAnalysis(
   symbol: string,
 ): Promise<RiskAnalysis> {
@@ -182,11 +207,10 @@ export async function getRiskAnalysis(
     }
   }
 
-  const benchmarkReturns =
-    calculateReturns(benchmarkBars);
+  const { assetReturns, benchmarkReturns } = alignBenchmarkReturns(history, benchmarkBars);
 
   const volumeUsd =
-    Number.isFinite(quote.price) &&
+    instrument?.currency === "USD" && Number.isFinite(quote.price) &&
     Number.isFinite(quote.volume)
       ? quote.price * quote.volume
       : null;
@@ -200,6 +224,7 @@ export async function getRiskAnalysis(
     volumeUsd,
     beta: null,
     returns,
+    benchmarkAssetReturns: assetReturns,
     benchmarkReturns:
       benchmarkReturns.length >= 20
         ? benchmarkReturns

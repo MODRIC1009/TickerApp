@@ -93,6 +93,7 @@ export function Topbar() {
     let cancelled = false;
 
     async function loadHealth() {
+      if (document.hidden) return;
       try {
         const response = await fetch(
           "/api/market-data/status",
@@ -133,7 +134,7 @@ export function Topbar() {
     const interval =
       window.setInterval(
         loadHealth,
-        60_000,
+        300_000,
       );
 
     return () => {
