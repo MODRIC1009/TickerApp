@@ -11,6 +11,7 @@ const globalDirectory = globalThis as typeof globalThis & { tickerPreferredDirec
 const state = globalDirectory.tickerPreferredDirectoryV1 ??= {};
 
 export async function getSecurityDirectory(): Promise<Directory> {
+  if (process.env.PUBLIC_DEMO_MODE === "1") return { instruments: GLOBAL_INSTRUMENTS.filter(item => ["AAPL", "NVDA", "MSFT", "RELIANCE"].includes(item.symbol)), source: "Sample security catalog", updatedAt: new Date().toISOString(), limitation: "Public demo: four sample securities. Prices and analysis are illustrative, not live market data." };
   if (process.env.MARKET_DATA_PROVIDER !== "twelve-data") return { instruments: GLOBAL_INSTRUMENTS, source: "Demo catalog", updatedAt: new Date().toISOString(), limitation: "Demonstration coverage only." };
   if (state.cache && state.cache.expiresAt > Date.now()) return state.cache.data;
   if (state.pending) return state.pending;

@@ -74,9 +74,9 @@ export async function POST(request: NextRequest) {
     }
 
     // Start independent retrieval before waiting for quote enrichment.
-    const fundamentalsPromise = researchInput.instrument.countryCode.toUpperCase() === "US"
+    const fundamentalsPromise = process.env.PUBLIC_DEMO_MODE !== "1" && researchInput.instrument.countryCode.toUpperCase() === "US"
       ? getSecFundamentals(researchInput.instrument.symbol.split(":")[0], process.env.SEC_USER_AGENT)
-      : Promise.resolve({ facts: [], retrievedAt: new Date().toISOString(), limitation: "SEC enrichment is not enabled for this non-US listing; no issuer identity match has been verified." });
+      : Promise.resolve({ facts: [], retrievedAt: new Date().toISOString(), limitation: process.env.PUBLIC_DEMO_MODE === "1" ? "Public demo: research is a template demonstration, not a live AI answer. No external financial sources were retrieved." : "SEC enrichment is not enabled for this non-US listing; no issuer identity match has been verified." });
 
     let quoteLimitation: string | undefined;
     const riskPromise = getRiskAnalysis(researchInput.instrument.symbol).catch(() => undefined);

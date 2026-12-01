@@ -1,0 +1,10 @@
+.git
+**/.env*
+!**/.env.example
+**/.ticker-cache/**
+legacy/**
+**/node_modules/**
+**/.next/**
+**/coverage/**
+test-output.txt
+vitest-results.json

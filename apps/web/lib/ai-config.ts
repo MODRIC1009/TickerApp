@@ -35,6 +35,7 @@ function parseTimeout(
 export function getAIConfig(
   env: Partial<NodeJS.ProcessEnv> = process.env,
 ): AIConfig {
+  if (env.PUBLIC_DEMO_MODE === "1") return { providerId: "demo-ai", apiKey: "", baseUrl: "", model: "", providerName: "Demonstration research", timeoutMs: 30_000 };
   return {
     // No configured provider means AI is unavailable,
     // rather than silently using demo responses.

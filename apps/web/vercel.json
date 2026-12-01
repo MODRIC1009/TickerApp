@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "env": { "PUBLIC_DEMO_MODE": "1" },
+  "build": { "env": { "PUBLIC_DEMO_MODE": "1" } }
+}

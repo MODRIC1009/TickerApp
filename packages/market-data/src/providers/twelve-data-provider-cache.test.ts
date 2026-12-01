@@ -65,7 +65,7 @@ describe("Twelve Data quota handling", () => {
   });
 
   it("coalesces simultaneous requests for the same quote", async () => {
-    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ symbol: "AAPL", close: "200" })));
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ symbol: "AAPL", close: "200", timestamp: 1757066400 })));
     vi.stubGlobal("fetch", fetchMock);
     const provider = new TwelveDataProvider({ apiKey: "test" });
     const quotes = await Promise.all([provider.getQuote("AAPL"), provider.getQuote("aapl")]);

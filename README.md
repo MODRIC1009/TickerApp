@@ -6,6 +6,14 @@ A full-stack **global equity intelligence and quantitative analytics platform** 
 
 ## Release operation
 
+### Public demonstration deployment
+
+The Vercel configuration in `apps/web/vercel.json` enables `PUBLIC_DEMO_MODE=1` at build time and runtime. This forces offline sample market data and template research, ignores live provider credentials, disables SEC enrichment, and displays a site-wide demonstration notice. The public directory includes the four supported sample securities. The local `.env.local` remains unchanged and is excluded from deployment, together with caches and legacy artifacts.
+
+This mode needs no market-data, AI, or database subscription. It is intended for a personal noncommercial Vercel Hobby project within its free limits; exceeding those limits can interrupt availability. It is not the completed live global-market service. Real hosted AI and public-display market data require separately verified free entitlements. Portfolio holdings remain browser-local; no shared database is needed for the demo.
+
+In Vercel project settings, use root directory `apps/web`, Next.js framework, Node.js 24, and include workspace files outside the root directory. Deploy the complete repository so the sibling packages and root lockfile are available. Never upload local environment files or cached provider data.
+
 Use Node.js 24 and run `npm ci`, `npm test`, `npm run lint`, `npm run typecheck`, then `npm run build`. Start the production server with `npm start` (default port 3000). For local development use `npm run dev`.
 
 Copy [the environment template](apps/web/.env.example) to `apps/web/.env.local`. Set `MARKET_DATA_PROVIDER=twelve-data` and the server-only `TWELVE_DATA_API_KEY` for real data. Directory coverage is not a guarantee that your plan includes quotes, historical prices, or profiles for every listing. Never expose API keys through `NEXT_PUBLIC_` variables.
