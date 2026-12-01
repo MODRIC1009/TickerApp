@@ -10,6 +10,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@tickerapp/ai": "0.1.0",
+    "@tickerapp/portfolio": "0.1.0",
     "@tickerapp/analytics": "file:../../packages/analytics",
     "@tickerapp/market-data": "0.1.0",
     "@tickerapp/portfolio": "0.1.0",
