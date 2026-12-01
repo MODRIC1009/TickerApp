@@ -2,10 +2,10 @@ import {
   createMarketDataService,
   type MarketDataService,
 } from "@tickerapp/market-data";
+import { join } from "node:path";
+import { createLocalMarketCache } from "./local-market-cache";
 
-let marketDataService:
-  | MarketDataService
-  | undefined;
+const shared = globalThis as typeof globalThis & { tickerFreeMarketService?: MarketDataService };
 
 function getEnvironmentProvider(): string {
   const configuredProvider =
@@ -25,7 +25,7 @@ function getEnvironmentProvider(): string {
 }
 
 export function getMarketDataService(): MarketDataService {
-  if (!marketDataService) {
+  if (!shared.tickerFreeMarketService) {
     const providerId =
       getEnvironmentProvider();
 
@@ -38,14 +38,18 @@ export function getMarketDataService(): MarketDataService {
       );
     }
 
-    marketDataService =
+    shared.tickerFreeMarketService =
       createMarketDataService({
         twelveDataApiKey:
           process.env.TWELVE_DATA_API_KEY,
         defaultProviderId: providerId,
+        twelveDataOptions: {
+          ...createLocalMarketCache(join(process.cwd(), ".ticker-cache"), process.env.TWELVE_DATA_API_KEY ?? "demo"),
+          quoteTtlMs: 15 * 60_000,
+        },
         allowFallback: false,
       });
   }
 
-  return marketDataService;
+  return shared.tickerFreeMarketService;
 }

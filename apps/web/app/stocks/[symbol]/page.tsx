@@ -308,7 +308,7 @@ export default async function StockPage({
                     className="h-1.5 w-1.5 rounded-full bg-accent"
                     aria-hidden="true"
                   />
-                  Provider quote
+                  Provider quote · may be cached
                 </span>
               ) : (
                 <span className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.1em] text-warning">
@@ -348,7 +348,7 @@ export default async function StockPage({
                   {formatPercent(
                     quote.changePercent,
                   )}{" "}
-                  today
+                  reported session
                 </div>
 
                 <p className="mt-2 text-[11px] text-muted">
@@ -403,7 +403,7 @@ export default async function StockPage({
               ? `${formatNumber(
                   quote.change,
                 )} ${currency}`
-              : "Live quote unavailable"
+              : "Quote unavailable"
           }
         />
 

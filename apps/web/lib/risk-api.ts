@@ -55,6 +55,7 @@ export type RiskResult = {
 };
 
 export type RiskProvenance = {
+  limitations?: string[];
   providerId: string;
   providerName: string;
   quoteTimestamp: string | null;

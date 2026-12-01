@@ -158,13 +158,14 @@ function getInitials(
 }
 
 export function WatchlistPreview() {
+  const [requested, setRequested] = useState(false);
   const [quotes, setQuotes] =
     useState<Record<string, WatchlistQuote>>(
       {},
     );
 
   const [loading, setLoading] =
-    useState(true);
+    useState(false);
 
   const [error, setError] =
     useState(false);
@@ -173,6 +174,7 @@ export function WatchlistPreview() {
     useState<string | null>(null);
 
   useEffect(() => {
+    if (!requested) return;
     let cancelled = false;
 
     async function loadWatchlist() {
@@ -270,17 +272,10 @@ export function WatchlistPreview() {
 
     void loadWatchlist();
 
-    const interval =
-      window.setInterval(
-        loadWatchlist,
-        300_000,
-      );
-
     return () => {
       cancelled = true;
-      window.clearInterval(interval);
     };
-  }, []);
+  }, [requested]);
 
   const availableCount =
     useMemo(
@@ -318,6 +313,7 @@ export function WatchlistPreview() {
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-border bg-surface/80 shadow-[0_16px_50px_rgba(0,0,0,0.12)] backdrop-blur-xl">
+      {!requested && <button onClick={() => setRequested(true)} className="relative z-10 m-4 rounded-lg border border-border px-4 py-2 text-sm text-accent">Load watchlist quotes · uses free data credits</button>}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-accent/[0.035] blur-3xl"

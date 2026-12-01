@@ -1,5 +1,5 @@
 import { DemoMarketDataProvider } from "./providers/demo-provider";
-import { TwelveDataProvider } from "./providers/twelve-data-provider";
+import { TwelveDataProvider, type TwelveDataProviderOptions } from "./providers/twelve-data-provider";
 import { MarketDataProviderRegistry } from "./provider-registry";
 import {
   MarketDataService,
@@ -13,6 +13,7 @@ import {
 export interface MarketDataContainerOptions
   extends MarketDataServiceOptions {
   twelveDataApiKey?: string;
+  twelveDataOptions?: Omit<TwelveDataProviderOptions, "apiKey">;
   defaultProviderId?: string;
 }
 
@@ -37,6 +38,7 @@ export function createMarketDataService(
   if (config.twelveDataApiKey) {
     registry.register(
       new TwelveDataProvider({
+        ...options.twelveDataOptions,
         apiKey:
           config.twelveDataApiKey,
       }),

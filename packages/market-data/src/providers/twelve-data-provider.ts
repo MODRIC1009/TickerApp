@@ -88,6 +88,9 @@ interface TwelveDataSymbolSearchResponse
 export interface TwelveDataProviderOptions {
   apiKey: string;
   baseUrl?: string;
+  storage?: { get(key: string): Promise<{ value: unknown; expiresAt: number } | undefined>; set(key: string, entry: { value: unknown; expiresAt: number }): Promise<void> };
+  beforeRequest?: (endpoint: string) => Promise<void>;
+  quoteTtlMs?: number;
 }
 
 interface CacheEntry<T> {
@@ -127,8 +130,16 @@ export class TwelveDataProvider
   >();
   private rateLimitedUntil = 0;
 
+  private canonicalSymbol(value: string): string {
+    const symbol = value.trim().toUpperCase();
+    // Only aliases whose primary listing is explicitly known. Never collapse
+    // arbitrary exchange suffixes or the same ticker on foreign markets.
+    const aliases: Record<string, string> = { AAPL: "AAPL:XNGS", NVDA: "NVDA:XNGS", MSFT: "MSFT:XNGS" };
+    return aliases[symbol] ?? symbol;
+  }
+
   constructor(
-    options: TwelveDataProviderOptions,
+    private readonly options: TwelveDataProviderOptions,
   ) {
     if (!options.apiKey.trim()) {
       throw new Error(
@@ -146,6 +157,7 @@ export class TwelveDataProvider
     endpoint: string,
     params: Record<string, string>,
   ): Promise<T> {
+    await this.options.beforeRequest?.(endpoint);
     const url = new URL(
       endpoint,
       this.baseUrl,
@@ -241,7 +253,8 @@ export class TwelveDataProvider
     params: Record<string, string>,
   ): Promise<T> {
     const now = Date.now();
-    const cached = this.cache.get(cacheKey) as
+    const saved = this.cache.get(cacheKey) ?? await this.options.storage?.get(cacheKey).catch(() => undefined);
+    const cached = saved as
       | CacheEntry<T>
       | undefined;
 
@@ -284,7 +297,7 @@ export class TwelveDataProvider
       endpoint,
       params,
     )
-      .then((value) => {
+      .then(async (value) => {
         // A concurrent success must not erase a quota cooldown.
         if (this.cache.size >= MAX_CACHE_ENTRIES) {
           const oldest = this.cache.keys().next().value;
@@ -295,12 +308,13 @@ export class TwelveDataProvider
           expiresAt:
             Date.now() + ttlMs,
         });
+        await this.options.storage?.set(cacheKey, { value, expiresAt: Date.now() + ttlMs }).catch(() => undefined);
         return value;
       })
       .catch((error) => {
         if (
           error instanceof MarketDataError &&
-          error.code === "rate_limited" &&
+          ["rate_limited", "provider_unavailable", "provider_error"].includes(error.code) &&
           cached &&
           Date.now() - cached.expiresAt <=
             STALE_CACHE_MAX_AGE_MS
@@ -444,13 +458,12 @@ export class TwelveDataProvider
   async getQuote(
     symbol: string,
   ): Promise<Quote | null> {
-    const normalizedSymbol =
-      symbol.trim().toUpperCase();
+    const normalizedSymbol = this.canonicalSymbol(symbol);
 
     const response =
       await this.cachedRequest<TwelveDataQuoteResponse>(
         `quote:${normalizedSymbol}`,
-        QUOTE_CACHE_TTL_MS,
+        this.options.quoteTtlMs ?? QUOTE_CACHE_TTL_MS,
         "/quote",
         {
           ...listingParams(normalizedSymbol),
@@ -501,7 +514,11 @@ export class TwelveDataProvider
   async getHistoricalPrices(
     request: HistoricalPriceRequest,
   ): Promise<OHLCVBar[]> {
-    const response =
+    request = { ...request, symbol: this.canonicalSymbol(request.symbol) };
+    const lastKey = `last-history:${request.symbol}:${request.interval}:${request.outputSize ?? ""}`;
+    let response: TwelveDataTimeSeriesResponse;
+    try {
+      response =
       await this.cachedRequest<TwelveDataTimeSeriesResponse>(
         `history:${request.symbol.trim().toUpperCase()}:${request.startDate}:${request.endDate}:${request.interval}:${request.outputSize ?? ""}`,
         HISTORICAL_CACHE_TTL_MS,
@@ -526,8 +543,17 @@ export class TwelveDataProvider
             : {}),
         },
       );
+      const entry = { value: response, expiresAt: Date.now() };
+      this.cache.set(lastKey, entry);
+      await this.options.storage?.set(lastKey, entry).catch(() => undefined);
+    } catch (error) {
+      const previous = this.cache.get(lastKey) ?? await this.options.storage?.get(lastKey).catch(() => undefined);
+      if (!(error instanceof MarketDataError) || !["rate_limited", "provider_unavailable", "provider_error"].includes(error.code) || !previous || Date.now() - previous.expiresAt > STALE_CACHE_MAX_AGE_MS) throw error;
+      response = previous.value as TwelveDataTimeSeriesResponse;
+    }
 
     return (response.values ?? [])
+      .filter(bar => bar.datetime.slice(0, 10) >= request.startDate.slice(0, 10) && bar.datetime.slice(0, 10) <= request.endDate.slice(0, 10))
       .map((bar) => {
         const open =
           this.toNumber(bar.open);
@@ -580,14 +606,7 @@ export class TwelveDataProvider
 
   async healthCheck(): Promise<MarketDataProviderHealth> {
     try {
-      await this.cachedRequest<TwelveDataQuoteResponse>(
-        "quote:AAPL",
-        QUOTE_CACHE_TTL_MS,
-        "/quote",
-        {
-          symbol: "AAPL",
-        },
-      );
+      await this.getQuote("AAPL");
 
       return {
         status: "healthy",

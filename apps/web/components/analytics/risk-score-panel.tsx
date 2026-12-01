@@ -426,11 +426,12 @@ function ProvenancePanel({
       </div>
 
       <p className="mt-4 text-[10px] leading-4 text-muted">
-        Live quote data and historical observations are provider-sourced.
+        Dated quotes and historical observations are provider-sourced and may be cached.
         The risk score and all derived metrics are calculated by TickerApp
         and should not be interpreted as an official rating or personalized
         investment recommendation.
       </p>
+      {provenance.limitations?.map(item => <p key={item} className="mt-2 text-xs text-warning">{item}</p>)}
     </div>
   );
 }

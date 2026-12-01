@@ -198,18 +198,20 @@ function getMagnitudeWidth(
 }
 
 export function MarketOverview() {
+  const [requested, setRequested] = useState(false);
   const [quotes, setQuotes] =
     useState<
       Record<string, MarketQuote>
     >({});
 
   const [loading, setLoading] =
-    useState(true);
+    useState(false);
 
   const [error, setError] =
     useState(false);
 
   useEffect(() => {
+    if (!requested) return;
     let cancelled = false;
 
     async function loadMarkets() {
@@ -314,19 +316,10 @@ export function MarketOverview() {
 
     void loadMarkets();
 
-    const interval =
-      window.setInterval(
-        loadMarkets,
-        300_000,
-      );
-
     return () => {
       cancelled = true;
-      window.clearInterval(
-        interval,
-      );
     };
-  }, []);
+  }, [requested]);
 
   const marketStats = useMemo(() => {
     const available =
@@ -369,6 +362,7 @@ export function MarketOverview() {
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-border bg-surface/80 shadow-[0_20px_60px_rgba(0,0,0,0.16)] backdrop-blur-xl">
+      {!requested && <button onClick={() => setRequested(true)} className="relative z-10 m-4 rounded-lg border border-border px-4 py-2 text-sm text-accent">Load market overview · uses free data credits</button>}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-accent/[0.045] blur-3xl"

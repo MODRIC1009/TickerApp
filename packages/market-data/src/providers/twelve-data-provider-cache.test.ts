@@ -5,6 +5,29 @@ import { TwelveDataProvider } from "./twelve-data-provider";
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe("Twelve Data quota handling", () => {
+  it("shares known primary aliases and restores persisted quotes during an outage", async () => {
+    const entries = new Map<string, { value: unknown; expiresAt: number }>();
+    const storage = { get: async (key: string) => entries.get(key), set: async (key: string, value: { value: unknown; expiresAt: number }) => { entries.set(key, value); } };
+    let now = Date.now(); vi.spyOn(Date, "now").mockImplementation(() => now);
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ symbol: "NVDA", close: "150" })));
+    vi.stubGlobal("fetch", fetchMock);
+    const first = new TwelveDataProvider({ apiKey: "test", storage });
+    await first.getQuote("NVDA"); await first.getQuote("NVDA:XNGS");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    now += 61_000; fetchMock.mockRejectedValue(new Error("offline"));
+    expect(await new TwelveDataProvider({ apiKey: "test", storage }).getQuote("NVDA:XNGS")).toMatchObject({ price: 150 });
+  });
+  it("reuses overlapping saved history after the date window changes", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ values: [
+      { datetime: "2026-01-01", open: "100", high: "100", low: "100", close: "100" },
+      { datetime: "2026-01-02", open: "101", high: "101", low: "101", close: "101" },
+    ] }))).mockRejectedValue(new Error("offline"));
+    vi.stubGlobal("fetch", fetchMock);
+    const provider = new TwelveDataProvider({ apiKey: "test" });
+    await provider.getHistoricalPrices({ symbol: "NVDA", interval: "1d", startDate: "2026-01-01", endDate: "2026-01-02" });
+    const bars = await provider.getHistoricalPrices({ symbol: "NVDA:XNGS", interval: "1d", startDate: "2026-01-02", endDate: "2026-01-03" });
+    expect(bars).toHaveLength(1); expect(bars[0].close).toBe(101);
+  });
   it("preserves the requested listing in provider calls and instrument identity", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ symbol: "AAPL", close: "200", currency: "USD" })));
     vi.stubGlobal("fetch", fetchMock);

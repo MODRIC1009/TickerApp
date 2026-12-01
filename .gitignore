@@ -8,6 +8,7 @@
 test-output.txt
 vitest-results.json
 coverage/
+.ticker-cache/
 
 # Local development
 .vscode/

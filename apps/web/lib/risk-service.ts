@@ -16,6 +16,7 @@ export type RiskDataProvenance = {
   historyBars: number;
   benchmarkSymbol: string | null;
   benchmarkBars: number;
+  limitations?: string[];
 };
 
 export type RiskAnalysis = {
@@ -149,13 +150,13 @@ export async function getRiskAnalysis(
   const instrument =
     await marketDataService.getInstrument(
       normalizedSymbol,
-    );
+    ).catch(() => null);
 
   const [quote, history] =
     await Promise.all([
       marketDataService.getQuote(
         normalizedSymbol,
-      ),
+      ).catch(() => null),
       marketDataService.getHistoricalPrices({
         symbol: normalizedSymbol,
         interval: "1d",
@@ -163,12 +164,6 @@ export async function getRiskAnalysis(
         endDate,
       }),
     ]);
-
-  if (!quote) {
-    throw new Error(
-      `No market quote is available for "${normalizedSymbol}".`,
-    );
-  }
 
   if (history.length < 20) {
     throw new Error(
@@ -210,7 +205,7 @@ export async function getRiskAnalysis(
   const { assetReturns, benchmarkReturns } = alignBenchmarkReturns(history, benchmarkBars);
 
   const volumeUsd =
-    instrument?.currency === "USD" && Number.isFinite(quote.price) &&
+    quote && instrument?.currency === "USD" && Number.isFinite(quote.price) &&
     Number.isFinite(quote.volume)
       ? quote.price * quote.volume
       : null;
@@ -218,9 +213,9 @@ export async function getRiskAnalysis(
   const input: RiskEngineInput = {
     symbol: normalizedSymbol,
     marketCap:
-      quote.marketCap ?? null,
+      quote?.marketCap ?? null,
     volume:
-      quote.volume ?? null,
+      quote?.volume ?? null,
     volumeUsd,
     beta: null,
     returns,
@@ -229,7 +224,7 @@ export async function getRiskAnalysis(
       benchmarkReturns.length >= 20
         ? benchmarkReturns
         : null,
-    currentPrice: quote.price,
+    currentPrice: quote?.price ?? null,
     previousPeakPrice: null,
     historyDays: history.length,
   };
@@ -245,9 +240,10 @@ export async function getRiskAnalysis(
       providerName:
         providerStatus.providerName,
       quoteTimestamp:
-        quote.timestamp ?? null,
-      historyStartDate: startDate,
-      historyEndDate: endDate,
+        quote?.timestamp ?? null,
+      historyStartDate: history.map(bar => bar.timestamp.slice(0, 10)).sort()[0],
+      historyEndDate: history.map(bar => bar.timestamp.slice(0, 10)).sort().at(-1)!,
+      limitations: ["Historical measurements use the observations shown below. Quotes may be cached for up to 15 minutes, or older during provider outages.", ...(!quote ? ["Quote unavailable: price, market-cap and liquidity inputs are missing. Historical risk remains available with reduced data coverage."] : [])],
       historyBars: history.length,
       benchmarkSymbol,
       benchmarkBars:
