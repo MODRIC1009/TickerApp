@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
+  "installCommand": "cd ../.. && npm ci --include=dev",
   "env": { "PUBLIC_DEMO_MODE": "1" },
   "build": { "env": { "PUBLIC_DEMO_MODE": "1" } }
 }
