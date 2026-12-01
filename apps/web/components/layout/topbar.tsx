@@ -15,6 +15,7 @@ type HealthResponse = {
 type StatusTone =
   | "healthy"
   | "degraded"
+  | "on-demand"
   | "checking";
 
 function getStatusLabel(
@@ -33,7 +34,7 @@ function getStatusLabel(
     return "Degraded";
   }
 
-  return "Operational";
+  return health.status === "on-demand" ? "On-demand" : "Operational";
 }
 
 function getStatusTone(
@@ -52,7 +53,7 @@ function getStatusTone(
     return "degraded";
   }
 
-  return "healthy";
+  return health.status === "on-demand" ? "on-demand" : "healthy";
 }
 
 function getStatusClasses(
@@ -93,7 +94,6 @@ export function Topbar() {
     let cancelled = false;
 
     async function loadHealth() {
-      if (document.hidden) return;
       try {
         const response = await fetch(
           "/api/market-data/status",

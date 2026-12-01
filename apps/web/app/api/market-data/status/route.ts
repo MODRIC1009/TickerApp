@@ -11,7 +11,7 @@ export async function GET() {
       getMarketDataService();
 
     // Status polling must not spend a quote credit every few minutes.
-    const health = { status: "degraded", checkedAt: new Date().toISOString(), message: "Free-plan mode: data is fetched on demand; this status check does not contact the provider." };
+    const health = { status: "on-demand", checkedAt: new Date().toISOString(), message: "Free-plan mode: data is fetched on demand; this status check does not contact the provider." };
 
     return NextResponse.json(
       { ...health, ...marketDataService.getProviderStatus() },
