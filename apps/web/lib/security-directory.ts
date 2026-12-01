@@ -1,16 +1,20 @@
 import { GLOBAL_INSTRUMENTS, normalizeProviderInstrument } from "@tickerapp/market-data";
 import type { Instrument } from "@tickerapp/shared";
+import { selectPreferredListings } from "./preferred-listings";
 
 type DirectoryRecord = { symbol: string; name: string; currency: string; exchange: string; mic_code?: string; country: string; type?: string };
 type Directory = { instruments: Instrument[]; source: string; updatedAt: string; limitation?: string };
-let cache: { expiresAt: number; data: Directory } | undefined;
-let pending: Promise<Directory> | undefined;
+type DirectoryState = { cache?: { expiresAt: number; data: Directory }; pending?: Promise<Directory> };
+// Next can bundle API handlers separately. Share the large reference response
+// across those handlers and development reloads within this server process.
+const globalDirectory = globalThis as typeof globalThis & { tickerPreferredDirectoryV1?: DirectoryState };
+const state = globalDirectory.tickerPreferredDirectoryV1 ??= {};
 
 export async function getSecurityDirectory(): Promise<Directory> {
   if (process.env.MARKET_DATA_PROVIDER !== "twelve-data") return { instruments: GLOBAL_INSTRUMENTS, source: "Demo catalog", updatedAt: new Date().toISOString(), limitation: "Demonstration coverage only." };
-  if (cache && cache.expiresAt > Date.now()) return cache.data;
-  if (pending) return pending;
-  pending = (async () => {
+  if (state.cache && state.cache.expiresAt > Date.now()) return state.cache.data;
+  if (state.pending) return state.pending;
+  state.pending = (async () => {
     try {
       // The global response exceeds Next.js's 2 MB data-cache item limit.
       // Keep the normalized directory in the bounded single-entry process cache.
@@ -22,16 +26,16 @@ export async function getSecurityDirectory(): Promise<Directory> {
         const instrument = normalizeProviderInstrument("twelve-data", { symbol: row.symbol, name: row.name, exchange: row.exchange, micCode: row.mic_code, currency: row.currency, countryCode: row.country, instrumentType: row.type });
         return { ...instrument, exchangeId: instrument.exchangeId === "unknown" ? row.exchange : instrument.exchangeId, symbol: `${row.symbol}:${row.mic_code || row.exchange}` };
       });
-      const data = { instruments, source: "Twelve Data reference directory", updatedAt: new Date().toISOString() };
-      cache = { expiresAt: Date.now() + 10_800_000, data };
+      const data = { instruments: selectPreferredListings(instruments), source: "Twelve Data · preferred listings", updatedAt: new Date().toISOString() };
+      state.cache = { expiresAt: Date.now() + 10_800_000, data };
       return data;
     } catch {
-      const data = cache
-        ? { ...cache.data, limitation: "Directory refresh failed; showing the previous directory." }
+      const data = state.cache
+        ? { ...state.cache.data, limitation: "Directory refresh failed; showing the previous directory." }
         : { instruments: GLOBAL_INSTRUMENTS, source: "Fallback catalog", updatedAt: new Date().toISOString(), limitation: "The full global directory is unavailable. Showing the built-in catalog." };
-      cache = { expiresAt: Date.now() + 60_000, data };
+      state.cache = { expiresAt: Date.now() + 60_000, data };
       return data;
-    } finally { pending = undefined; }
+    } finally { state.pending = undefined; }
   })();
-  return pending;
+  return state.pending;
 }

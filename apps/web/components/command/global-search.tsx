@@ -588,7 +588,7 @@ export function GlobalSearch() {
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="font-mono text-sm font-semibold text-foreground">
-                              {instrument.symbol}
+                              {instrument.symbol.split(":")[0]}
                             </span>
 
                             <span className="rounded-md border border-border-subtle bg-background/30 px-1.5 py-0.5 text-[8px] font-medium uppercase tracking-[0.08em] text-muted">
@@ -629,10 +629,8 @@ export function GlobalSearch() {
 
           <div className="border-t border-border-subtle px-4 py-2.5">
             <p className="text-[9px] leading-4 text-muted">
-              Search results are sourced from the
-              canonical instrument catalog first,
-              then the configured market-data
-              provider when needed.
+              One preferred listing per matched company and share class.
+              The exchange and trading currency are shown beside each stock.
             </p>
           </div>
         </div>
