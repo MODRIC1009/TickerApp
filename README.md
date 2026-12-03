@@ -6,6 +6,8 @@ A TypeScript platform for security discovery, explainable quantitative risk, por
 
 The public website runs on Vercel Hobby with four sample securities, simulated market data, and template research. It is not a live global-market service or a generative AI service. Your browser stores portfolio holdings locally. No paid provider or database is enabled for the demo.
 
+[Market chart explorer](https://tickerapp-five.vercel.app/charts) embeds TradingView's official free chart with its branding. Visitors can search supported securities within the widget; exchange coverage and delays are controlled by TradingView. Public stock pages use this separate market chart instead of the synthetic demo graph. Its data is not scraped, stored, or used by TickerApp risk/portfolio calculations, which remain explicitly sample-based. A direct chart link is provided if the embed cannot load. Native historical charts sort and validate observations and apply ranges relative to the latest available session without inventing missing prices.
+
 ## Project structure
 
 | Directory | Responsibility |

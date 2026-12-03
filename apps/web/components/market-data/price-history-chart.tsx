@@ -6,6 +6,7 @@ import {
 } from "react";
 
 import type { OHLCVBar } from "@tickerapp/shared";
+import { selectChartHistory } from "@/lib/chart-history";
 
 interface PriceHistoryChartProps {
   bars: OHLCVBar[];
@@ -36,6 +37,7 @@ function formatDate(timestamp: string) {
       month: "short",
       day: "numeric",
       year: "numeric",
+      timeZone: "UTC",
     },
   );
 }
@@ -52,6 +54,7 @@ function formatAxisDate(timestamp: string) {
     {
       month: "short",
       day: "numeric",
+      timeZone: "UTC",
     },
   );
 }
@@ -125,33 +128,7 @@ export function PriceHistoryChart({
         (item) => item.label === range,
       ) ?? ranges[3];
 
-    const cutoff = new Date();
-
-    cutoff.setDate(
-      cutoff.getDate() -
-        selectedRange.days,
-    );
-
-    const filtered = bars.filter(
-      (bar) => {
-        const timestamp = new Date(
-          bar.timestamp,
-        );
-
-        return (
-          !Number.isNaN(
-            timestamp.getTime(),
-          ) &&
-          timestamp >= cutoff
-        );
-      },
-    );
-
-    return filtered.length >= 2
-      ? filtered
-      : bars.slice(
-          -Math.min(60, bars.length),
-        );
+    return selectChartHistory(bars, selectedRange.days);
   }, [bars, range]);
 
   const chart = useMemo(() => {

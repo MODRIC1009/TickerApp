@@ -534,6 +534,9 @@ export class TwelveDataProvider
           end_date:
             request.endDate,
           order: "ASC",
+          timezone: "UTC",
+          adjust: "splits",
+          outputsize: String(request.outputSize ?? 5000),
           ...(request.outputSize !== undefined
             ? {
                 outputsize: String(

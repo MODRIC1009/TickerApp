@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { RiskScorePanel } from "@/components/analytics/risk-score-panel";
 import { PriceHistoryChart } from "@/components/market-data/price-history-chart";
+import { TradingViewChart } from "@/components/market-data/tradingview-chart";
 import { CompanyProfile } from "@/components/market-data/company-profile";
 import { StockResearchPanel } from "@/components/research/stock-research-panel";
 import { StrategyLab } from "@/components/strategy/strategy-lab";
@@ -181,6 +182,7 @@ export default async function StockPage({
 
   const marketDataService =
     getMarketDataService();
+  const isDemo = marketDataService.getDefaultProvider().id === "demo";
 
   let instrument: Instrument | null = null;
   let quote: Quote | null = null;
@@ -308,7 +310,7 @@ export default async function StockPage({
                     className="h-1.5 w-1.5 rounded-full bg-accent"
                     aria-hidden="true"
                   />
-                  Provider quote · may be cached
+                  {isDemo ? "Sample quote · not a market price" : "Provider quote · may be cached"}
                 </span>
               ) : (
                 <span className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.1em] text-warning">
@@ -331,7 +333,7 @@ export default async function StockPage({
           </div>
 
           <div className="lg:text-right">
-            {quote ? (
+            {isDemo ? <p className="text-sm text-muted">Current market price appears in the TradingView chart below.<br />TickerApp analytics on this page use sample data.</p> : quote ? (
               <>
                 <div className="font-mono text-3xl font-semibold text-foreground">
                   {formatPrice(
@@ -352,7 +354,7 @@ export default async function StockPage({
                 </div>
 
                 <p className="mt-2 text-[11px] text-muted">
-                  {formatUpdatedAt(
+                  {isDemo ? "Fixed demonstration fixture — not a current quote" : formatUpdatedAt(
                     quote.timestamp,
                   )}
                 </p>
@@ -446,11 +448,11 @@ export default async function StockPage({
           <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-4">
             <div>
               <h2 className="text-sm font-semibold text-foreground">
-                Price History
+                {isDemo ? "Market Price Chart · TradingView" : "Price History"}
               </h2>
 
               <p className="mt-1 text-xs text-muted">
-                One year of daily historical prices
+                {isDemo ? "Provider-supplied market chart, separate from the sample analytics above." : "Daily closing prices · ranges end at the last available observation"}
               </p>
             </div>
 
@@ -461,7 +463,7 @@ export default async function StockPage({
             </span>
           </div>
 
-          {historicalBars.length > 0 ? (
+          {isDemo ? <div className="p-5">{instrument ? <TradingViewChart symbol={`${instrument.exchangeId === "nse" ? "NSE" : "NASDAQ"}:${instrument.symbol}`} /> : <a href="/charts" className="text-accent">Find this security in the market chart explorer</a>}</div> : historicalBars.length > 0 ? (
             <PriceHistoryChart
               bars={historicalBars}
             />
