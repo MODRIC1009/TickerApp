@@ -2,7 +2,6 @@
 **/.env*
 !**/.env.example
 **/.ticker-cache/**
-legacy/**
 **/node_modules/**
 **/.next/**
 **/coverage/**
