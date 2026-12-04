@@ -564,7 +564,7 @@ export function WatchlistPreview() {
 
       <div className="relative flex flex-col gap-1.5 border-t border-border px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[9px] leading-4 text-muted">
-          Prices refresh automatically every 60 seconds.
+          Quotes load on request and may be cached.
           Freshness depends on the configured provider.
         </p>
 

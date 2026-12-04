@@ -675,9 +675,7 @@ export function MarketOverview() {
 
       <div className="relative flex flex-col gap-2 border-t border-border px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="text-[10px] leading-4 text-muted">
-          Refreshes automatically every
-          60 seconds while this workspace
-          is open.
+          Loads on request to conserve data credits. Quotes may be cached.
         </p>
 
         <p className="text-[9px] uppercase tracking-[0.1em] text-muted">
