@@ -2,6 +2,7 @@ export * from "./backtest";
 export * from "./errors";
 export * from "./indicators";
 export * from "./performance";
+export * from "./portfolio-risk";
 export * from "./returns";
 export * from "./risk";
 export * from "./risk-engine";

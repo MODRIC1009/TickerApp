@@ -1,6 +1,7 @@
-import { validateHoldings, type HoldingAnalysis } from "@/lib/private-portfolio";
+import { validateHoldings, type HoldingAnalysis, type PortfolioRiskGroup } from "@/lib/private-portfolio";
+import { calculatePortfolioRisk, type PortfolioRiskAsset } from "@tickerapp/analytics";
 import { getMarketDataService } from "@/lib/market-data";
-import { getRiskAnalysis } from "@/lib/risk-service";
+import { getRiskAnalysis, getHistoryDates } from "@/lib/risk-service";
 import { consumeRequestBudget } from "@/lib/request-budget";
 import { BodyLimitError, readBoundedJson } from "@/lib/bounded-json";
 
@@ -16,6 +17,8 @@ export async function POST(request: Request) {
   }
   const service = getMarketDataService();
   const results: HoldingAnalysis[] = [];
+  const histories = new Map<string, PortfolioRiskAsset[]>();
+  const dates = getHistoryDates();
   // Sequential holdings prevent a portfolio from flooding the provider.
   // Quote/history requests within one analysis still run concurrently.
   for (const holding of holdings) {
@@ -36,6 +39,10 @@ export async function POST(request: Request) {
         result.riskScore = risk.score;
         result.riskGroup = risk.group;
         result.riskConfidence = risk.confidence;
+        const prices = await service.getHistoricalPrices({ symbol: holding.symbol, interval: "1d", ...dates });
+        const group = histories.get(instrument.currency) ?? [];
+        group.push({ symbol: holding.symbol, marketValue: result.marketValue, prices });
+        histories.set(instrument.currency, group);
       } catch (error) {
         result.error = error instanceof Error ? error.message : "Risk analysis unavailable.";
       }
@@ -44,5 +51,12 @@ export async function POST(request: Request) {
     }
     results.push(result);
   }
-  return Response.json({ holdings: results, analyzedAt: new Date().toISOString(), provider: service.getProviderStatus() }, { headers: { "Cache-Control": "private, no-store" } });
+  const portfolioRisk: PortfolioRiskGroup[] = [...new Set(results.map(item => item.currency).filter(Boolean))].map(currency => {
+    try {
+      const group = histories.get(currency) ?? [];
+      if (results.some(item => !item.currency) || group.length !== results.filter(item => item.currency === currency).length) throw new Error("Full quote and history coverage is required; no partial holdings are silently excluded.");
+      return { currency, result: calculatePortfolioRisk(group), error: null };
+    } catch (error) { return { currency, result: null, error: error instanceof Error ? error.message : "Portfolio risk unavailable." }; }
+  });
+  return Response.json({ holdings: results, portfolioRisk, analyzedAt: new Date().toISOString(), provider: service.getProviderStatus() }, { headers: { "Cache-Control": "private, no-store" } });
 }

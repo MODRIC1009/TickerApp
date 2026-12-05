@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { validateHoldings } from "./private-portfolio";
 
 describe("private portfolio input", () => {
+  it("does not count a verified primary-listing alias as a separate holding", () => {
+    expect(() => validateHoldings([{ symbol: "AAPL", quantity: 1, averageCost: 100 }, { symbol: "AAPL:XNGS", quantity: 1, averageCost: 100 }])).toThrow("only once");
+    expect(validateHoldings([{ symbol: "NVDA:XNGS", quantity: 1, averageCost: 100 }])[0].symbol).toBe("NVDA");
+    expect(validateHoldings([{ symbol: "AAPL:XMEX", quantity: 1, averageCost: 100 }])[0].symbol).toBe("AAPL:XMEX");
+  });
   it("normalizes tickers without changing quantities", () => {
     expect(validateHoldings([{ symbol: " aapl ", quantity: 0.5, averageCost: 100 }])).toEqual([{ symbol: "AAPL", quantity: 0.5, averageCost: 100 }]);
   });

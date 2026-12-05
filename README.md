@@ -80,6 +80,8 @@ Indicator-based backtests execute signals at the following observation's price; 
 
 **Portfolios:** add holdings, calculate valuation and risk, and export/import JSON backups. Values are grouped by currency without invented FX conversions. Weighted security-risk averages do not model portfolio correlations. There are no accounts or cross-device synchronization. The development-only shared-memory portfolio API is disabled in production.
 
+The separate portfolio-risk panel models correlated returns for each currency group: annualized volatility, maximum drawdown, empirical 95% VaR/tail loss, concentration (HHI), effective holdings, and a pairwise correlation matrix. It matches both endpoints of each historical return period and requires at least 20 common periods plus complete quote/history coverage for every included holding. Current market-value weights are held constant in a hypothetical rebalanced series; this is not the user's realized account return. Annualization assumes 252 periods per year. Public-demo inputs still produce illustrative results, not live investment risk. No cross-currency total is calculated without verified FX data.
+
 **Research:** local provider mode supports an OpenAI-compatible endpoint through `AI_PROVIDER`, `AI_BASE_URL`, `AI_API_KEY`, and `AI_MODEL`. Available server-side quotes, risk measurements, and US SEC facts ground the prompt. Identical requests share a short process cache. Schema validation does not guarantee factual correctness. Local Ollama requires a reachable running server and has not met the desired public-service latency. The public demo uses explicit templates instead.
 
 ## Development

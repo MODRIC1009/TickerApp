@@ -20,6 +20,9 @@ test("private holdings survive reload and analyze through the API", async ({ pag
   await expect(page.getByRole("link", { name: "AAPL", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Analyze portfolio" }).click();
   await expect(page.getByRole("cell", { name: "$464.90", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Portfolio risk & diversification" })).toBeVisible();
+  await expect(page.getByText("Annualized volatility", { exact: true })).toBeVisible();
+  await expect(page.getByText("Effective holdings", { exact: true })).toBeVisible();
 });
 
 test("blocked external chart has an explicit fallback, not an endless blank panel", async ({ page }) => {
