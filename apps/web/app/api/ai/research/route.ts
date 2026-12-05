@@ -12,6 +12,7 @@ import { getSecFundamentals } from "../../../../lib/sec-fundamentals";
 import { consumeRequestBudget } from "../../../../lib/request-budget";
 import { getRiskAnalysis } from "../../../../lib/risk-service";
 import { cachedResearch } from "../../../../lib/research-cache";
+import { BodyLimitError, readBoundedJson } from "@/lib/bounded-json";
 
 function buildResearchAnswer(
   result: ResearchResult,
@@ -57,10 +58,10 @@ function isHttpUrl(value: string): boolean {
 export async function POST(request: NextRequest) {
   try {
     if (!consumeRequestBudget("ai-research", 10)) return Response.json({ error: "Research is busy. Please retry in a minute.", code: "rate_limited" }, { status: 429, headers: { "Retry-After": "60" } });
-    const text = await request.text();
-    if (text.length > 32_768) return Response.json({ error: "Research request is too large." }, { status: 413 });
     let body: unknown;
-    try { body = JSON.parse(text); } catch { return Response.json({ error: "Invalid JSON request." }, { status: 400 }); }
+    try { body = await readBoundedJson(request, 32_768); } catch (error) {
+      return Response.json({ error: error instanceof BodyLimitError ? "Research request is too large." : "Invalid JSON request." }, { status: error instanceof BodyLimitError ? 413 : 400 });
+    }
     const researchInput = validateResearchRequest(body);
 
     const isDemo = aiContainer.researchEngine.getDefaultProvider().id === "demo-ai";

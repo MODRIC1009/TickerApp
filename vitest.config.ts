@@ -8,6 +8,7 @@ export default defineConfig({
     },
   },
   test: {
+    include: ["apps/**/*.test.{ts,tsx}", "packages/**/*.test.{ts,tsx}"],
     pool: "threads",
     maxWorkers: 1,
   },

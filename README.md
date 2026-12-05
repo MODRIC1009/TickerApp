@@ -37,11 +37,14 @@ Copy [apps/web/.env.example](apps/web/.env.example) to `apps/web/.env.local` and
 npm run typecheck
 npm run lint
 npm test
+npm run test:e2e
 npm run build
 npm start
 ```
 
 The production server defaults to port 3000. GitHub Actions runs type checking, lint, tests, and the build.
+
+Browser regression tests run a separate public-demo production server on port 3102 and verify discovery, backtesting, portfolio persistence/analysis, and external-chart failure handling. Install the test browser once with `npx playwright install chromium`. These tests do not establish live exchange coverage or third-party widget availability.
 
 ## Operating modes
 
@@ -72,6 +75,8 @@ The local counter cannot see other applications using the same key. It is not a 
 **Discovery:** search and the directory select one preferred listing per matched company/share class. Known catalogued home exchanges take priority. The provider lacks universal issuer IDs and primary-listing flags, so other selections use documented venue/currency preferences. Unrelated companies sharing a ticker and explicit share classes remain separate.
 
 **Risk and strategies:** deterministic calculations expose component weights, confidence, drivers, and observation dates. Missing inputs remain identified. Backtests distinguish percentage returns, percentage drawdowns, monetary losses, and closed trades.
+
+Indicator-based backtests execute signals at the following observation's price; a signal on the final observation is not filled. Predetermined buy-and-hold enters at the first observation. This is a next-observation close-price model, not an intraday execution simulator. Input timestamps must be strictly increasing and unique. The public backtest endpoint limits requests to 512 KiB, 5,000 observations, and a process-local budget; distributed abuse protection is still needed for a larger service.
 
 **Portfolios:** add holdings, calculate valuation and risk, and export/import JSON backups. Values are grouped by currency without invented FX conversions. Weighted security-risk averages do not model portfolio correlations. There are no accounts or cross-device synchronization. The development-only shared-memory portfolio API is disabled in production.
 

@@ -58,6 +58,18 @@ const prices = [
 ];
 
 describe("backtest engine", () => {
+  it("executes momentum at the next observation, not the signal price", () => {
+    const input = [100, 110, 120, 180].map((price, i) => ({ timestamp: `2026-01-0${i + 1}`, price }));
+    const settings = { ...config, strategy: { ...config.strategy, id: "momentum" } };
+    const result = runBacktest(input, settings);
+    expect(result.trades[0]).toMatchObject({ timestamp: "2026-01-04", price: 180 });
+    expect(result.summary.finalCapital).toBeCloseTo(10000);
+    expect(runBacktest(input.slice(0, 3), settings).trades).toHaveLength(0);
+  });
+  it("rejects unordered and duplicate observation times", () => {
+    expect(() => runBacktest([...prices].reverse(), config)).toThrow("strictly increasing");
+    expect(() => runBacktest([prices[0], prices[0]], config)).toThrow("strictly increasing");
+  });
   it("runs a backtest and produces an equity curve", () => {
     const result =
       runBacktest(
@@ -158,7 +170,7 @@ describe("backtest engine", () => {
   it("respects position sizing", () => {
     const result =
       runBacktest(
-        prices.slice(0, 4),
+        prices.slice(0, 5),
         {
           ...config,
           positionSizePercent: 50,

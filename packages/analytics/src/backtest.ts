@@ -100,14 +100,17 @@ function validateInput(
     );
   }
 
+  let previousTime = -Infinity;
   for (const point of input) {
-    if (!point.timestamp.trim()) {
+    const time = Date.parse(point.timestamp);
+    if (!Number.isFinite(time) || time <= previousTime) {
       throw new AnalyticsError(
         "invalid_request",
-        "Backtest timestamps are required.",
+        "Backtest timestamps must be valid, unique, and strictly increasing.",
       );
     }
 
+    previousTime = time;
     if (
       !Number.isFinite(point.price) ||
       point.price <= 0
@@ -154,6 +157,9 @@ export function runBacktest(
 
   const trades: Trade[] = [];
   const equityCurve: EquityPoint[] = [];
+  // Indicator signals execute on the following observation. Only passive
+  // buy-and-hold has a predetermined entry at the first observation.
+  const predetermined = ["buy-and-hold", "buy_and_hold", "buyandhold"].includes(config.strategy.id.trim().toLowerCase());
 
   for (
     let index = 0;
@@ -161,9 +167,9 @@ export function runBacktest(
     index += 1
   ) {
     const point = input[index];
-    const signal = signals[index];
+    const signal = signals[predetermined ? index : index - 1];
 
-    if (signal.action === "buy") {
+    if (signal?.action === "buy") {
       const allocatedCapital =
         cash *
         (positionSizePercent / 100);
@@ -234,7 +240,7 @@ export function runBacktest(
     }
 
     if (
-      signal.action === "sell" &&
+      signal?.action === "sell" &&
       quantity > 0
     ) {
       const executionPrice =

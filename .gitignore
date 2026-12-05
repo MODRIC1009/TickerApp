@@ -8,6 +8,8 @@
 test-output.txt
 vitest-results.json
 coverage/
+playwright-report/
+test-results/
 .ticker-cache/
 
 # Local development

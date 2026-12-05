@@ -7,6 +7,8 @@ import {
   type StrategyInput,
 } from "@tickerapp/analytics";
 import { NextResponse } from "next/server";
+import { BodyLimitError, readBoundedJson } from "@/lib/bounded-json";
+import { consumeRequestBudget } from "@/lib/request-budget";
 
 interface BacktestRequestBody {
   input: StrategyInput[];
@@ -28,6 +30,7 @@ function isStrategyInputArray(
 ): value is StrategyInput[] {
   return (
     Array.isArray(value) &&
+    value.length <= 5000 &&
     value.every(
       (point) =>
         isRecord(point) &&
@@ -164,12 +167,14 @@ function getAnalyticsStatus(error: AnalyticsError): number {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  if (!consumeRequestBudget("backtest", 20)) return NextResponse.json({ success: false, error: { code: "rate_limited", message: "Backtest capacity reached. Retry in a minute." } }, { status: 429, headers: { "Retry-After": "60" } });
   try {
     let body: unknown;
 
     try {
-      body = await request.json();
-    } catch {
+      body = await readBoundedJson(request, 512 * 1024);
+    } catch (error) {
+      if (error instanceof BodyLimitError) return NextResponse.json({ success: false, error: { code: "request_too_large", message: error.message } }, { status: 413 });
       const message = "Request body must be valid JSON.";
 
       return NextResponse.json(

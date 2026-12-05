@@ -2,9 +2,11 @@ import {
   describe,
   expect,
   it,
+  vi,
 } from "vitest";
 
 import { POST } from "./route";
+vi.mock("@/lib/request-budget", () => ({ consumeRequestBudget: vi.fn(() => true) }));
 
 const validBody = {
   input: [
@@ -74,6 +76,12 @@ function createRequest(
 describe(
   "POST /api/analytics/backtest",
   () => {
+    it("rejects oversized request bodies before running analytics", async () => {
+      expect((await POST(createRequest({ padding: "x".repeat(512 * 1024) }))).status).toBe(413);
+    });
+    it("rejects more than 5000 price observations", async () => {
+      expect((await POST(createRequest({ ...validBody, input: Array.from({ length: 5001 }, () => validBody.input[0]) }))).status).toBe(400);
+    });
     it("runs a valid backtest", async () => {
       const response =
         await POST(

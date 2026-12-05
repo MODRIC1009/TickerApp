@@ -797,7 +797,7 @@ export function StrategyLab({
 
                   <p className="text-[10px] leading-5 text-muted">
                     Backtest results are historical
-                    simulations, not predictions or
+                    simulations. Indicator signals execute at the next observation’s price; buy-and-hold starts at the first observation. These are not predictions or
                     investment advice. They do not account
                     for every real-world execution cost,
                     tax, slippage, liquidity constraint, or

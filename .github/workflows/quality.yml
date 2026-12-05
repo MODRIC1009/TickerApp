@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "codex/**"
+      - "fix/**"
   pull_request:
 
 permissions:
@@ -38,3 +39,9 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Install browser for user-flow tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify public user flows
+        run: npx playwright test

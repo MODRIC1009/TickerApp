@@ -2,16 +2,17 @@ import { validateHoldings, type HoldingAnalysis } from "@/lib/private-portfolio"
 import { getMarketDataService } from "@/lib/market-data";
 import { getRiskAnalysis } from "@/lib/risk-service";
 import { consumeRequestBudget } from "@/lib/request-budget";
+import { BodyLimitError, readBoundedJson } from "@/lib/bounded-json";
 
 export async function POST(request: Request) {
   if (!consumeRequestBudget("portfolio-analysis", 10)) return Response.json({ error: "Portfolio analysis is busy. Please retry in a minute." }, { status: 429, headers: { "Retry-After": "60" } });
   let holdings;
   try {
-    const text = await request.text();
-    if (text.length > 16_384) throw new Error("Portfolio request is too large.");
-    holdings = validateHoldings(JSON.parse(text).holdings);
+    const body = await readBoundedJson(request, 16_384);
+    if (!body || typeof body !== "object" || !("holdings" in body)) throw new Error("Portfolio holdings are required.");
+    holdings = validateHoldings(body.holdings);
   } catch (error) {
-    return Response.json({ error: error instanceof Error ? error.message : "Invalid portfolio." }, { status: 400 });
+    return Response.json({ error: error instanceof Error ? error.message : "Invalid portfolio." }, { status: error instanceof BodyLimitError ? 413 : 400 });
   }
   const service = getMarketDataService();
   const results: HoldingAnalysis[] = [];
