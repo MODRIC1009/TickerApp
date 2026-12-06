@@ -4,6 +4,8 @@ import {
 } from "@tickerapp/market-data";
 import { join } from "node:path";
 import { createLocalMarketCache } from "./local-market-cache";
+import { MarketDataError } from "@tickerapp/market-data";
+import { reserveSharedMarketRequest, sharedMarketStorage, sharedStoreConfig } from "./shared-store";
 
 const shared = globalThis as typeof globalThis & { tickerFreeMarketService?: MarketDataService };
 
@@ -39,13 +41,28 @@ export function getMarketDataService(): MarketDataService {
       );
     }
 
+    const account = process.env.TWELVE_DATA_API_KEY ?? "demo";
+    const cacheOptions = sharedStoreConfig() ? {
+      storage: sharedMarketStorage(account),
+      async beforeRequest(endpoint: string) {
+        if (endpoint === "/profile") throw new MarketDataError("provider_unavailable", "Company profiles require additional provider entitlement.");
+        try {
+          if (!await reserveSharedMarketRequest(account)) throw new Error("quota");
+        } catch {
+          throw new MarketDataError("rate_limited", "Shared provider budget is unavailable or exhausted. Saved data is used when available.");
+        }
+      },
+    } : createLocalMarketCache(join(process.cwd(), ".ticker-cache"), account);
+    if (providerId !== "demo" && process.env.REQUIRE_SHARED_STORE === "1" && !sharedStoreConfig()) {
+      throw new Error("Shared storage is required for live provider requests.");
+    }
     shared.tickerFreeMarketService =
       createMarketDataService({
         twelveDataApiKey:
           process.env.PUBLIC_DEMO_MODE === "1" ? undefined : process.env.TWELVE_DATA_API_KEY,
         defaultProviderId: providerId,
         twelveDataOptions: {
-          ...createLocalMarketCache(join(process.cwd(), ".ticker-cache"), process.env.TWELVE_DATA_API_KEY ?? "demo"),
+          ...cacheOptions,
           quoteTtlMs: 15 * 60_000,
         },
         allowFallback: false,

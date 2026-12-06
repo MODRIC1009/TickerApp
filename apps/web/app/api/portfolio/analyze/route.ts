@@ -7,7 +7,7 @@ import { BodyLimitError, readBoundedJson } from "@/lib/bounded-json";
 import { convertPortfolioValue } from "@/lib/portfolio-fx";
 
 export async function POST(request: Request) {
-  if (!consumeRequestBudget("portfolio-analysis", 10)) return Response.json({ error: "Portfolio analysis is busy. Please retry in a minute." }, { status: 429, headers: { "Retry-After": "60" } });
+  if (!await consumeRequestBudget("portfolio-analysis", 10)) return Response.json({ error: "Portfolio analysis is busy. Please retry in a minute." }, { status: 429, headers: { "Retry-After": "60" } });
   let holdings;
   let reportingCurrency: string | undefined;
   try {

@@ -6,6 +6,7 @@
 .vercel/
 *.tsbuildinfo
 test-output.txt
+debug.log
 vitest-results.json
 coverage/
 playwright-report/

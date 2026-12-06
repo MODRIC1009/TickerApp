@@ -524,14 +524,14 @@ export function RiskScorePanel({
               </p>
 
               <p className="mt-1 text-[10px] text-muted">
-                Data/model confidence
+                Input coverage heuristic; not a probability
               </p>
             </div>
 
             <div className="rounded-xl border border-border-subtle bg-surface-hover p-4 transition-colors hover:border-border">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[10px] uppercase tracking-[0.12em] text-muted">
-                  Model leverage
+                  Uncalibrated model leverage
                 </p>
 
                 <span className="h-1.5 w-1.5 rounded-full bg-warning" />

@@ -212,6 +212,7 @@ export function Topbar() {
 
           <Link
             href="/portfolio"
+            aria-label="Portfolio"
             className="group inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 text-xs font-medium text-foreground shadow-[0_6px_20px_rgba(0,0,0,0.1)] transition-all duration-200 hover:border-accent/30 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
           >
             <span

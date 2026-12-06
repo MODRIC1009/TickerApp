@@ -306,7 +306,6 @@ export function Sidebar() {
         <Link
           href="/"
           className="group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-          aria-label="TickerApp home"
         >
           <div className="flex items-center gap-2.5">
             <span

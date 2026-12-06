@@ -160,7 +160,8 @@ export function AppShell({
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar />
 
-          <main className="relative min-w-0 flex-1 overflow-auto pb-24 lg:pb-0">
+          <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-background focus:p-3 focus:text-accent">Skip to main content</a>
+          <main id="main-content" tabIndex={-1} className="relative min-w-0 flex-1 overflow-auto pb-24 lg:pb-0">
             <div className="relative">
               {children}
             </div>

@@ -1,4 +1,6 @@
 .git
+.vercel/**
+debug.log
 **/.env*
 !**/.env.example
 **/.ticker-cache/**

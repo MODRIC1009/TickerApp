@@ -438,7 +438,7 @@ function calculateVaR95(
 
   return Math.max(
     0,
-    Math.abs(percentile),
+    -percentile,
   );
 }
 
@@ -471,9 +471,7 @@ function calculateCVaR95(
     ? null
     : Math.max(
         0,
-        Math.abs(
-          averageTailReturn,
-        ),
+        -averageTailReturn,
       );
 }
 

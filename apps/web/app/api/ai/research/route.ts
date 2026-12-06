@@ -57,7 +57,7 @@ function isHttpUrl(value: string): boolean {
 
 export async function POST(request: NextRequest) {
   try {
-    if (!consumeRequestBudget("ai-research", 10)) return Response.json({ error: "Research is busy. Please retry in a minute.", code: "rate_limited" }, { status: 429, headers: { "Retry-After": "60" } });
+    if (!await consumeRequestBudget("ai-research", 10)) return Response.json({ error: "Research is busy. Please retry in a minute.", code: "rate_limited" }, { status: 429, headers: { "Retry-After": "60" } });
     let body: unknown;
     try { body = await readBoundedJson(request, 32_768); } catch (error) {
       return Response.json({ error: error instanceof BodyLimitError ? "Research request is too large." : "Invalid JSON request." }, { status: error instanceof BodyLimitError ? 413 : 400 });

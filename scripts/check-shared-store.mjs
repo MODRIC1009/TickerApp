@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import nextEnv from '@next/env';
+nextEnv.loadEnvConfig(fileURLToPath(new URL('../apps/web', import.meta.url)));
+const { sharedBudget, sharedMarketStorage, sharedStoreConfig, reserveSharedMarketRequest } = await import('../apps/web/lib/shared-store.ts');
+assert.ok(sharedStoreConfig(), 'Connect server-only Upstash REST credentials before this check.');
+// Only unique disposable probe keys are written, with automatic expiration.
+const probe = `probe:${randomUUID()}`;
+const admitted = await Promise.all(Array.from({ length: 25 }, () => sharedBudget(probe, 5, 2000)));
+assert.equal(admitted.filter(Boolean).length, 5, 'Atomic shared budget must admit exactly five requests.');
+await new Promise(resolve => setTimeout(resolve, 2200));
+assert.equal(await sharedBudget(probe, 5, 2000), true, 'Expired budget must recover.');
+const storage = sharedMarketStorage(probe);
+const entry = { value: { sample: 'connection-probe' }, expiresAt: Date.now() - 86_398_000 };
+await storage.set('roundtrip', entry);
+assert.deepEqual(await storage.get('roundtrip'), entry, 'Shared observations must survive a REST roundtrip.');
+const provider = await Promise.all(Array.from({ length: 12 }, () => reserveSharedMarketRequest(probe)));
+assert.equal(provider.filter(Boolean).length, 8, 'Provider rolling-minute reservations must be atomic.');
+console.log(JSON.stringify({ status: 'passed', checks: ['atomic concurrency', 'expiry recovery', 'cache roundtrip', 'provider rolling-minute quota'], note: 'Unique test keys expire automatically; no real market-data credits consumed.' }));

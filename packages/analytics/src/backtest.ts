@@ -216,7 +216,7 @@ export function runBacktest(
             quantity === 0
               ? 0
               : (previousCost +
-                  allocation) /
+                  totalCost) /
                 quantity;
 
           cash -= totalCost;

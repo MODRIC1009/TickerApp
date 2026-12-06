@@ -4,7 +4,7 @@ A TypeScript platform for security discovery, explainable quantitative risk, por
 
 **[Open the public demonstration](https://tickerapp-five.vercel.app)**
 
-The public website runs on Vercel Hobby with four sample securities, simulated market data, and optional Groq-powered educational AI research. It is not a live global-market data service. Your browser stores portfolio holdings locally. No paid provider or database is enabled for the demo.
+The public website runs on Vercel Hobby with four sample securities, simulated market data, and optional Groq-powered educational AI research. It is not a live global-market data service. Your browser stores portfolio holdings locally. Upstash Free supplies shared request protection; no paid market-data provider is enabled.
 
 [Market chart explorer](https://tickerapp-five.vercel.app/charts) embeds TradingView's official free chart with its branding. Visitors can search supported securities within the widget; exchange coverage and delays are controlled by TradingView. Public stock pages use this separate market chart instead of the synthetic demo graph. Its data is not scraped, stored, or used by TickerApp risk/portfolio calculations, which remain explicitly sample-based. A direct chart link is provided if the embed cannot load. Native historical charts sort and validate observations and apply ranges relative to the latest available session without inventing missing prices.
 
@@ -56,7 +56,7 @@ Optional hosted educational AI: set `AI_PROVIDER=groq` and store `GROQ_API_KEY` 
 
 Vercel project settings: root directory `apps/web`, Next.js, Node.js 24, and workspace files outside the root enabled. [apps/web/vercel.json](apps/web/vercel.json) installs the complete monorepo dependencies. [.vercelignore](.vercelignore) excludes environment files, local caches, and generated output from CLI uploads.
 
-TickerApp calculations use no external market-data or database service in public mode. Hosted AI uses Groq when explicitly configured; the separate chart widget uses TradingView. Vercel's Hobby limits and noncommercial-use conditions still apply; free hosting does not provide unlimited capacity or guaranteed uptime.
+TickerApp equity calculations use sample inputs in public mode. Request protection uses the configured shared Redis database, optional FX valuation uses Frankfurter, hosted AI uses Groq when explicitly configured, and the separate chart widget uses TradingView. Free-tier limits still apply; free hosting does not provide unlimited capacity or guaranteed uptime.
 
 ### Local provider mode
 
@@ -70,7 +70,7 @@ Free-plan safeguards include:
 - Dated fallback observations during provider outages and historical risk calculations when fresh quotes are unavailable.
 - Periodic cache cleanup and graceful fallback to memory when disk writes fail.
 
-The local counter cannot see other applications using the same key. It is not a distributed limiter. A new stock without saved history may remain unavailable until credits reset. Public multi-instance live-data deployment would require shared storage and account-wide quota enforcement.
+Without Redis, the local counter is limited to one server. With Redis, provider quotas and observations are shared across app instances using the same database. Neither counter can see other applications using the same provider key outside this system. A new stock without saved history may remain unavailable until credits reset. Public live-data deployment still requires verified provider and exchange permissions.
 
 ## Features and limits
 
@@ -78,7 +78,7 @@ The local counter cannot see other applications using the same key. It is not a 
 
 **Risk and strategies:** deterministic calculations expose component weights, confidence, drivers, and observation dates. Missing inputs remain identified. Backtests distinguish percentage returns, percentage drawdowns, monetary losses, and closed trades.
 
-Indicator-based backtests execute signals at the following observation's price; a signal on the final observation is not filled. Predetermined buy-and-hold enters at the first observation. This is a next-observation close-price model, not an intraday execution simulator. Input timestamps must be strictly increasing and unique. The public backtest endpoint limits requests to 512 KiB, 5,000 observations, and a process-local budget; distributed abuse protection is still needed for a larger service.
+Indicator-based backtests execute signals at the following observation's price; a signal on the final observation is not filled. Predetermined buy-and-hold enters at the first observation. This is a next-observation close-price model, not an intraday execution simulator. Closed-trade P&L includes entry and exit fees. Input timestamps must be strictly increasing and unique. The public backtest endpoint limits requests to 512 KiB, 5,000 observations, and a shared Redis budget when configured. Application budgets do not replace ingress DDoS protection.
 
 **Portfolios:** add holdings, calculate valuation and risk, and export/import JSON backups. Values are grouped by currency without invented FX conversions. Weighted security-risk averages do not model portfolio correlations. There are no accounts or cross-device synchronization. The development-only shared-memory portfolio API is disabled in production.
 
@@ -87,6 +87,8 @@ The separate portfolio-risk panel models correlated returns for each currency gr
 Optional reporting-currency valuation uses free [Frankfurter](https://frankfurter.dev/) ECB reference rates dated on or before each holding's quote date, with a maximum seven-day gap. Unsupported currencies, missing prices, invalid FX responses, and outages withhold the total; original-currency results remain available. Reference conversion is indicative, not an executable FX quote. Different quote dates do not constitute a synchronized valuation. This does not calculate FX-adjusted profit/loss or cross-currency portfolio risk. Sample equity prices still produce sample valuations even when converted with real FX rates.
 
 ## Operations and recovery
+
+The [original ten-item completion checklist](docs/completion-checklist.md) records implementation evidence and remaining blockers. Shared Upstash Redis support is available for cross-instance request budgets, provider quota reservations, and market-data caching. Configure the server-only REST URL/token (or Vercel KV aliases), verify with `scripts/check-shared-store.mjs`, then set `REQUIRE_SHARED_STORE=1` to fail closed when storage is missing or unavailable. Research questions and holdings are not persisted to Redis. Keep the database on Free with automatic upgrades disabled.
 
 `/api/health` reports configuration readiness and sample-data mode without calling providers or exposing credentials. It does not establish provider availability or data freshness. [Public health workflow](.github/workflows/public-health.yml) runs every six hours and can be dispatched manually in GitHub Actions. It checks readiness and the four public workspace pages without spending AI credits. GitHub may delay scheduled runs; this is not continuous monitoring or an uptime guarantee. Run `node scripts/check-public.mjs` for an immediate check.
 

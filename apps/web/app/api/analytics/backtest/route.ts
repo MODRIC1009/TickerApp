@@ -167,7 +167,7 @@ function getAnalyticsStatus(error: AnalyticsError): number {
 }
 
 export async function POST(request: Request): Promise<Response> {
-  if (!consumeRequestBudget("backtest", 20)) return NextResponse.json({ success: false, error: { code: "rate_limited", message: "Backtest capacity reached. Retry in a minute." } }, { status: 429, headers: { "Retry-After": "60" } });
+  if (!await consumeRequestBudget("backtest", 20)) return NextResponse.json({ success: false, error: { code: "rate_limited", message: "Backtest capacity reached. Retry in a minute." } }, { status: 429, headers: { "Retry-After": "60" } });
   try {
     let body: unknown;
 
