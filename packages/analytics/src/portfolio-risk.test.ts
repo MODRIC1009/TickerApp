@@ -23,9 +23,21 @@ it("matches independently calculated sample variance and concentration", () => {
   expect(result.effectiveHoldings).toBeCloseTo(1.6);
 });
 it("pairs both dates of return periods when one asset has missing observations", () => {
-  const data = prices(Array.from({ length: 29 }, (_, i) => i % 2 ? -0.01 : 0.01));
+  const data = prices(Array.from({ length: 49 }, (_, i) => i % 2 ? -0.01 : 0.01));
   const result = calculatePortfolioRisk([{ symbol: "A", marketValue: 100, prices: data }, { symbol: "B", marketValue: 100, prices: data.filter((_, i) => i !== 10) }]);
-  expect(result.observations).toBe(27);
+  expect(result.observations).toBe(38);
+  expect(result.startDate).toBe(data[11].timestamp.slice(0, 10));
+});
+it("matches the closed-form drawdown for twenty consecutive one-percent losses", () => {
+  const result = calculatePortfolioRisk([{ symbol: "A", marketValue: 100, prices: prices(Array(20).fill(-0.01)) }]);
+  expect(result.maxDrawdown).toBeCloseTo(1 - 0.99 ** 20, 12);
+  expect(result.var95).toBeCloseTo(0.01, 12);
+  expect(result.cvar95).toBeCloseTo(0.01, 12);
+  expect(result.annualizedVolatility).toBeCloseTo(0, 12);
+});
+it("refuses to treat monthly observations as daily returns", () => {
+  const monthly = Array.from({ length: 25 }, (_, i) => ({ timestamp: new Date(Date.UTC(2024, i, 1)).toISOString(), close: 100 + i }));
+  expect(() => calculatePortfolioRisk([{ symbol: "A", marketValue: 100, prices: monthly }])).toThrow("consecutive daily");
 });
 it("does not invent a correlation for constant prices", () => {
   const result = calculatePortfolioRisk([{ symbol: "A", marketValue: 100, prices: prices(Array(20).fill(0)) }]);

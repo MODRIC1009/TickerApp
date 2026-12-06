@@ -9,7 +9,7 @@ export function CorrelatedPortfolioRisk({ groups }: { groups: PortfolioRiskGroup
     {groups.map(({ currency, result, error }) => <article key={currency} className="glass-panel rounded-2xl p-5">
       <h3 className="font-semibold">{currency} portfolio</h3>
       {!result ? <p className="mt-3 text-sm text-warning">{error}</p> : <>
-        <p className="mt-2 text-xs text-muted">{result.startDate} to {result.endDate} · {result.observations} aligned periods · all holdings in this currency included</p>
+        <p className="mt-2 text-xs text-muted">{result.startDate} to {result.endDate} · {result.observations} consecutive aligned periods · longest shared daily segment; gaps longer than four calendar days excluded · all holdings in this currency included</p>
         <dl className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
           {[["Annualized volatility", percent(result.annualizedVolatility)], ["Maximum drawdown", percent(result.maxDrawdown)], ["95% historical VaR", percent(result.var95)], ["95% tail loss", percent(result.cvar95)], ["Concentration (HHI)", result.concentration.toFixed(3)], ["Effective holdings", result.effectiveHoldings.toFixed(2)]].map(([label, value]) => <div key={label}><dt className="text-xs text-muted">{label}</dt><dd className="mt-1 font-mono text-lg">{value}</dd></div>)}
         </dl>

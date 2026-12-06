@@ -33,8 +33,18 @@ export function calculatePortfolioRisk(assets: PortfolioRiskAsset[]): PortfolioR
     }
     return returns;
   });
-  const common = [...periods[0].keys()].filter(key => periods.every(series => series.has(key))).sort();
-  if (common.length < 20) throw new Error("At least 20 matching return periods across all holdings are required.");
+  const matching = [...periods[0].keys()].filter(key => periods.every(series => series.has(key))).sort();
+  // Never compound across dropped intervals, or annualize long missing periods
+  // as single trading days. Use the longest continuous daily-data segment.
+  let common: string[] = [], segment: string[] = [];
+  for (const key of matching) {
+    const [start, end] = key.split("|");
+    if (Date.parse(end) - Date.parse(start) > 4 * 86_400_000) { segment = []; continue; }
+    if (segment.length && segment.at(-1)!.split("|")[1] !== start) segment = [];
+    segment.push(key);
+    if (segment.length >= common.length) common = [...segment];
+  }
+  if (common.length < 20) throw new Error("At least 20 matching consecutive daily return periods across all holdings are required.");
   const series = periods.map(item => common.map(key => item.get(key)!));
   const combined = common.map((_, i) => series.reduce((sum, returns, j) => sum + weights[j] * returns[i], 0));
   const deviations = series.map(values => standardDeviation(values));

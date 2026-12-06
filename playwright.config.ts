@@ -9,7 +9,7 @@ export default defineConfig({
   webServer: {
     command: "npm run build && npm --workspace apps/web run start -- --port 3102",
     url: "http://127.0.0.1:3102",
-    env: { PUBLIC_DEMO_MODE: "1" },
+    env: { PUBLIC_DEMO_MODE: "1", AI_PROVIDER: "demo-ai", GROQ_API_KEY: "" },
     reuseExistingServer: false,
     timeout: 180_000,
   },

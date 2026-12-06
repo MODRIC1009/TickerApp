@@ -31,3 +31,35 @@ test("blocked external chart has an explicit fallback, not an endless blank pane
   await expect(page.getByRole("button", { name: "Retry chart" })).toBeVisible();
   await expect(page.getByRole("link", { name: "View chart on TradingView" })).toHaveAttribute("href", /tradingview.com/);
 });
+
+test("AI outage is recoverable without losing the user's question", async ({ page }) => {
+  let fail = true;
+  await page.route("**/api/ai/research", route => fail
+    ? route.fulfill({ status: 429, contentType: "application/json", body: JSON.stringify({ error: "Research is busy. Please retry in a minute." }) })
+    : route.continue());
+  await page.goto("/research");
+  await page.getByRole("button", { name: "Research security", exact: true }).click();
+  const question = page.getByRole("textbox", { name: "Research question" });
+  await question.fill("Explain diversification");
+  await page.getByRole("button", { name: "Ask AI" }).click();
+  await expect(page.getByText("Research is busy. Please retry in a minute.", { exact: true })).toBeVisible();
+  await expect(question).toHaveValue("Explain diversification");
+  fail = false;
+  await page.getByRole("button", { name: "Ask AI" }).click();
+  await expect(page.getByText("Research response", { exact: true })).toBeVisible();
+});
+
+test("mobile portfolio remains usable and same-currency reporting needs no external FX", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/portfolio");
+  await page.getByRole("textbox", { name: "Holding ticker" }).fill("AAPL");
+  await page.getByRole("spinbutton", { name: "Holding quantity" }).fill("1");
+  await page.getByRole("spinbutton", { name: "Average cost", exact: true }).fill("200");
+  await page.getByRole("button", { name: "Add holding" }).click();
+  await page.getByRole("combobox", { name: "Reporting currency" }).selectOption("USD");
+  await page.getByRole("button", { name: "Analyze portfolio" }).click();
+  const converted = page.getByRole("region", { name: "Converted portfolio valuation" });
+  await expect(converted).toContainText("$232.45");
+  await expect(converted).toContainText("illustrative totals");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+});

@@ -4,14 +4,20 @@ import { getMarketDataService } from "@/lib/market-data";
 import { getRiskAnalysis, getHistoryDates } from "@/lib/risk-service";
 import { consumeRequestBudget } from "@/lib/request-budget";
 import { BodyLimitError, readBoundedJson } from "@/lib/bounded-json";
+import { convertPortfolioValue } from "@/lib/portfolio-fx";
 
 export async function POST(request: Request) {
   if (!consumeRequestBudget("portfolio-analysis", 10)) return Response.json({ error: "Portfolio analysis is busy. Please retry in a minute." }, { status: 429, headers: { "Retry-After": "60" } });
   let holdings;
+  let reportingCurrency: string | undefined;
   try {
     const body = await readBoundedJson(request, 16_384);
     if (!body || typeof body !== "object" || !("holdings" in body)) throw new Error("Portfolio holdings are required.");
     holdings = validateHoldings(body.holdings);
+    if ("reportingCurrency" in body && body.reportingCurrency !== undefined) {
+      if (typeof body.reportingCurrency !== "string" || !/^[A-Z]{3}$/.test(body.reportingCurrency)) throw new Error("Reporting currency must be a three-letter currency code.");
+      reportingCurrency = body.reportingCurrency;
+    }
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : "Invalid portfolio." }, { status: error instanceof BodyLimitError ? 413 : 400 });
   }
@@ -58,5 +64,6 @@ export async function POST(request: Request) {
       return { currency, result: calculatePortfolioRisk(group), error: null };
     } catch (error) { return { currency, result: null, error: error instanceof Error ? error.message : "Portfolio risk unavailable." }; }
   });
-  return Response.json({ holdings: results, portfolioRisk, analyzedAt: new Date().toISOString(), provider: service.getProviderStatus() }, { headers: { "Cache-Control": "private, no-store" } });
+  const convertedValuation = reportingCurrency ? await convertPortfolioValue(results, reportingCurrency) : null;
+  return Response.json({ holdings: results, portfolioRisk, convertedValuation, analyzedAt: new Date().toISOString(), provider: service.getProviderStatus() }, { headers: { "Cache-Control": "private, no-store" } });
 }
