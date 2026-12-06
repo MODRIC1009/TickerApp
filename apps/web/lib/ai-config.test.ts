@@ -9,6 +9,16 @@ import { AIError } from "@tickerapp/ai";
 import { getAIConfig } from "./ai-config";
 
 describe("getAIConfig", () => {
+  it("requires explicit Groq opt-in and pins its server endpoint", () => {
+    expect(getAIConfig({ PUBLIC_DEMO_MODE: "1", GROQ_API_KEY: "test" }).providerId).toBe("demo-ai");
+    expect(getAIConfig({ PUBLIC_DEMO_MODE: "1", AI_PROVIDER: "groq", GROQ_API_KEY: " test ", AI_BASE_URL: "https://untrusted.example", AI_API_KEY: "wrong-key" })).toMatchObject({
+      providerId: "groq", apiKey: "test", baseUrl: "https://api.groq.com/openai/v1", model: "openai/gpt-oss-120b", timeoutMs: 20_000,
+    });
+  });
+
+  it("does not reuse generic credentials when the Groq key is missing", () => {
+    expect(getAIConfig({ PUBLIC_DEMO_MODE: "1", AI_PROVIDER: "groq", AI_API_KEY: "wrong-key" })).toMatchObject({ providerId: "groq", apiKey: "" });
+  });
   it("does not silently enable demo mode when configuration is missing", () => {
     expect(getAIConfig({})).toEqual({
       providerId: "unconfigured",

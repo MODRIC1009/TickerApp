@@ -1,10 +1,10 @@
-﻿# TickerApp
+# TickerApp
 
 A TypeScript platform for security discovery, explainable quantitative risk, portfolio analysis, strategy backtesting, and research.
 
 **[Open the public demonstration](https://tickerapp-five.vercel.app)**
 
-The public website runs on Vercel Hobby with four sample securities, simulated market data, and template research. It is not a live global-market service or a generative AI service. Your browser stores portfolio holdings locally. No paid provider or database is enabled for the demo.
+The public website runs on Vercel Hobby with four sample securities, simulated market data, and optional Groq-powered educational AI research. It is not a live global-market data service. Your browser stores portfolio holdings locally. No paid provider or database is enabled for the demo.
 
 [Market chart explorer](https://tickerapp-five.vercel.app/charts) embeds TradingView's official free chart with its branding. Visitors can search supported securities within the widget; exchange coverage and delays are controlled by TradingView. Public stock pages use this separate market chart instead of the synthetic demo graph. Its data is not scraped, stored, or used by TickerApp risk/portfolio calculations, which remain explicitly sample-based. A direct chart link is provided if the embed cannot load. Native historical charts sort and validate observations and apply ranges relative to the latest available session without inventing missing prices.
 
@@ -50,11 +50,13 @@ Browser regression tests run a separate public-demo production server on port 31
 
 ### Public demonstration
 
-Set `PUBLIC_DEMO_MODE=1` in Vercel for both production and preview, at build time and runtime. This setting forces offline sample data and template research, ignores live provider credentials, disables SEC enrichment, and displays a demonstration notice. Supported samples are AAPL, NVDA, MSFT, and RELIANCE.
+Set `PUBLIC_DEMO_MODE=1` in Vercel for both production and preview, at build time and runtime. This setting forces offline sample market data, disables SEC enrichment, and displays a demonstration notice. Research defaults to templates; hosted AI requires the explicit Groq opt-in below. Supported samples are AAPL, NVDA, MSFT, and RELIANCE.
+
+Optional hosted educational AI: set `AI_PROVIDER=groq` and store `GROQ_API_KEY` as a server-only Vercel Secret (or in ignored `apps/web/.env.local` locally). Keep the Groq organization on its Free plan. The adapter uses `openai/gpt-oss-120b` at Groq's fixed API origin with JSON output, a completion cap, and request timeouts. In sample-data mode it withholds synthetic quotes and risk scores from the model. It does not retrieve live financial evidence. Missing credentials and exhausted quotas return errors rather than template answers. Free-tier capacity is limited; the application cannot prevent charges if the account owner later upgrades the provider account. Test a preview before enabling production and redeploy after changing environment variables. Never use a `NEXT_PUBLIC_` prefix for keys.
 
 Vercel project settings: root directory `apps/web`, Next.js, Node.js 24, and workspace files outside the root enabled. [apps/web/vercel.json](apps/web/vercel.json) installs the complete monorepo dependencies. [.vercelignore](.vercelignore) excludes environment files, local caches, and generated output from CLI uploads.
 
-The deployment uses no external market-data, AI, or database service. Vercel's Hobby limits and noncommercial-use conditions still apply; free hosting does not provide unlimited capacity or guaranteed uptime.
+TickerApp calculations use no external market-data or database service in public mode. Hosted AI uses Groq when explicitly configured; the separate chart widget uses TradingView. Vercel's Hobby limits and noncommercial-use conditions still apply; free hosting does not provide unlimited capacity or guaranteed uptime.
 
 ### Local provider mode
 
@@ -82,7 +84,7 @@ Indicator-based backtests execute signals at the following observation's price; 
 
 The separate portfolio-risk panel models correlated returns for each currency group: annualized volatility, maximum drawdown, empirical 95% VaR/tail loss, concentration (HHI), effective holdings, and a pairwise correlation matrix. It matches both endpoints of each historical return period and requires at least 20 common periods plus complete quote/history coverage for every included holding. Current market-value weights are held constant in a hypothetical rebalanced series; this is not the user's realized account return. Annualization assumes 252 periods per year. Public-demo inputs still produce illustrative results, not live investment risk. No cross-currency total is calculated without verified FX data.
 
-**Research:** local provider mode supports an OpenAI-compatible endpoint through `AI_PROVIDER`, `AI_BASE_URL`, `AI_API_KEY`, and `AI_MODEL`. Available server-side quotes, risk measurements, and US SEC facts ground the prompt. Identical requests share a short process cache. Schema validation does not guarantee factual correctness. Local Ollama requires a reachable running server and has not met the desired public-service latency. The public demo uses explicit templates instead.
+**Research:** local provider mode supports an OpenAI-compatible endpoint through `AI_PROVIDER`, `AI_BASE_URL`, `AI_API_KEY`, and `AI_MODEL`. Available server-side quotes, risk measurements, and US SEC facts ground the prompt. Identical requests share a short process cache. Schema validation does not guarantee factual correctness. Local Ollama requires a reachable running server and has not met the desired public-service latency. The public demo defaults to templates; explicitly configured Groq provides generated educational answers without sample figures or live financial evidence.
 
 ## Development
 

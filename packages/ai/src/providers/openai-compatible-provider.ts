@@ -143,6 +143,13 @@ export class OpenAICompatibleProvider implements AIResearchProvider {
             temperature: 0,
           }
         : {}),
+      ...(this.id === "groq" ? {
+        stream: false,
+        response_format: { type: "json_object" as const },
+        max_completion_tokens: 2048,
+        reasoning_effort: "low",
+        temperature: 0,
+      } : {}),
     };
 
     let response: Response;

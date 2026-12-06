@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
     // Start independent retrieval before waiting for quote enrichment.
     const fundamentalsPromise = process.env.PUBLIC_DEMO_MODE !== "1" && researchInput.instrument.countryCode.toUpperCase() === "US"
       ? getSecFundamentals(researchInput.instrument.symbol.split(":")[0], process.env.SEC_USER_AGENT)
-      : Promise.resolve({ facts: [], retrievedAt: new Date().toISOString(), limitation: process.env.PUBLIC_DEMO_MODE === "1" ? "Public demo: research is a template demonstration, not a live AI answer. No external financial sources were retrieved." : "SEC enrichment is not enabled for this non-US listing; no issuer identity match has been verified." });
+      : Promise.resolve({ facts: [], retrievedAt: new Date().toISOString(), limitation: process.env.PUBLIC_DEMO_MODE === "1" ? (isDemo ? "Public demo: research is a template demonstration, not a live AI answer. No external financial sources were retrieved." : "Sample-data mode: no live market data or external financial sources were retrieved. Explain concepts only; do not treat sample figures as evidence about the real company.") : "SEC enrichment is not enabled for this non-US listing; no issuer identity match has been verified." });
 
     let quoteLimitation: string | undefined;
     const riskPromise = getRiskAnalysis(researchInput.instrument.symbol).catch(() => undefined);
@@ -113,6 +113,13 @@ export async function POST(request: NextRequest) {
 
     const secResult: Awaited<ReturnType<typeof getSecFundamentals>> = await fundamentalsPromise;
     researchInput.riskEvidence = await riskPromise;
+    if (!isDemo && process.env.PUBLIC_DEMO_MODE === "1") {
+      // Do not send synthetic prices or risk scores as evidence to a real model.
+      researchInput.quote = undefined;
+      researchInput.metrics = undefined;
+      researchInput.riskEvidence = undefined;
+      quoteLimitation = "Live quotes and calculated market risk are unavailable in sample-data mode. This AI answer is educational and does not evaluate current investment conditions.";
+    }
 
     researchInput.fundamentals = {
       provider: "SEC EDGAR",

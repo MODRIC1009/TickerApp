@@ -45,6 +45,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.resetModules();
   vi.unstubAllEnvs();
 
@@ -56,6 +57,25 @@ afterEach(() => {
 });
 
 describe("POST /api/ai/research", () => {
+  it("never sends sample prices or risk measurements to hosted AI", async () => {
+    vi.stubEnv("PUBLIC_DEMO_MODE", "1");
+    vi.stubEnv("AI_PROVIDER", "groq");
+    vi.stubEnv("GROQ_API_KEY", "test-key");
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: 429 }));
+    const { POST } = await import("./route");
+    const response = await POST(createRequest({ instrument, question: "Explain volatility", quote: { price: 987654, change: 2, changePercent: 1, volume: 1000, marketCap: 1000000, timestamp: "2026-09-06T10:00:00.000Z" } }) as never);
+    expect(response.status).toBe(429);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe("https://api.groq.com/openai/v1/chat/completions");
+    const request = JSON.parse(fetchMock.mock.calls[0][1]?.body as string);
+    expect(request.response_format).toEqual({ type: "json_object" });
+    expect(request.max_completion_tokens).toBe(2048);
+    const prompt = request.messages[0].content;
+    expect(prompt).toContain("No quote was supplied.");
+    expect(prompt).toContain("Calculated risk is unavailable");
+    expect(prompt).toContain("Sample-data mode");
+    expect(prompt).not.toContain("987654");
+  });
   it("returns structured research in explicitly configured demo mode", async () => {
     const { POST } = await import("./route");
     const response = await POST(
