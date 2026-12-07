@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import type {
   RiskProvenance,
@@ -432,6 +433,7 @@ function ProvenancePanel({
         investment recommendation.
       </p>
       {provenance.limitations?.map(item => <p key={item} className="mt-2 text-xs text-warning">{item}</p>)}
+      <Link href="/methodology" className="mt-3 inline-block text-xs text-accent underline">Historical validation results and model limitations</Link>
     </div>
   );
 }

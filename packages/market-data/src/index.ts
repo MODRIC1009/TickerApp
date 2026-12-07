@@ -150,3 +150,4 @@ export type {
 export {
   GLOBAL_INSTRUMENTS,
 } from "./instrument-catalog";
+export { openFigiQuery } from "./listing-query";

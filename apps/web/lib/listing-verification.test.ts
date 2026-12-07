@@ -23,3 +23,8 @@ it("coalesces equal requests and sends explicit MIC and currency filters", async
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual([{ idType: "TICKER", idValue: "AAPL", micCode: "XNAS", currency: "USD", marketSecDes: "Equity" }]);
 });
+it("accepts a verified venue alias but rejects unrelated symbols", () => {
+  const hk = { ticker: "0700", mic: "XHKG", currency: "HKD" };
+  expect(parseListingResponse([{ data: [{ ...row, ticker: "700" }] }], hk).status).toBe("matched");
+  expect(() => parseListingResponse([{ data: [{ ...row, ticker: "701" }] }], hk)).toThrow("inconsistent");
+});

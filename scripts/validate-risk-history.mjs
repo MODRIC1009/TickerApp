@@ -1,0 +1,13 @@
+import './register-typescript.mjs';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+const { validateRiskHistory } = await import('../packages/analytics/src/risk-validation.ts');
+const inputPath = process.argv[2];
+if (!inputPath) throw new Error('Usage: node scripts/validate-risk-history.mjs <research-data.json>');
+const raw = await readFile(inputPath);
+const input = JSON.parse(raw);
+if (!Array.isArray(input.series) || !input.series.length) throw new Error('A nonempty series array is required.');
+const report = { evaluatedAt: new Date().toISOString(), inputSha256: createHash('sha256').update(raw).digest('hex'), source: input.source, results: input.series.map(series => ({ name: series.name, sourceUrl: series.sourceUrl, ...validateRiskHistory(series.observations) })) };
+await mkdir('docs/validation', { recursive: true });
+await writeFile('docs/validation/risk-history-report.json', JSON.stringify(report, null, 2) + '\n');
+console.log(JSON.stringify(report.results.map(r => ({ name: r.name, observations: r.observations, exceptionRate: r.exceptionRate, nominalRateInsideInterval: r.nominalRateInsideInterval, calibrationStatus: r.calibrationStatus })), null, 2));

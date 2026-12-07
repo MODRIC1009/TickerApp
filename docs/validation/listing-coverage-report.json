@@ -1,0 +1,628 @@
+{
+  "checkedAt": "2026-12-07T21:39:34.312Z",
+  "source": "https://www.openfigi.com/api/documentation",
+  "scope": "Current reference catalog only; not the worldwide security universe or issuer-primary-listing certification.",
+  "results": [
+    {
+      "symbol": "AAPL",
+      "exchangeId": "nasdaq",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "AAPL",
+        "micCode": "XNGS",
+        "currency": "USD",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG000B9Y5X2",
+          "name": "APPLE INC",
+          "ticker": "AAPL",
+          "exchCode": "UW",
+          "compositeFIGI": "BBG000B9XRY4",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S5N8V8",
+          "securityType2": "Common Stock",
+          "securityDescription": "AAPL"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "MSFT",
+      "exchangeId": "nasdaq",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "MSFT",
+        "micCode": "XNGS",
+        "currency": "USD",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG000BPHFS9",
+          "name": "MICROSOFT CORP",
+          "ticker": "MSFT",
+          "exchCode": "UW",
+          "compositeFIGI": "BBG000BPH459",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S5TD05",
+          "securityType2": "Common Stock",
+          "securityDescription": "MSFT"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "NVDA",
+      "exchangeId": "nasdaq",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "NVDA",
+        "micCode": "XNGS",
+        "currency": "USD",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG000BBK0R0",
+          "name": "NVIDIA CORP",
+          "ticker": "NVDA",
+          "exchCode": "UW",
+          "compositeFIGI": "BBG000BBJQV0",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S5TZJ6",
+          "securityType2": "Common Stock",
+          "securityDescription": "NVDA"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "SHOP",
+      "exchangeId": "tsx",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "SHOP",
+        "micCode": "XTSE",
+        "currency": "CAD",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG008P8T6V8",
+          "name": "SHOPIFY INC - CLASS A",
+          "ticker": "SHOP",
+          "exchCode": "CT",
+          "compositeFIGI": "BBG004DW5NB8",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG004DW5NC7",
+          "securityType2": "Common Stock",
+          "securityDescription": "SHOP"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "SHEL",
+      "exchangeId": "lse",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "SHEL",
+        "micCode": "XLON",
+        "currency": "GBp",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG0149N4YC8",
+          "name": "SHELL PLC",
+          "ticker": "SHEL",
+          "exchCode": "LN",
+          "compositeFIGI": "BBG0149N4YB9",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG0149N4YG4",
+          "securityType2": "Common Stock",
+          "securityDescription": "SHEL"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "SAP",
+      "exchangeId": "xetra",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "SAP",
+        "micCode": "XETR",
+        "currency": "EUR",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG000BG7GX2",
+          "name": "SAP SE",
+          "ticker": "SAP",
+          "exchCode": "GY",
+          "compositeFIGI": "BBG000BG7DY8",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S6RK27",
+          "securityType2": "Common Stock",
+          "securityDescription": "SAP"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "MC",
+      "exchangeId": "euronext-paris",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "MC",
+        "micCode": "XPAR",
+        "currency": "EUR",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG000BC7Q05",
+          "name": "LVMH MOET HENNESSY LOUIS VUI",
+          "ticker": "MC",
+          "exchCode": "FP",
+          "compositeFIGI": "BBG000BC7PK5",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S641T5",
+          "securityType2": "Common Stock",
+          "securityDescription": "MC"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "ASML",
+      "exchangeId": "euronext-amsterdam",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "ASML",
+        "micCode": "XAMS",
+        "currency": "EUR",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG000C1HT47",
+          "name": "ASML HOLDING NV",
+          "ticker": "ASML",
+          "exchCode": "NA",
+          "compositeFIGI": "BBG000C1HSN8",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S7Q066",
+          "securityType2": "Common Stock",
+          "securityDescription": "ASML"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "NESN",
+      "exchangeId": "six",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "NESN",
+        "micCode": "XSWX",
+        "currency": "CHF",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG00HCYRYM6",
+          "name": "NESTLE SA-REG",
+          "ticker": "NESN",
+          "exchCode": "SE",
+          "compositeFIGI": "BBG000CPBD63",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S6BX08",
+          "securityType2": "Common Stock",
+          "securityDescription": "NESN"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "RELIANCE",
+      "exchangeId": "nse",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "RELIANCE",
+        "micCode": "XNSE",
+        "currency": "INR",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG000BKVQZ2",
+          "name": "RELIANCE INDUSTRIES LIMITED",
+          "ticker": "RELIANCE",
+          "exchCode": "IS",
+          "compositeFIGI": "BBG000BKVP93",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S84HH9",
+          "securityType2": "Common Stock",
+          "securityDescription": "RELIANCE"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "7203",
+      "exchangeId": "jpx",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "7203",
+        "micCode": "XTKS",
+        "currency": "JPY",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG000BCM9N1",
+          "name": "TOYOTA MOTOR CORP",
+          "ticker": "7203",
+          "exchCode": "JT",
+          "compositeFIGI": "BBG000BCM915",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S6BGT4",
+          "securityType2": "Common Stock",
+          "securityDescription": "7203"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "0700",
+      "exchangeId": "hkex",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "700",
+        "micCode": "XHKG",
+        "currency": "HKD",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG000BJ35N5",
+          "name": "TENCENT HOLDINGS LTD",
+          "ticker": "700",
+          "exchCode": "HK",
+          "compositeFIGI": "BBG000BJ35F4",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S8C4T6",
+          "securityType2": "Common Stock",
+          "securityDescription": "700"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "600519",
+      "exchangeId": "sse",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "600519",
+        "micCode": "XSHG",
+        "currency": "CNY",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG000BC45Q6",
+          "name": "KWEICHOW MOUTAI CO LTD-A",
+          "ticker": "600519",
+          "exchCode": "CG",
+          "compositeFIGI": "BBG000BC4595",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S65JV2",
+          "securityType2": "Common Stock",
+          "securityDescription": "600519"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "000001",
+      "exchangeId": "szse",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "000001",
+        "micCode": "XSHE",
+        "currency": "CNY",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG000BZDQD3",
+          "name": "PING AN BANK CO LTD-A",
+          "ticker": "000001",
+          "exchCode": "CS",
+          "compositeFIGI": "BBG000BZDPV5",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001SJWM47",
+          "securityType2": "Common Stock",
+          "securityDescription": "000001"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "005930",
+      "exchangeId": "krx",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "005930",
+        "micCode": "XKRX",
+        "currency": "KRW",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG000BCY388",
+          "name": "SAMSUNG ELECTRONICS CO LTD",
+          "ticker": "005930",
+          "exchCode": "KP",
+          "compositeFIGI": "BBG000BCY2S8",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S6K037",
+          "securityType2": "Common Stock",
+          "securityDescription": "005930"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "2330",
+      "exchangeId": "twse",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "2330",
+        "micCode": "XTAI",
+        "currency": "TWD",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG000BN2JD8",
+          "name": "TAIWAN SEMICONDUCTOR MANUFAC",
+          "ticker": "2330",
+          "exchCode": "TT (Taiwan Stock Exchange)",
+          "compositeFIGI": "BBG000BN2HR7",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S6Q004",
+          "securityType2": "Common Stock",
+          "securityDescription": "2330"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "D05",
+      "exchangeId": "sgx",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "DBS",
+        "micCode": "XSES",
+        "currency": "SGD",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG000BFDGY6",
+          "name": "DBS GROUP HOLDINGS LTD",
+          "ticker": "DBS",
+          "exchCode": "SP",
+          "compositeFIGI": "BBG000BFDGH5",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S6NK30",
+          "securityType2": "Common Stock",
+          "securityDescription": "DBS"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "BHP",
+      "exchangeId": "asx",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "BHP",
+        "micCode": "XASX",
+        "currency": "AUD",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG000D0D3H5",
+          "name": "BHP GROUP LTD",
+          "ticker": "BHP",
+          "exchCode": "AT",
+          "compositeFIGI": "BBG000D0D358",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S5YBT2",
+          "securityType2": "Common Stock",
+          "securityDescription": "BHP"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "PETR4",
+      "exchangeId": "b3",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "PETR4",
+        "micCode": "BVMF",
+        "currency": "BRL",
+        "marketSecDes": "Equity"
+      },
+      "status": "ambiguous",
+      "matches": [
+        {
+          "figi": "BBG000BF4RP2",
+          "name": "PETROBRAS - PETROLEO BRAS-PR",
+          "ticker": "PETR4",
+          "exchCode": "BS",
+          "compositeFIGI": "BBG000BF4R45",
+          "securityType": "Preference",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S7GRB2",
+          "securityType2": "Preference",
+          "securityDescription": "PETR4"
+        },
+        {
+          "figi": "BBG000BF4T78",
+          "name": "PETROBRAS - PETROLEO BRAS-PR",
+          "ticker": "PETR4",
+          "exchCode": "BN",
+          "compositeFIGI": "BBG000BF4R45",
+          "securityType": "Preference",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S7GRB2",
+          "securityType2": "Preference",
+          "securityDescription": "PETR4"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "AMXB",
+      "exchangeId": "bmv",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "AMXB",
+        "micCode": "XMEX",
+        "currency": "MXN",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG000CYYZ88",
+          "name": "AMERICA MOVIL SAB DE C-SER B",
+          "ticker": "AMXB",
+          "exchCode": "MF",
+          "compositeFIGI": "BBG000CYYYG2",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001SF8L44",
+          "securityType2": "Common Stock",
+          "securityDescription": "AMXB"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    },
+    {
+      "symbol": "NPN",
+      "exchangeId": "jse",
+      "query": {
+        "idType": "TICKER",
+        "idValue": "NPN",
+        "micCode": "XJSE",
+        "currency": "ZAr",
+        "marketSecDes": "Equity"
+      },
+      "status": "one-provider-match",
+      "matches": [
+        {
+          "figi": "BBG000CTYB91",
+          "name": "NASPERS LTD-N SHS",
+          "ticker": "NPN",
+          "exchCode": "SJ",
+          "compositeFIGI": "BBG000CTYB00",
+          "securityType": "Common Stock",
+          "marketSector": "Equity",
+          "shareClassFIGI": "BBG001S83T20",
+          "securityType2": "Common Stock",
+          "securityDescription": "NPN"
+        }
+      ],
+      "warning": null,
+      "primaryListing": "not-established",
+      "benchmarkCoverage": "not-established"
+    }
+  ]
+}

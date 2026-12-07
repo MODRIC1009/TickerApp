@@ -1,4 +1,5 @@
 import { consumeRequestBudget } from "./request-budget";
+import { openFigiQuery } from "@tickerapp/market-data";
 import { sharedMarketStorage, sharedStoreConfig } from "./shared-store";
 
 export type ListingQuery = { ticker: string; mic: string; currency: string };
@@ -25,7 +26,7 @@ export function parseListingResponse(raw: unknown, query: ListingQuery): Listing
   const figi = (v: unknown): v is string => typeof v === "string" && /^BBG[A-Z0-9]{9}$/.test(v);
   const matches: ListingMatch[] = [];
   for (const row of item.data ?? []) {
-    if (!row || !figi(row.figi) || typeof row.ticker !== "string" || row.ticker.toUpperCase() !== query.ticker || row.marketSector !== "Equity" || typeof row.name !== "string" || !row.name.trim() || typeof row.exchCode !== "string") throw new Error("OpenFIGI returned an inconsistent listing identity.");
+    if (!row || !figi(row.figi) || typeof row.ticker !== "string" || row.ticker.toUpperCase() !== openFigiQuery(query).idValue || row.marketSector !== "Equity" || typeof row.name !== "string" || !row.name.trim() || typeof row.exchCode !== "string") throw new Error("OpenFIGI returned an inconsistent listing identity.");
     if (matches.some(match => match.figi === row.figi)) continue;
     matches.push({ figi: row.figi, shareClassFIGI: figi(row.shareClassFIGI) ? row.shareClassFIGI : null, compositeFIGI: figi(row.compositeFIGI) ? row.compositeFIGI : null, ticker: row.ticker, name: row.name, exchangeCode: row.exchCode, securityType: typeof row.securityType === "string" ? row.securityType : "Unavailable" });
   }
@@ -37,14 +38,14 @@ export async function verifyListing(query: ListingQuery): Promise<ListingVerific
   const cached = cache.get(key);
   if (cached && cached.expiresAt > Date.now()) return cached.pending;
   const pending = (async () => {
-    const storage = sharedStoreConfig() ? sharedMarketStorage("openfigi-v1") : null;
+    const storage = sharedStoreConfig() ? sharedMarketStorage("openfigi-v2") : null;
     const saved = await storage?.get(key).catch(() => undefined);
     // Persist the raw provider response, then validate it again on every read.
     if (saved && saved.expiresAt > Date.now()) return { ...parseListingResponse(saved.value, query), checkedAt: new Date(saved.expiresAt - 86_400_000).toISOString() };
     if (!await consumeRequestBudget("openfigi-mapping", 8)) throw new Error("Identity verification is busy. Retry in one minute.");
     const response = await fetch("https://api.openfigi.com/v3/mapping", {
       method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", redirect: "error",
-      body: JSON.stringify([{ idType: "TICKER", idValue: query.ticker, micCode: query.mic, currency: query.currency, marketSecDes: "Equity" }]), signal: AbortSignal.timeout(8000),
+      body: JSON.stringify([openFigiQuery(query)]), signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) throw new Error(response.status === 429 ? "OpenFIGI quota reached. Retry later." : "OpenFIGI is unavailable.");
     const raw: unknown = await response.json();

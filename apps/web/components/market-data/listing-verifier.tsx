@@ -8,6 +8,7 @@ export function ListingVerifier() {
   return <section className="mt-6 rounded-xl border border-border bg-surface p-5" aria-labelledby="listing-verification-title">
     <h2 id="listing-verification-title" className="text-lg font-semibold">Verify a worldwide listing</h2>
     <p className="mt-2 text-sm text-muted">Resolve a ticker on a specific exchange to its FIGI and share-class identifier. This free OpenFIGI lookup works independently of the sample price catalog.</p>
+    <p className="mt-2 text-sm text-muted">For quotes in pence use GBX; for South African cents use ZAC. Provider ticker aliases are applied for Hong Kong numeric codes and Singapore D05 (DBS). Returned provider symbols are shown below; these identity rules do not convert prices.</p>
     <form className="mt-4 grid gap-3 sm:grid-cols-4" onSubmit={async event => {
       event.preventDefault(); setBusy(true); setError(""); setResult(null);
       try {

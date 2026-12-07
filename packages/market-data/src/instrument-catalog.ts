@@ -154,7 +154,8 @@ export const GLOBAL_INSTRUMENTS: Instrument[] = [
     assetClass: "equity",
   },
   {
-    symbol: "AMXL",
+    // Series L converted to Series B on 16 March 2023 (issuer SEC 6-K).
+    symbol: "AMXB",
     name: "America Movil, S.A.B. de C.V.",
     exchangeId: "bmv",
     countryCode: "MX",

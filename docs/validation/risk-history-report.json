@@ -1,0 +1,892 @@
+{
+  "evaluatedAt": "2026-12-07T21:36:25.708Z",
+  "inputSha256": "46c295c86ea2d47db8b03184e21efa38791cdf016036eaaa86202d69872865e3",
+  "source": {
+    "name": "Kenneth R. French Data Library",
+    "downloadedAt": "2026-12-07T21:35:25.317911+00:00",
+    "units": "decimal USD market total returns: (Mkt-RF + RF)/100",
+    "use": "Local research diagnostics; not an equity price feed or redistribution license"
+  },
+  "results": [
+    {
+      "name": "Developed",
+      "sourceUrl": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_3_Factors_Daily_CSV.zip",
+      "trainingWindow": 252,
+      "evaluationStart": "2000-12-20",
+      "evaluationEnd": "2026-10-30",
+      "observations": 6748,
+      "var95Exceptions": 355,
+      "exceptionRate": 0.0526081802015412,
+      "exceptionRateInterval95": [
+        0.04753153539551752,
+        0.058193911976787444
+      ],
+      "expectedExceptionRate": 0.05,
+      "nominalRateInsideInterval": true,
+      "transitions": {
+        "n00": 6103,
+        "n01": 290,
+        "n10": 290,
+        "n11": 64
+      },
+      "years": {
+        "2000": {
+          "observations": 8,
+          "exceptions": 1
+        },
+        "2001": {
+          "observations": 261,
+          "exceptions": 9
+        },
+        "2002": {
+          "observations": 261,
+          "exceptions": 17
+        },
+        "2003": {
+          "observations": 261,
+          "exceptions": 5
+        },
+        "2004": {
+          "observations": 262,
+          "exceptions": 12
+        },
+        "2005": {
+          "observations": 260,
+          "exceptions": 10
+        },
+        "2006": {
+          "observations": 260,
+          "exceptions": 19
+        },
+        "2007": {
+          "observations": 261,
+          "exceptions": 21
+        },
+        "2008": {
+          "observations": 262,
+          "exceptions": 30
+        },
+        "2009": {
+          "observations": 261,
+          "exceptions": 3
+        },
+        "2010": {
+          "observations": 261,
+          "exceptions": 13
+        },
+        "2011": {
+          "observations": 260,
+          "exceptions": 23
+        },
+        "2012": {
+          "observations": 261,
+          "exceptions": 1
+        },
+        "2013": {
+          "observations": 261,
+          "exceptions": 8
+        },
+        "2014": {
+          "observations": 261,
+          "exceptions": 18
+        },
+        "2015": {
+          "observations": 261,
+          "exceptions": 17
+        },
+        "2016": {
+          "observations": 261,
+          "exceptions": 9
+        },
+        "2017": {
+          "observations": 260,
+          "exceptions": 7
+        },
+        "2018": {
+          "observations": 261,
+          "exceptions": 28
+        },
+        "2019": {
+          "observations": 261,
+          "exceptions": 7
+        },
+        "2020": {
+          "observations": 262,
+          "exceptions": 24
+        },
+        "2021": {
+          "observations": 261,
+          "exceptions": 8
+        },
+        "2022": {
+          "observations": 260,
+          "exceptions": 25
+        },
+        "2023": {
+          "observations": 260,
+          "exceptions": 4
+        },
+        "2024": {
+          "observations": 262,
+          "exceptions": 13
+        },
+        "2025": {
+          "observations": 261,
+          "exceptions": 11
+        },
+        "2026": {
+          "observations": 217,
+          "exceptions": 12
+        }
+      },
+      "scoreBuckets": [
+        {
+          "scoreFrom": 0,
+          "scoreTo": 20,
+          "observations": 52,
+          "lossFrequency": 0.36538461538461536,
+          "meanAbsoluteReturn": 0.002671153846153846
+        },
+        {
+          "scoreFrom": 20,
+          "scoreTo": 40,
+          "observations": 6349,
+          "lossFrequency": 0.45266971176563237,
+          "meanAbsoluteReturn": 0.006143991179713367
+        },
+        {
+          "scoreFrom": 40,
+          "scoreTo": 60,
+          "observations": 347,
+          "lossFrequency": 0.42363112391930835,
+          "meanAbsoluteReturn": 0.014466570605187332
+        },
+        {
+          "scoreFrom": 60,
+          "scoreTo": 80,
+          "observations": 0,
+          "lossFrequency": null,
+          "meanAbsoluteReturn": null
+        },
+        {
+          "scoreFrom": 80,
+          "scoreTo": 100,
+          "observations": 0,
+          "lossFrequency": null,
+          "meanAbsoluteReturn": null
+        }
+      ],
+      "calibrationStatus": "not-certified",
+      "limitations": [
+        "Historical research returns may be revised; this is a chronological backtest, not a point-in-time data-vintage simulation.",
+        "Score buckets lack issuer liquidity, market capitalization and a separate benchmark; they cannot calibrate the complete stock score or leverage.",
+        "The binomial interval does not account for serial dependence; transition counts and annual results expose clustering.",
+        "No parameters were fitted on the evaluation period. A passing interval is not proof of predictive accuracy."
+      ]
+    },
+    {
+      "name": "Europe",
+      "sourceUrl": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_3_Factors_Daily_CSV.zip",
+      "trainingWindow": 252,
+      "evaluationStart": "2000-12-20",
+      "evaluationEnd": "2026-10-30",
+      "observations": 6748,
+      "var95Exceptions": 377,
+      "exceptionRate": 0.0558684054534677,
+      "exceptionRateInterval95": [
+        0.050637088334356754,
+        0.061605099732817144
+      ],
+      "expectedExceptionRate": 0.05,
+      "nominalRateInsideInterval": false,
+      "transitions": {
+        "n00": 6054,
+        "n01": 316,
+        "n10": 316,
+        "n11": 61
+      },
+      "years": {
+        "2000": {
+          "observations": 8,
+          "exceptions": 0
+        },
+        "2001": {
+          "observations": 261,
+          "exceptions": 14
+        },
+        "2002": {
+          "observations": 261,
+          "exceptions": 21
+        },
+        "2003": {
+          "observations": 261,
+          "exceptions": 3
+        },
+        "2004": {
+          "observations": 262,
+          "exceptions": 13
+        },
+        "2005": {
+          "observations": 260,
+          "exceptions": 16
+        },
+        "2006": {
+          "observations": 260,
+          "exceptions": 17
+        },
+        "2007": {
+          "observations": 261,
+          "exceptions": 23
+        },
+        "2008": {
+          "observations": 262,
+          "exceptions": 26
+        },
+        "2009": {
+          "observations": 261,
+          "exceptions": 4
+        },
+        "2010": {
+          "observations": 261,
+          "exceptions": 12
+        },
+        "2011": {
+          "observations": 260,
+          "exceptions": 28
+        },
+        "2012": {
+          "observations": 261,
+          "exceptions": 1
+        },
+        "2013": {
+          "observations": 261,
+          "exceptions": 9
+        },
+        "2014": {
+          "observations": 261,
+          "exceptions": 19
+        },
+        "2015": {
+          "observations": 261,
+          "exceptions": 19
+        },
+        "2016": {
+          "observations": 261,
+          "exceptions": 10
+        },
+        "2017": {
+          "observations": 260,
+          "exceptions": 3
+        },
+        "2018": {
+          "observations": 261,
+          "exceptions": 27
+        },
+        "2019": {
+          "observations": 261,
+          "exceptions": 9
+        },
+        "2020": {
+          "observations": 262,
+          "exceptions": 22
+        },
+        "2021": {
+          "observations": 261,
+          "exceptions": 10
+        },
+        "2022": {
+          "observations": 260,
+          "exceptions": 24
+        },
+        "2023": {
+          "observations": 260,
+          "exceptions": 5
+        },
+        "2024": {
+          "observations": 262,
+          "exceptions": 16
+        },
+        "2025": {
+          "observations": 261,
+          "exceptions": 11
+        },
+        "2026": {
+          "observations": 217,
+          "exceptions": 15
+        }
+      },
+      "scoreBuckets": [
+        {
+          "scoreFrom": 0,
+          "scoreTo": 20,
+          "observations": 0,
+          "lossFrequency": null,
+          "meanAbsoluteReturn": null
+        },
+        {
+          "scoreFrom": 20,
+          "scoreTo": 40,
+          "observations": 6238,
+          "lossFrequency": 0.46938121192689963,
+          "meanAbsoluteReturn": 0.007635428021801879
+        },
+        {
+          "scoreFrom": 40,
+          "scoreTo": 60,
+          "observations": 509,
+          "lossFrequency": 0.4518664047151277,
+          "meanAbsoluteReturn": 0.015478388998035377
+        },
+        {
+          "scoreFrom": 60,
+          "scoreTo": 80,
+          "observations": 1,
+          "lossFrequency": 1,
+          "meanAbsoluteReturn": 0.002
+        },
+        {
+          "scoreFrom": 80,
+          "scoreTo": 100,
+          "observations": 0,
+          "lossFrequency": null,
+          "meanAbsoluteReturn": null
+        }
+      ],
+      "calibrationStatus": "not-certified",
+      "limitations": [
+        "Historical research returns may be revised; this is a chronological backtest, not a point-in-time data-vintage simulation.",
+        "Score buckets lack issuer liquidity, market capitalization and a separate benchmark; they cannot calibrate the complete stock score or leverage.",
+        "The binomial interval does not account for serial dependence; transition counts and annual results expose clustering.",
+        "No parameters were fitted on the evaluation period. A passing interval is not proof of predictive accuracy."
+      ]
+    },
+    {
+      "name": "Japan",
+      "sourceUrl": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_3_Factors_Daily_CSV.zip",
+      "trainingWindow": 252,
+      "evaluationStart": "2000-12-20",
+      "evaluationEnd": "2026-10-30",
+      "observations": 6748,
+      "var95Exceptions": 363,
+      "exceptionRate": 0.0537937166567872,
+      "exceptionRateInterval95": [
+        0.04866019598777668,
+        0.05943497527357154
+      ],
+      "expectedExceptionRate": 0.05,
+      "nominalRateInsideInterval": true,
+      "transitions": {
+        "n00": 6062,
+        "n01": 322,
+        "n10": 323,
+        "n11": 40
+      },
+      "years": {
+        "2000": {
+          "observations": 8,
+          "exceptions": 2
+        },
+        "2001": {
+          "observations": 261,
+          "exceptions": 16
+        },
+        "2002": {
+          "observations": 261,
+          "exceptions": 12
+        },
+        "2003": {
+          "observations": 261,
+          "exceptions": 12
+        },
+        "2004": {
+          "observations": 262,
+          "exceptions": 6
+        },
+        "2005": {
+          "observations": 260,
+          "exceptions": 9
+        },
+        "2006": {
+          "observations": 260,
+          "exceptions": 19
+        },
+        "2007": {
+          "observations": 261,
+          "exceptions": 17
+        },
+        "2008": {
+          "observations": 262,
+          "exceptions": 25
+        },
+        "2009": {
+          "observations": 261,
+          "exceptions": 1
+        },
+        "2010": {
+          "observations": 261,
+          "exceptions": 10
+        },
+        "2011": {
+          "observations": 260,
+          "exceptions": 15
+        },
+        "2012": {
+          "observations": 261,
+          "exceptions": 4
+        },
+        "2013": {
+          "observations": 261,
+          "exceptions": 20
+        },
+        "2014": {
+          "observations": 261,
+          "exceptions": 12
+        },
+        "2015": {
+          "observations": 261,
+          "exceptions": 15
+        },
+        "2016": {
+          "observations": 261,
+          "exceptions": 14
+        },
+        "2017": {
+          "observations": 260,
+          "exceptions": 6
+        },
+        "2018": {
+          "observations": 261,
+          "exceptions": 32
+        },
+        "2019": {
+          "observations": 261,
+          "exceptions": 5
+        },
+        "2020": {
+          "observations": 262,
+          "exceptions": 23
+        },
+        "2021": {
+          "observations": 261,
+          "exceptions": 16
+        },
+        "2022": {
+          "observations": 260,
+          "exceptions": 17
+        },
+        "2023": {
+          "observations": 260,
+          "exceptions": 8
+        },
+        "2024": {
+          "observations": 262,
+          "exceptions": 19
+        },
+        "2025": {
+          "observations": 261,
+          "exceptions": 9
+        },
+        "2026": {
+          "observations": 217,
+          "exceptions": 19
+        }
+      },
+      "scoreBuckets": [
+        {
+          "scoreFrom": 0,
+          "scoreTo": 20,
+          "observations": 0,
+          "lossFrequency": null,
+          "meanAbsoluteReturn": null
+        },
+        {
+          "scoreFrom": 20,
+          "scoreTo": 40,
+          "observations": 6337,
+          "lossFrequency": 0.4813002998264163,
+          "meanAbsoluteReturn": 0.008863689442954114
+        },
+        {
+          "scoreFrom": 40,
+          "scoreTo": 60,
+          "observations": 411,
+          "lossFrequency": 0.45255474452554745,
+          "meanAbsoluteReturn": 0.015303649635036507
+        },
+        {
+          "scoreFrom": 60,
+          "scoreTo": 80,
+          "observations": 0,
+          "lossFrequency": null,
+          "meanAbsoluteReturn": null
+        },
+        {
+          "scoreFrom": 80,
+          "scoreTo": 100,
+          "observations": 0,
+          "lossFrequency": null,
+          "meanAbsoluteReturn": null
+        }
+      ],
+      "calibrationStatus": "not-certified",
+      "limitations": [
+        "Historical research returns may be revised; this is a chronological backtest, not a point-in-time data-vintage simulation.",
+        "Score buckets lack issuer liquidity, market capitalization and a separate benchmark; they cannot calibrate the complete stock score or leverage.",
+        "The binomial interval does not account for serial dependence; transition counts and annual results expose clustering.",
+        "No parameters were fitted on the evaluation period. A passing interval is not proof of predictive accuracy."
+      ]
+    },
+    {
+      "name": "Asia_Pacific_ex_Japan",
+      "sourceUrl": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_3_Factors_Daily_CSV.zip",
+      "trainingWindow": 252,
+      "evaluationStart": "2000-12-20",
+      "evaluationEnd": "2026-10-30",
+      "observations": 6748,
+      "var95Exceptions": 366,
+      "exceptionRate": 0.05423829282750445,
+      "exceptionRateInterval95": [
+        0.04908363237459783,
+        0.059900185345141604
+      ],
+      "expectedExceptionRate": 0.05,
+      "nominalRateInsideInterval": true,
+      "transitions": {
+        "n00": 6072,
+        "n01": 309,
+        "n10": 309,
+        "n11": 57
+      },
+      "years": {
+        "2000": {
+          "observations": 8,
+          "exceptions": 0
+        },
+        "2001": {
+          "observations": 261,
+          "exceptions": 13
+        },
+        "2002": {
+          "observations": 261,
+          "exceptions": 15
+        },
+        "2003": {
+          "observations": 261,
+          "exceptions": 7
+        },
+        "2004": {
+          "observations": 262,
+          "exceptions": 16
+        },
+        "2005": {
+          "observations": 260,
+          "exceptions": 14
+        },
+        "2006": {
+          "observations": 260,
+          "exceptions": 13
+        },
+        "2007": {
+          "observations": 261,
+          "exceptions": 22
+        },
+        "2008": {
+          "observations": 262,
+          "exceptions": 25
+        },
+        "2009": {
+          "observations": 261,
+          "exceptions": 3
+        },
+        "2010": {
+          "observations": 261,
+          "exceptions": 15
+        },
+        "2011": {
+          "observations": 260,
+          "exceptions": 24
+        },
+        "2012": {
+          "observations": 261,
+          "exceptions": 1
+        },
+        "2013": {
+          "observations": 261,
+          "exceptions": 14
+        },
+        "2014": {
+          "observations": 261,
+          "exceptions": 14
+        },
+        "2015": {
+          "observations": 261,
+          "exceptions": 21
+        },
+        "2016": {
+          "observations": 261,
+          "exceptions": 8
+        },
+        "2017": {
+          "observations": 260,
+          "exceptions": 7
+        },
+        "2018": {
+          "observations": 261,
+          "exceptions": 26
+        },
+        "2019": {
+          "observations": 261,
+          "exceptions": 9
+        },
+        "2020": {
+          "observations": 262,
+          "exceptions": 19
+        },
+        "2021": {
+          "observations": 261,
+          "exceptions": 9
+        },
+        "2022": {
+          "observations": 260,
+          "exceptions": 22
+        },
+        "2023": {
+          "observations": 260,
+          "exceptions": 8
+        },
+        "2024": {
+          "observations": 262,
+          "exceptions": 11
+        },
+        "2025": {
+          "observations": 261,
+          "exceptions": 14
+        },
+        "2026": {
+          "observations": 217,
+          "exceptions": 16
+        }
+      },
+      "scoreBuckets": [
+        {
+          "scoreFrom": 0,
+          "scoreTo": 20,
+          "observations": 0,
+          "lossFrequency": null,
+          "meanAbsoluteReturn": null
+        },
+        {
+          "scoreFrom": 20,
+          "scoreTo": 40,
+          "observations": 6390,
+          "lossFrequency": 0.4588419405320814,
+          "meanAbsoluteReturn": 0.006527856025039152
+        },
+        {
+          "scoreFrom": 40,
+          "scoreTo": 60,
+          "observations": 344,
+          "lossFrequency": 0.4418604651162791,
+          "meanAbsoluteReturn": 0.015427616279069776
+        },
+        {
+          "scoreFrom": 60,
+          "scoreTo": 80,
+          "observations": 14,
+          "lossFrequency": 0.35714285714285715,
+          "meanAbsoluteReturn": 0.02239285714285714
+        },
+        {
+          "scoreFrom": 80,
+          "scoreTo": 100,
+          "observations": 0,
+          "lossFrequency": null,
+          "meanAbsoluteReturn": null
+        }
+      ],
+      "calibrationStatus": "not-certified",
+      "limitations": [
+        "Historical research returns may be revised; this is a chronological backtest, not a point-in-time data-vintage simulation.",
+        "Score buckets lack issuer liquidity, market capitalization and a separate benchmark; they cannot calibrate the complete stock score or leverage.",
+        "The binomial interval does not account for serial dependence; transition counts and annual results expose clustering.",
+        "No parameters were fitted on the evaluation period. A passing interval is not proof of predictive accuracy."
+      ]
+    },
+    {
+      "name": "North_America",
+      "sourceUrl": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_3_Factors_Daily_CSV.zip",
+      "trainingWindow": 252,
+      "evaluationStart": "2000-12-20",
+      "evaluationEnd": "2026-10-30",
+      "observations": 6748,
+      "var95Exceptions": 360,
+      "exceptionRate": 0.053349140486069944,
+      "exceptionRateInterval95": [
+        0.048236861837593535,
+        0.058969662965363455
+      ],
+      "expectedExceptionRate": 0.05,
+      "nominalRateInsideInterval": true,
+      "transitions": {
+        "n00": 6082,
+        "n01": 306,
+        "n10": 306,
+        "n11": 53
+      },
+      "years": {
+        "2000": {
+          "observations": 8,
+          "exceptions": 1
+        },
+        "2001": {
+          "observations": 261,
+          "exceptions": 9
+        },
+        "2002": {
+          "observations": 261,
+          "exceptions": 21
+        },
+        "2003": {
+          "observations": 261,
+          "exceptions": 3
+        },
+        "2004": {
+          "observations": 262,
+          "exceptions": 12
+        },
+        "2005": {
+          "observations": 260,
+          "exceptions": 12
+        },
+        "2006": {
+          "observations": 260,
+          "exceptions": 14
+        },
+        "2007": {
+          "observations": 261,
+          "exceptions": 27
+        },
+        "2008": {
+          "observations": 262,
+          "exceptions": 31
+        },
+        "2009": {
+          "observations": 261,
+          "exceptions": 3
+        },
+        "2010": {
+          "observations": 261,
+          "exceptions": 9
+        },
+        "2011": {
+          "observations": 260,
+          "exceptions": 22
+        },
+        "2012": {
+          "observations": 261,
+          "exceptions": 4
+        },
+        "2013": {
+          "observations": 261,
+          "exceptions": 13
+        },
+        "2014": {
+          "observations": 261,
+          "exceptions": 16
+        },
+        "2015": {
+          "observations": 261,
+          "exceptions": 18
+        },
+        "2016": {
+          "observations": 261,
+          "exceptions": 10
+        },
+        "2017": {
+          "observations": 260,
+          "exceptions": 10
+        },
+        "2018": {
+          "observations": 261,
+          "exceptions": 29
+        },
+        "2019": {
+          "observations": 261,
+          "exceptions": 6
+        },
+        "2020": {
+          "observations": 262,
+          "exceptions": 21
+        },
+        "2021": {
+          "observations": 261,
+          "exceptions": 7
+        },
+        "2022": {
+          "observations": 260,
+          "exceptions": 24
+        },
+        "2023": {
+          "observations": 260,
+          "exceptions": 2
+        },
+        "2024": {
+          "observations": 262,
+          "exceptions": 14
+        },
+        "2025": {
+          "observations": 261,
+          "exceptions": 15
+        },
+        "2026": {
+          "observations": 217,
+          "exceptions": 7
+        }
+      },
+      "scoreBuckets": [
+        {
+          "scoreFrom": 0,
+          "scoreTo": 20,
+          "observations": 0,
+          "lossFrequency": null,
+          "meanAbsoluteReturn": null
+        },
+        {
+          "scoreFrom": 20,
+          "scoreTo": 40,
+          "observations": 6334,
+          "lossFrequency": 0.4488474897379223,
+          "meanAbsoluteReturn": 0.007124013261761923
+        },
+        {
+          "scoreFrom": 40,
+          "scoreTo": 60,
+          "observations": 414,
+          "lossFrequency": 0.4178743961352657,
+          "meanAbsoluteReturn": 0.017002898550724625
+        },
+        {
+          "scoreFrom": 60,
+          "scoreTo": 80,
+          "observations": 0,
+          "lossFrequency": null,
+          "meanAbsoluteReturn": null
+        },
+        {
+          "scoreFrom": 80,
+          "scoreTo": 100,
+          "observations": 0,
+          "lossFrequency": null,
+          "meanAbsoluteReturn": null
+        }
+      ],
+      "calibrationStatus": "not-certified",
+      "limitations": [
+        "Historical research returns may be revised; this is a chronological backtest, not a point-in-time data-vintage simulation.",
+        "Score buckets lack issuer liquidity, market capitalization and a separate benchmark; they cannot calibrate the complete stock score or leverage.",
+        "The binomial interval does not account for serial dependence; transition counts and annual results expose clustering.",
+        "No parameters were fitted on the evaluation period. A passing interval is not proof of predictive accuracy."
+      ]
+    }
+  ]
+}

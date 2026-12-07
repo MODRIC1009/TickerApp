@@ -1,0 +1,22 @@
+import Link from "next/link";
+import risk from "../../../../docs/validation/risk-history-report.json";
+import listings from "../../../../docs/validation/listing-coverage-report.json";
+import ai from "../../../../docs/validation/ai-filing-report.json";
+
+export const metadata = { title: "Validation and limitations | TickerApp" };
+
+export default function MethodologyPage() {
+  return <div className="mx-auto max-w-4xl space-y-8 px-4 py-8 sm:px-6">
+    <header><h1 className="text-2xl font-semibold">Validation and limitations</h1><p className="mt-3 text-muted">What has been measured, what the results mean, and what remains unverified. These checks do not turn sample equity prices into live prices.</p></header>
+    <section aria-labelledby="risk-validation-title" className="space-y-3">
+      <h2 id="risk-validation-title" className="text-xl font-semibold">Historical risk checks</h2>
+      <p>Each daily loss estimate used only the previous 252 observations. Five regional market-return series were tested from {risk.results[0].evaluationStart} through {risk.results[0].evaluationEnd}, with {risk.results[0].observations.toLocaleString("en-US")} subsequent observations per series.</p>
+      <div className="overflow-x-auto"><table className="w-full text-left text-sm"><caption className="pb-3 text-left">Frequency of daily losses exceeding historical 95% value at risk; nominal frequency 5%.</caption><thead><tr><th className="p-2">Research market</th><th className="p-2">Exceedances</th><th className="p-2">5% within statistical interval?</th></tr></thead><tbody>{risk.results.map(row => <tr key={row.name} className="border-t border-border"><th scope="row" className="p-2 font-normal">{row.name.replaceAll("_", " ")}</th><td className="p-2">{(row.exceptionRate * 100).toFixed(2)}%</td><td className="p-2">{row.nominalRateInsideInterval ? "Yes" : "No"}</td></tr>)}</tbody></table></div>
+      <p className="text-sm text-muted">Europe exceeded the nominal range. Losses can cluster, and the statistical interval assumes independent observations. These diversified research markets do not validate individual-stock scores, leverage, or future losses. Score thresholds remain uncalibrated. Historical source revisions also prevent this from being a true point-in-time data test.</p>
+      <a className="text-accent underline" href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">Historical research source: Kenneth R. French Data Library</a>
+    </section>
+    <section aria-labelledby="identity-validation-title" className="space-y-3"><h2 id="identity-validation-title" className="text-xl font-semibold">Listing identity coverage</h2><p>{listings.results.filter(row => row.status === "one-provider-match").length} of {listings.results.length} reference listings returned one provider match. Petrobras PETR4 returned multiple venue identifiers; no primary venue was selected automatically.</p><p className="text-sm text-muted">FIGI matching identifies returned records. It does not certify the primary listing of an issuer, benchmark suitability, or permission to display prices. Worldwide coverage beyond this reference catalog remains unverified.</p><Link className="text-accent underline" href="/markets">Verify a listing</Link></section>
+    <section aria-labelledby="ai-validation-title" className="space-y-3"><h2 id="ai-validation-title" className="text-xl font-semibold">AI financial-answer checks</h2><p>{ai.results.filter(row => row.passed).length} of {ai.results.length} filing checks passed across Apple, Microsoft and Nvidia: exact assets, liabilities, earnings per share, reporting dates, units, and supplied citation sources. Measured responses took {(Math.min(...ai.results.map(row => row.milliseconds)) / 1000).toFixed(2)}–{(Math.max(...ai.results.map(row => row.milliseconds)) / 1000).toFixed(2)} seconds.</p><p className="text-sm text-muted">These tests compare generated answers with retrieved SEC facts. They are a bounded automated evaluation, not independent expert review of every claim. Source validation cannot prove that all generated interpretations are correct. Read the displayed reporting period and original source.</p><Link className="text-accent underline" href="/research">Open research</Link></section>
+    <p className="text-xs text-muted">Evidence captured {new Date(ai.evaluatedAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "long" })}. This page describes that recorded evaluation, not a continuously updated certification.</p>
+  </div>;
+}

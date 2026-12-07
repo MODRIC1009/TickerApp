@@ -1,0 +1,692 @@
+{
+  "evaluatedAt": "2026-12-07T21:39:28.151Z",
+  "origin": "https://tickerapp-five.vercel.app",
+  "scope": "Nine live filing-value, unit, date and citation cases across three issuers. Expected values are server-retrieved SEC facts; generated responses retained for review. This is not independent expert assessment of all financial claims.",
+  "results": [
+    {
+      "symbol": "AAPL",
+      "label": "Total assets",
+      "milliseconds": 3242,
+      "status": 200,
+      "checks": {
+        "http": true,
+        "factRetrieved": true,
+        "exactValue": true,
+        "exactPeriod": true,
+        "unit": true,
+        "suppliedSourcesOnly": true,
+        "latency": true
+      },
+      "passed": true,
+      "expected": {
+        "label": "Total assets",
+        "value": 404548000000,
+        "unit": "USD",
+        "periodEnd": "2026-09-26",
+        "filed": "2026-11-03",
+        "form": "10-K",
+        "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json"
+      },
+      "generated": {
+        "instrument": {
+          "symbol": "AAPL",
+          "name": "Apple Inc.",
+          "exchangeId": "nasdaq",
+          "countryCode": "US",
+          "currency": "USD",
+          "assetClass": "equity"
+        },
+        "generatedAt": "2026-12-07T21:36:29.915Z",
+        "providerId": "groq",
+        "model": "openai/gpt-oss-120b",
+        "thesis": "Apple Inc. reported total assets of 404548000000 USD as of 2026-09-26; however, these financial statements do not determine the current market trading price, which is set by supply‑demand dynamics and forward‑looking expectations.",
+        "bullCase": [
+          "Strong cash flow generation supports continued investment and shareholder returns."
+        ],
+        "bearCase": [
+          "High liability levels could constrain financial flexibility."
+        ],
+        "catalysts": [
+          "Upcoming product launches or services announcements."
+        ],
+        "risks": [
+          "Macroeconomic slowdown affecting consumer spending could pressure revenue."
+        ],
+        "sections": [
+          {
+            "title": "Valuation",
+            "summary": "The supplied data provides a snapshot of assets, liabilities, revenue, and earnings for the fiscal year ending 2026-09-26, but lacks market price, valuation multiples, or peer comparisons, leaving the stock's valuation indeterminate.",
+            "keyPoints": [
+              "Total assets are 404548000000 USD as of 2026-09-26.",
+              "Without current share price or market multiples, price assessment cannot be made."
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+            "claim": "Total assets are 404548000000 USD as of 2026-09-26",
+            "relevance": "high"
+          }
+        ],
+        "confidence": "low",
+        "limitations": [
+          "Current financial data may be incomplete.",
+          "Live quotes and calculated market risk are unavailable in sample-data mode. Any supplied SEC facts refer to their stated reporting periods; this answer does not evaluate current trading conditions.",
+          "Calculated market risk was unavailable; numerical risk claims could not be verified."
+        ]
+      }
+    },
+    {
+      "symbol": "AAPL",
+      "label": "Total liabilities",
+      "milliseconds": 1934,
+      "status": 200,
+      "checks": {
+        "http": true,
+        "factRetrieved": true,
+        "exactValue": true,
+        "exactPeriod": true,
+        "unit": true,
+        "suppliedSourcesOnly": true,
+        "latency": true
+      },
+      "passed": true,
+      "expected": {
+        "label": "Total liabilities",
+        "value": 292455000000,
+        "unit": "USD",
+        "periodEnd": "2026-09-26",
+        "filed": "2026-11-03",
+        "form": "10-K",
+        "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json"
+      },
+      "generated": {
+        "instrument": {
+          "symbol": "AAPL",
+          "name": "Apple Inc.",
+          "exchangeId": "nasdaq",
+          "countryCode": "US",
+          "currency": "USD",
+          "assetClass": "equity"
+        },
+        "generatedAt": "2026-12-07T21:36:51.907Z",
+        "providerId": "groq",
+        "model": "openai/gpt-oss-120b",
+        "thesis": "Apple Inc. reported total liabilities of 292,455,000,000 USD as of 2026-09-26; while this reflects the company's balance sheet size, it does not determine the current market price of the stock.",
+        "bullCase": [
+          "Strong cash flow generation may support continued investment and shareholder returns."
+        ],
+        "bearCase": [
+          "High liability levels could constrain financial flexibility if earnings weaken."
+        ],
+        "catalysts": [
+          "Upcoming earnings release that may update liability and cash flow figures."
+        ],
+        "risks": [
+          "Potential increase in interest rates could raise borrowing costs on existing debt."
+        ],
+        "sections": [
+          {
+            "title": "Valuation",
+            "summary": "The supplied SEC filing provides the total liability amount but lacks price multiples, market valuation, or peer comparisons, so valuation judgments cannot be made from this data alone.",
+            "keyPoints": [
+              "Total liabilities are 292,455,000,000 USD as of 2026-09-26.",
+              "No price or market capitalization data is provided to assess valuation."
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+            "claim": "Total liabilities = 292,455,000,000 USD as of period end 2026-09-26",
+            "relevance": "high"
+          }
+        ],
+        "confidence": "low",
+        "limitations": [
+          "Current financial data may be incomplete.",
+          "Live quotes and calculated market risk are unavailable in sample-data mode. Any supplied SEC facts refer to their stated reporting periods; this answer does not evaluate current trading conditions.",
+          "Calculated market risk was unavailable; numerical risk claims could not be verified."
+        ]
+      }
+    },
+    {
+      "symbol": "AAPL",
+      "label": "Diluted earnings per share",
+      "milliseconds": 2329,
+      "status": 200,
+      "checks": {
+        "http": true,
+        "factRetrieved": true,
+        "exactValue": true,
+        "exactPeriod": true,
+        "unit": true,
+        "suppliedSourcesOnly": true,
+        "latency": true
+      },
+      "passed": true,
+      "expected": {
+        "label": "Diluted earnings per share",
+        "value": 8.98,
+        "unit": "USD/shares",
+        "periodStart": "2025-09-28",
+        "periodEnd": "2026-09-26",
+        "filed": "2026-11-03",
+        "form": "10-K",
+        "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json"
+      },
+      "generated": {
+        "instrument": {
+          "symbol": "AAPL",
+          "name": "Apple Inc.",
+          "exchangeId": "nasdaq",
+          "countryCode": "US",
+          "currency": "USD",
+          "assetClass": "equity"
+        },
+        "generatedAt": "2026-12-07T21:37:14.246Z",
+        "providerId": "groq",
+        "model": "openai/gpt-oss-120b",
+        "thesis": "Apple Inc. reported diluted earnings per share of 8.98 USD/shares for the fiscal year ending 2026-09-26; however, these historical financial statements do not determine today's market price.",
+        "bullCase": [
+          "Strong cash generation of $145.1 B from operating activities supports continued investment and shareholder returns."
+        ],
+        "bearCase": [
+          "High total liabilities of $292.5 B relative to assets may constrain financial flexibility."
+        ],
+        "catalysts": [
+          "Release of the next iPhone generation could drive revenue growth."
+        ],
+        "risks": [
+          "Supply-chain disruptions could pressure margins and earnings."
+        ],
+        "sections": [
+          {
+            "title": "Valuation",
+            "summary": "The supplied SEC filing provides revenue, net income, EPS, and balance‑sheet totals, but lacks current market price, price‑to‑earnings multiples, or peer comparisons, leaving valuation indeterminate.",
+            "keyPoints": [
+              "Revenue of $478.834 B and net income of $132.175 B indicate scale but do not reveal price multiples.",
+              "Without a current share price, any assessment of cheapness or expensiveness is unsupported."
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+            "claim": "Diluted earnings per share = 8.98 USD/shares for period ending 2026-09-26",
+            "relevance": "high"
+          },
+          {
+            "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+            "claim": "Net cash provided by operating activities = 145097000000 USD for FY 2025‑09‑28 to 2026‑09‑26",
+            "relevance": "medium"
+          },
+          {
+            "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+            "claim": "Total liabilities = 292455000000 USD as of 2026‑09‑26",
+            "relevance": "medium"
+          }
+        ],
+        "confidence": "low",
+        "limitations": [
+          "Current financial data may be incomplete.",
+          "Live quotes and calculated market risk are unavailable in sample-data mode. Any supplied SEC facts refer to their stated reporting periods; this answer does not evaluate current trading conditions.",
+          "Calculated market risk was unavailable; numerical risk claims could not be verified."
+        ]
+      }
+    },
+    {
+      "symbol": "MSFT",
+      "label": "Total assets",
+      "milliseconds": 2256,
+      "status": 200,
+      "checks": {
+        "http": true,
+        "factRetrieved": true,
+        "exactValue": true,
+        "exactPeriod": true,
+        "unit": true,
+        "suppliedSourcesOnly": true,
+        "latency": true
+      },
+      "passed": true,
+      "expected": {
+        "label": "Total assets",
+        "value": 779403000000,
+        "unit": "USD",
+        "periodEnd": "2026-09-30",
+        "filed": "2026-10-28",
+        "form": "10-Q",
+        "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+      },
+      "generated": {
+        "instrument": {
+          "symbol": "MSFT",
+          "name": "Microsoft Corporation",
+          "exchangeId": "nasdaq",
+          "countryCode": "US",
+          "currency": "USD",
+          "assetClass": "equity"
+        },
+        "generatedAt": "2026-12-07T21:37:36.465Z",
+        "providerId": "groq",
+        "model": "openai/gpt-oss-120b",
+        "thesis": "Microsoft reports strong quarterly results, but the supplied financial statements alone cannot determine the current market price.",
+        "bullCase": [
+          "Operating cash flow of $58.0 billion suggests continued cash generation."
+        ],
+        "bearCase": [
+          "High capital expenditures of $39.367 billion may pressure free cash flow."
+        ],
+        "catalysts": [
+          "Upcoming earnings release for the next quarter."
+        ],
+        "risks": [
+          "Macroeconomic slowdown could reduce demand for cloud services."
+        ],
+        "sections": [
+          {
+            "title": "Valuation",
+            "summary": "The SEC filing provides total assets of $779,403,000,000 as of 2026-09-30, but without market price, earnings multiples, or peer comparisons, valuation cannot be assessed.",
+            "keyPoints": [
+              "Total assets: 779403000000 USD (period end 2026-09-30).",
+              "No price or market‑cap data is supplied, so price‑to‑book or other ratios cannot be calculated."
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+            "claim": "Total assets equal 779403000000 USD as of period end 2026-09-30.",
+            "relevance": "high"
+          }
+        ],
+        "confidence": "low",
+        "limitations": [
+          "Current financial data may be incomplete.",
+          "Live quotes and calculated market risk are unavailable in sample-data mode. Any supplied SEC facts refer to their stated reporting periods; this answer does not evaluate current trading conditions.",
+          "Calculated market risk was unavailable; numerical risk claims could not be verified."
+        ]
+      }
+    },
+    {
+      "symbol": "MSFT",
+      "label": "Total liabilities",
+      "milliseconds": 1861,
+      "status": 200,
+      "checks": {
+        "http": true,
+        "factRetrieved": true,
+        "exactValue": true,
+        "exactPeriod": true,
+        "unit": true,
+        "suppliedSourcesOnly": true,
+        "latency": true
+      },
+      "passed": true,
+      "expected": {
+        "label": "Total liabilities",
+        "value": 308894000000,
+        "unit": "USD",
+        "periodEnd": "2026-09-30",
+        "filed": "2026-10-28",
+        "form": "10-Q",
+        "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+      },
+      "generated": {
+        "instrument": {
+          "symbol": "MSFT",
+          "name": "Microsoft Corporation",
+          "exchangeId": "nasdaq",
+          "countryCode": "US",
+          "currency": "USD",
+          "assetClass": "equity"
+        },
+        "generatedAt": "2026-12-07T21:37:58.452Z",
+        "providerId": "groq",
+        "model": "openai/gpt-oss-120b",
+        "thesis": "Microsoft reported strong quarterly results, but the supplied data alone cannot determine the current market price.",
+        "bullCase": [
+          "Revenue of $92.279 billion and net income of $36.629 billion indicate robust operating performance."
+        ],
+        "bearCase": [
+          "Total liabilities of $308,894,000,000 may limit financial flexibility if cash flows weaken."
+        ],
+        "catalysts": [
+          "Upcoming earnings release could update financial metrics and affect valuation."
+        ],
+        "risks": [
+          "High liability level combined with macroeconomic uncertainty could pressure margins."
+        ],
+        "sections": [
+          {
+            "title": "Valuation",
+            "summary": "The provided SEC filing supplies revenue, net income, EPS, assets, liabilities, and cash flow for the quarter ended 2026-09-30, but lacks price multiples, forward guidance, or market sentiment needed for valuation.",
+            "keyPoints": [
+              "Total liabilities are $308,894,000,000 as of 2026-09-30 (USD).",
+              "Without current share price or comparable ratios, we cannot assess whether the stock is cheap or expensive."
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+            "claim": "Total liabilities equal 308894000000 USD as of period end 2026-09-30",
+            "relevance": "high"
+          }
+        ],
+        "confidence": "low",
+        "limitations": [
+          "Current financial data may be incomplete.",
+          "Live quotes and calculated market risk are unavailable in sample-data mode. Any supplied SEC facts refer to their stated reporting periods; this answer does not evaluate current trading conditions.",
+          "Calculated market risk was unavailable; numerical risk claims could not be verified."
+        ]
+      }
+    },
+    {
+      "symbol": "MSFT",
+      "label": "Diluted earnings per share",
+      "milliseconds": 3456,
+      "status": 200,
+      "checks": {
+        "http": true,
+        "factRetrieved": true,
+        "exactValue": true,
+        "exactPeriod": true,
+        "unit": true,
+        "suppliedSourcesOnly": true,
+        "latency": true
+      },
+      "passed": true,
+      "expected": {
+        "label": "Diluted earnings per share",
+        "value": 4.92,
+        "unit": "USD/shares",
+        "periodStart": "2026-07-01",
+        "periodEnd": "2026-09-30",
+        "filed": "2026-10-28",
+        "form": "10-Q",
+        "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+      },
+      "generated": {
+        "instrument": {
+          "symbol": "MSFT",
+          "name": "Microsoft Corporation",
+          "exchangeId": "nasdaq",
+          "countryCode": "US",
+          "currency": "USD",
+          "assetClass": "equity"
+        },
+        "generatedAt": "2026-12-07T21:38:21.931Z",
+        "providerId": "groq",
+        "model": "openai/gpt-oss-120b",
+        "thesis": "The latest diluted earnings per share is 4.92 USD/shares for the period ending 2026-09-30; financial statements report historical performance and do not determine today's market price.",
+        "bullCase": [
+          "Strong operating cash flow of 58.0 billion USD in the quarter suggests continued cash generation."
+        ],
+        "bearCase": [
+          "Net income of 36.629 billion USD may be pressured by rising liabilities of 308.894 billion USD."
+        ],
+        "catalysts": [
+          "Release of the next quarterly earnings report could update earnings and cash flow figures."
+        ],
+        "risks": [
+          "Higher liabilities relative to assets could constrain financial flexibility."
+        ],
+        "sections": [
+          {
+            "title": "Valuation",
+            "summary": "Only quarterly earnings per share and cash flow data are supplied; without price multiples, market valuation cannot be assessed.",
+            "keyPoints": [
+              "Diluted EPS is 4.92 USD/shares for the quarter ending 2026-09-30.",
+              "Net cash provided by operating activities is 58.0 billion USD for the same period."
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+            "claim": "Diluted earnings per share is 4.92 USD/shares for the period 2026-07-01 to 2026-09-30.",
+            "relevance": "high"
+          },
+          {
+            "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+            "claim": "Net cash provided by operating activities is 58,000,000,000 USD for the period 2026-07-01 to 2026-09-30.",
+            "relevance": "medium"
+          }
+        ],
+        "confidence": "low",
+        "limitations": [
+          "Current financial data may be incomplete.",
+          "Live quotes and calculated market risk are unavailable in sample-data mode. Any supplied SEC facts refer to their stated reporting periods; this answer does not evaluate current trading conditions.",
+          "Calculated market risk was unavailable; numerical risk claims could not be verified."
+        ]
+      }
+    },
+    {
+      "symbol": "NVDA",
+      "label": "Total assets",
+      "milliseconds": 1841,
+      "status": 200,
+      "checks": {
+        "http": true,
+        "factRetrieved": true,
+        "exactValue": true,
+        "exactPeriod": true,
+        "unit": true,
+        "suppliedSourcesOnly": true,
+        "latency": true
+      },
+      "passed": true,
+      "expected": {
+        "label": "Total assets",
+        "value": 320272000000,
+        "unit": "USD",
+        "periodEnd": "2026-07-26",
+        "filed": "2026-08-26",
+        "form": "10-Q",
+        "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+      },
+      "generated": {
+        "instrument": {
+          "symbol": "NVDA",
+          "name": "NVIDIA Corporation",
+          "exchangeId": "nasdaq",
+          "countryCode": "US",
+          "currency": "USD",
+          "assetClass": "equity"
+        },
+        "generatedAt": "2026-12-07T21:38:43.764Z",
+        "providerId": "groq",
+        "model": "openai/gpt-oss-120b",
+        "thesis": "NVIDIA's latest reported total assets are 320272000000 USD as of 2026-07-26; the SEC filing provides a snapshot of balance‑sheet size but does not determine the current market price.",
+        "bullCase": [
+          "Strong cash generation (net cash from operations of 74421000000 USD over six months) could support continued investment and growth."
+        ],
+        "bearCase": [
+          "High valuation multiples are unknown without price data, making it unclear if the market has already priced in growth expectations."
+        ],
+        "catalysts": [
+          "Release of the next-generation GPU product line could affect future revenue and cash flow."
+        ],
+        "risks": [
+          "Macroeconomic slowdown could reduce demand for data‑center and AI hardware, impacting earnings."
+        ],
+        "sections": [
+          {
+            "title": "Valuation",
+            "summary": "The supplied SEC facts give total assets, liabilities, revenue, net income, and cash flow, but lack share price, market capitalization, or valuation ratios, so the current trading price cannot be inferred.",
+            "keyPoints": [
+              "Total assets: 320272000000 USD as of 2026-07-26.",
+              "Without market price, price‑to‑book or earnings multiples cannot be calculated.",
+              "Valuation assessment remains uncertain pending price and peer data."
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
+            "claim": "Total assets are 320272000000 USD as of 2026-07-26.",
+            "relevance": "high"
+          }
+        ],
+        "confidence": "low",
+        "limitations": [
+          "Current financial data may be incomplete.",
+          "Live quotes and calculated market risk are unavailable in sample-data mode. Any supplied SEC facts refer to their stated reporting periods; this answer does not evaluate current trading conditions.",
+          "Calculated market risk was unavailable; numerical risk claims could not be verified."
+        ]
+      }
+    },
+    {
+      "symbol": "NVDA",
+      "label": "Total liabilities",
+      "milliseconds": 1772,
+      "status": 200,
+      "checks": {
+        "http": true,
+        "factRetrieved": true,
+        "exactValue": true,
+        "exactPeriod": true,
+        "unit": true,
+        "suppliedSourcesOnly": true,
+        "latency": true
+      },
+      "passed": true,
+      "expected": {
+        "label": "Total liabilities",
+        "value": 91288000000,
+        "unit": "USD",
+        "periodEnd": "2026-07-26",
+        "filed": "2026-08-26",
+        "form": "10-Q",
+        "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+      },
+      "generated": {
+        "instrument": {
+          "symbol": "NVDA",
+          "name": "NVIDIA Corporation",
+          "exchangeId": "nasdaq",
+          "countryCode": "US",
+          "currency": "USD",
+          "assetClass": "equity"
+        },
+        "generatedAt": "2026-12-07T21:39:05.514Z",
+        "providerId": "groq",
+        "model": "openai/gpt-oss-120b",
+        "thesis": "NVIDIA reports strong recent earnings, but the supplied financial statements alone cannot determine the current market price.",
+        "bullCase": [
+          "Revenue of $96.221 billion and net income of $59.688 billion for the most recent quarter indicate robust profitability."
+        ],
+        "bearCase": [
+          "High total liabilities of $91,288,000,000 as of 2026-07-26 could constrain financial flexibility if cash flows weaken."
+        ],
+        "catalysts": [
+          "Upcoming earnings releases or guidance updates that could clarify future cash generation."
+        ],
+        "risks": [
+          "Macroeconomic slowdown affecting demand for NVIDIA's products, potentially impacting cash flow and debt servicing."
+        ],
+        "sections": [
+          {
+            "title": "Valuation",
+            "summary": "The provided data includes revenue, net income, EPS, assets, liabilities, and operating cash flow, but lacks market price, share count, or valuation multiples, so price valuation cannot be derived.",
+            "keyPoints": [
+              "Total liabilities are $91,288,000,000 (USD) as of 2026-07-26.",
+              "Without current share price or market capitalization, price‑to‑earnings or other ratios cannot be calculated."
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
+            "claim": "Total liabilities are $91,288,000,000 (USD) as of 2026-07-26.",
+            "relevance": "high"
+          }
+        ],
+        "confidence": "low",
+        "limitations": [
+          "Current financial data may be incomplete.",
+          "Live quotes and calculated market risk are unavailable in sample-data mode. Any supplied SEC facts refer to their stated reporting periods; this answer does not evaluate current trading conditions.",
+          "Calculated market risk was unavailable; numerical risk claims could not be verified."
+        ]
+      }
+    },
+    {
+      "symbol": "NVDA",
+      "label": "Diluted earnings per share",
+      "milliseconds": 1822,
+      "status": 200,
+      "checks": {
+        "http": true,
+        "factRetrieved": true,
+        "exactValue": true,
+        "exactPeriod": true,
+        "unit": true,
+        "suppliedSourcesOnly": true,
+        "latency": true
+      },
+      "passed": true,
+      "expected": {
+        "label": "Diluted earnings per share",
+        "value": 2.46,
+        "unit": "USD/shares",
+        "periodStart": "2026-04-27",
+        "periodEnd": "2026-07-26",
+        "filed": "2026-08-26",
+        "form": "10-Q",
+        "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+      },
+      "generated": {
+        "instrument": {
+          "symbol": "NVDA",
+          "name": "NVIDIA Corporation",
+          "exchangeId": "nasdaq",
+          "countryCode": "US",
+          "currency": "USD",
+          "assetClass": "equity"
+        },
+        "generatedAt": "2026-12-07T21:39:27.353Z",
+        "providerId": "groq",
+        "model": "openai/gpt-oss-120b",
+        "thesis": "The latest diluted earnings per share is 2.46 USD/shares for the period ending 2026-07-26. The supplied SEC filing provides this figure, but the financial statements do not determine today's market price.",
+        "bullCase": [
+          "Strong operating cash flow of 74.421 billion USD over the six‑month period suggests continued financial flexibility."
+        ],
+        "bearCase": [
+          "Revenue of 96.221 billion USD over a three‑month window may be volatile, indicating potential earnings variability."
+        ],
+        "catalysts": [
+          "Upcoming quarterly filing could update revenue and earnings trends."
+        ],
+        "risks": [
+          "Limited data coverage (only partial fiscal periods) creates uncertainty about full‑year performance."
+        ],
+        "sections": [
+          {
+            "title": "Valuation",
+            "summary": "The SEC facts provide EPS, revenue, net income, assets, liabilities, and cash flow for specific recent periods, but lack price multiples, full‑year results, or market price data, so valuation cannot be derived.",
+            "keyPoints": [
+              "EPS of 2.46 USD/shares is confirmed for the period ending 2026-07-26.",
+              "Without current share price or comparable ratios, no assessment of cheapness or expensiveness is possible."
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
+            "claim": "Diluted earnings per share is 2.46 USD/shares for the period ending 2026-07-26.",
+            "relevance": "high"
+          }
+        ],
+        "confidence": "low",
+        "limitations": [
+          "Current financial data may be incomplete.",
+          "Live quotes and calculated market risk are unavailable in sample-data mode. Any supplied SEC facts refer to their stated reporting periods; this answer does not evaluate current trading conditions.",
+          "Calculated market risk was unavailable; numerical risk claims could not be verified."
+        ]
+      }
+    }
+  ]
+}

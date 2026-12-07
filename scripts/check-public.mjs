@@ -10,7 +10,7 @@ const get = async path => {
 const health = await (await get('/api/health')).json();
 assert.equal(health.status, 'ready');
 assert.equal(health.ai.configured, true);
-for (const path of ['/markets', '/portfolio', '/research', '/charts']) {
+for (const path of ['/markets', '/portfolio', '/research', '/charts', '/methodology']) {
   const html = await (await get(path)).text();
   assert.ok(html.includes('TickerApp'), `${path}: application HTML missing`);
   if (health.marketData === 'sample') assert.ok(html.includes('sample data'), `${path}: sample disclosure missing`);

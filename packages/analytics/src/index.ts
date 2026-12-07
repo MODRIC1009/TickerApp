@@ -6,6 +6,7 @@ export * from "./portfolio-risk";
 export * from "./returns";
 export * from "./risk";
 export * from "./risk-engine";
+export * from "./risk-validation";
 export * from "./statistics";
 export * from "./strategy";
 export * from "./types";

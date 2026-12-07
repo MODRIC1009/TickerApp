@@ -1,6 +1,17 @@
 # Original ten requirements
 
-This checklist separates implemented behavior from evidence still needed for the requested global live-data platform. Updated 7 December 2026 (India time).
+This checklist separates implemented behavior from evidence still needed for the requested global live-data platform. Updated 8 December 2026 (India time).
+
+## Follow-up validation, 8 December 2026
+
+Implemented reproducible empirical risk diagnostics, expanded live AI evaluation, catalog-wide identity auditing and a public `/methodology` evidence page. See [reports, source references and reproduction commands](validation/README.md).
+
+- AI: all nine exact filing-value/date/unit/source checks passed across three issuers, at 1.77–3.46 seconds. Generated answers are retained for review. Broader independently reviewed financial interpretation remains unverified.
+- Identity: 20 of 21 catalog queries return one provider match after correcting venue-specific ticker aliases, minor-unit currency queries and the obsolete Mexican share class. Petrobras remains ambiguous. A provider match is not authoritative primary-listing or benchmark coverage.
+- Risk: five real regional research-market histories, 6,748 held-out observations per series, historical VaR exceedance rates 5.26–5.59%. Europe's nominal 5% rate falls outside its Wilson interval. Results and limitations are published; no coefficients were fitted to the test set. The complete issuer-level score and leverage rule remain uncalibrated.
+- Verification: 571 tests passed in the full suite, then the additional alias regression passed in a focused run (572 total cases). Production build, type check, lint and all 14 browser checks passed, including seven accessibility scans.
+
+The remaining three partial requirements are not relabeled complete: this work supplies measured evidence and concrete fixes, including adverse evidence, rather than a global-coverage or calibration certificate. The free licensed equity-feed blocker is unchanged.
 
 ## Verified release, 7 December 2026
 
