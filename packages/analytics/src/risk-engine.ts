@@ -1,3 +1,5 @@
+import { AnalyticsError } from "./errors";
+
 export type RiskGroup =
   | "Very Stable"
   | "Stable"
@@ -844,6 +846,10 @@ function calculateConfidence(
 export function calculateRisk(
   input: RiskEngineInput,
 ): RiskEngineResult {
+  for (const values of [input.returns, input.benchmarkReturns, input.benchmarkAssetReturns]) {
+    if (values?.some(value => !Number.isFinite(value) || value <= -1)) throw new AnalyticsError("invalid_request", "Risk returns must be finite decimal returns greater than -1; invalid observations cannot be silently removed.");
+  }
+  if (input.benchmarkReturns?.length && (input.benchmarkAssetReturns ?? input.returns ?? []).length !== input.benchmarkReturns.length) throw new AnalyticsError("invalid_request", "Benchmark and asset return periods must be explicitly aligned.");
   const returns =
     (input.returns ?? []).filter(
       Number.isFinite,

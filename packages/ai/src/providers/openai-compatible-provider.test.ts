@@ -24,6 +24,7 @@ const config = {
 };
 
 const input = {
+  quote: { symbol: "AAPL", price: 100, change: 1, changePercent: 1, volume: 1000, timestamp: "2026-01-01" },
   instrument: {
     symbol: "AAPL",
     name: "Apple Inc.",
@@ -155,7 +156,7 @@ describe("OpenAICompatibleProvider", () => {
                           evidence: [
                             {
                               source:
-                                "Test source",
+                                "TickerApp supplied market data",
                               claim:
                                 "Test claim",
                               relevance:

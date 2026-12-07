@@ -39,7 +39,12 @@ export function selectPreferredListings(instruments: Instrument[]): Instrument[]
     // Opaque provider labels and derivatives are not identifiable company stocks.
     if (!issuer || issuer === issuerKey(ticker(item)) || /\b(?:warrants?|call\s+\d+|put\s+\d+)\b/i.test(item.name)) continue;
     const kind = item.assetClass === "adr" ? "equity" : item.assetClass;
-    const key = `${kind}:${issuer}`;
+    // Names alone are not issuer IDs. Only collapse unknown issuers when the
+    // feed supplies a stable identifier; otherwise preserve distinct listings.
+    const identifier = item.identifiers?.isin || item.identifiers?.figi;
+    const key = identifier ? `${kind}:id:${identifier}` : catalog.has(issuer)
+      ? `${kind}:catalog:${issuer}`
+      : `${kind}:listing:${item.countryCode}:${item.exchangeId}:${item.symbol}`;
     const previous = selected.get(key);
     if (!previous || preference(item) > preference(previous) ||
       (preference(item) === preference(previous) && item.symbol.localeCompare(previous.symbol) < 0)) selected.set(key, item);

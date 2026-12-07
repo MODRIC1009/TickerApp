@@ -33,6 +33,12 @@ function buildAlternatingReturns(
 }
 
 describe("risk engine", () => {
+  it("rejects invalid observations instead of silently changing the sample", () => {
+    for (const invalid of [NaN, Infinity, -1, -1.1]) {
+      expect(() => calculateRisk({ symbol: "TEST", returns: [0.01, invalid] })).toThrow();
+    }
+    expect(() => calculateRisk({ symbol: "TEST", returns: [0.01, 0.02], benchmarkReturns: [0.01] })).toThrow();
+  });
   it("returns a bounded risk score and valid risk group", () => {
     const input: RiskEngineInput = {
       symbol: "TEST",

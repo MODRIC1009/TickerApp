@@ -1,3 +1,5 @@
+import { consumeRequestBudget } from "./request-budget";
+
 export interface SecReportedFact {
   label: string;
   value: number;
@@ -89,6 +91,7 @@ async function fetchJson<T>(
   url: string,
   userAgent: string,
 ): Promise<T> {
+  if (!await consumeRequestBudget("sec-http", 2, 1000)) throw new Error("SEC fair-access request budget is busy. Retry shortly.");
   const response = await fetch(url, {
     headers: {
       "User-Agent": userAgent,
@@ -167,11 +170,15 @@ function selectLatestFact(
   observations: SecFactObservation[],
   instant: boolean,
 ): SecFactObservation | undefined {
+  const validDate = (value: string | undefined) => Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value);
   const valid = observations.filter(
     (observation) =>
       Number.isFinite(observation.val) &&
       Boolean(observation.end) &&
       Boolean(observation.filed) &&
+      validDate(observation.end) && validDate(observation.filed) &&
+      observation.end! <= observation.filed && Date.parse(observation.filed) <= Date.now() &&
+      (!observation.start || (validDate(observation.start) && observation.start <= observation.end!)) &&
       ["10-K", "10-Q", "20-F", "40-F"].includes(
         observation.form,
       ) &&
@@ -235,6 +242,7 @@ function findFact(
     return undefined;
   }
 
+  const candidates: SecReportedFact[] = [];
   for (const tag of tags) {
     const definition = usGaap[tag];
 
@@ -258,7 +266,7 @@ function findFact(
         continue;
       }
 
-      return {
+      candidates.push({
         label,
         value: observation.val,
         unit,
@@ -269,14 +277,14 @@ function findFact(
         filed: observation.filed,
         form: observation.form,
         sourceUrl,
-      };
+      });
     }
   }
 
-  return undefined;
+  return candidates.sort((a, b) => b.periodEnd.localeCompare(a.periodEnd) || b.filed.localeCompare(a.filed))[0];
 }
 
-export async function getSecFundamentals(
+async function fetchSecFundamentals(
   symbol: string,
   userAgent: string | undefined,
 ): Promise<SecFundamentalsResult> {
@@ -299,11 +307,13 @@ export async function getSecFundamentals(
       userAgent.trim(),
     );
 
-    const ticker = records.find(
+    const matching = records.filter(
       (record) =>
-        normalizeTicker(record.ticker) ===
+        typeof record?.ticker === "string" && Number.isSafeInteger(record.cik_str) && record.cik_str > 0 && normalizeTicker(record.ticker) ===
         normalizedSymbol,
     );
+    if (new Set(matching.map(record => record.cik_str)).size > 1) return unavailable("SEC ticker identity is ambiguous; no issuer was selected.");
+    const ticker = matching[0];
 
     if (!ticker) {
       return unavailable(
@@ -332,6 +342,7 @@ export async function getSecFundamentals(
     const companyFacts = await fetchJson<
       SecCompanyFacts
     >(sourceUrl, userAgent.trim());
+    if (companyFacts.cik !== ticker.cik_str) return unavailable("SEC response issuer identity did not match the requested CIK.");
 
     const factDefinitions = [
       findFact(
@@ -418,6 +429,7 @@ export async function getSecFundamentals(
       ...(limitation ? { limitation } : {}),
     };
 
+    if (factsCache.size >= 256) factsCache.delete(factsCache.keys().next().value!);
     factsCache.set(cik, {
       loadedAt: Date.now(),
       result,
@@ -433,4 +445,16 @@ export async function getSecFundamentals(
       }`,
     );
   }
+}
+
+const inFlight = new Map<string, Promise<SecFundamentalsResult>>();
+export function getSecFundamentals(symbol: string, userAgent: string | undefined): Promise<SecFundamentalsResult> {
+  const key = symbol.trim().toUpperCase();
+  // Missing identification must not reuse a request made with a configured identity.
+  if (!userAgent?.trim()) return fetchSecFundamentals(symbol, userAgent);
+  const existing = inFlight.get(key);
+  if (existing) return existing;
+  const pending = fetchSecFundamentals(symbol, userAgent).finally(() => inFlight.delete(key));
+  inFlight.set(key, pending);
+  return pending;
 }

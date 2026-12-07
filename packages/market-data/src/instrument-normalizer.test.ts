@@ -127,7 +127,7 @@ describe("instrument-normalizer", () => {
     );
   });
 
-  it("defaults missing currency to USD", () => {
+  it("keeps missing currency unknown instead of inventing USD", () => {
     const instrument =
       normalizeProviderInstrument(
         "test-provider",
@@ -136,9 +136,7 @@ describe("instrument-normalizer", () => {
         },
       );
 
-    expect(instrument.currency).toBe(
-      "USD",
-    );
+    expect(instrument.currency).toBe("");
   });
 
   it("preserves the provider symbol exactly in source metadata", () => {

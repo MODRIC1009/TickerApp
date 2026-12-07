@@ -1,6 +1,6 @@
 import type { ResearchInput } from "../types";
 
-export const RESEARCH_PROMPT_VERSION = "1.5.0";
+export const RESEARCH_PROMPT_VERSION = "1.6.0";
 
 export function buildResearchPrompt(
   input: ResearchInput,
@@ -120,6 +120,7 @@ export function buildResearchPrompt(
     "evidence: array of objects with source, claim, relevance; use [] when no source was supplied.",
     'evidence relevance and confidence must be "high", "medium", or "low".',
     "Never fabricate evidence.",
+    `Allowed evidence source strings (copy exactly): ${JSON.stringify([...(quote || metrics ? ["TickerApp supplied market data"] : []), ...(input.riskEvidence ? ["TickerApp calculated risk"] : []), ...new Set(fundamentals?.facts.map(fact => fact.sourceUrl) ?? [])])}. If none apply to a claim, omit that evidence item.`,
     "Do not invent a URL.",
     "The evidence array must contain only claims supported by the supplied quote, metrics, or retrieved fundamentals.",
     "Use the supplied instrument identity and symbol unchanged.",

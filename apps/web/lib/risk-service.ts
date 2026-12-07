@@ -87,6 +87,31 @@ function calculateReturns(
   return returns;
 }
 
+/** Daily statistics must not annualize returns across long missing-data gaps.
+ * Use the longest contiguous segment; ties prefer the most recent segment. */
+export function continuousDailyHistory(bars: OHLCVBar[]): OHLCVBar[] {
+  const seen = new Set<string>();
+  for (const bar of bars) {
+    const date = bar.timestamp.slice(0, 10);
+    const time = Date.parse(bar.timestamp);
+    if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== date ||
+      !Number.isFinite(bar.close) || bar.close <= 0 || seen.has(date)) {
+      throw new Error("Daily history contains an invalid price, date, or duplicate trading session.");
+    }
+    seen.add(date);
+  }
+  const sorted = [...bars].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+  let best: OHLCVBar[] = [];
+  let segment: OHLCVBar[] = [];
+  for (const bar of sorted) {
+    const previous = segment.at(-1);
+    if (previous && Date.parse(bar.timestamp.slice(0, 10)) - Date.parse(previous.timestamp.slice(0, 10)) > 4 * 86_400_000) segment = [];
+    segment.push(bar);
+    if (segment.length >= best.length) best = [...segment];
+  }
+  return best;
+}
+
 function getBenchmarkSymbol(
   countryCode?: string,
 ): string | null {
@@ -152,7 +177,7 @@ export async function getRiskAnalysis(
       normalizedSymbol,
     ).catch(() => null);
 
-  const [quote, history] =
+  const [quote, rawHistory] =
     await Promise.all([
       marketDataService.getQuote(
         normalizedSymbol,
@@ -165,7 +190,8 @@ export async function getRiskAnalysis(
       }),
     ]);
 
-  if (history.length < 20) {
+  const history = continuousDailyHistory(rawHistory);
+  if (history.length < 21) {
     throw new Error(
       `Insufficient historical data is available for "${normalizedSymbol}" to calculate quantitative risk reliably.`,
     );
@@ -189,13 +215,13 @@ export async function getRiskAnalysis(
 
   if (benchmarkSymbol) {
     try {
-      benchmarkBars =
+      benchmarkBars = continuousDailyHistory(
         await marketDataService.getHistoricalPrices({
           symbol: benchmarkSymbol,
           interval: "1d",
           startDate,
           endDate,
-        });
+        }));
     } catch {
       benchmarkSymbol = null;
       benchmarkBars = [];
@@ -243,7 +269,7 @@ export async function getRiskAnalysis(
         quote?.timestamp ?? null,
       historyStartDate: history.map(bar => bar.timestamp.slice(0, 10)).sort()[0],
       historyEndDate: history.map(bar => bar.timestamp.slice(0, 10)).sort().at(-1)!,
-      limitations: ["Historical measurements use the observations shown below. Quotes may be cached for up to 15 minutes, or older during provider outages.", ...(!quote ? ["Quote unavailable: price, market-cap and liquidity inputs are missing. Historical risk remains available with reduced data coverage."] : [])],
+      limitations: ["Historical measurements use the observations shown below. Quotes may be cached for up to 15 minutes, or older during provider outages.", "Risk scores are heuristic and have not been empirically calibrated to future loss probabilities.", ...(history.length < rawHistory.length ? [`Used ${history.length} of ${rawHistory.length} bars from the longest continuous segment; gaps exceeding four calendar days are excluded.`] : []), ...(!quote ? ["Quote unavailable: price, market-cap and liquidity inputs are missing. Historical risk remains available with reduced data coverage."] : [])],
       historyBars: history.length,
       benchmarkSymbol,
       benchmarkBars:

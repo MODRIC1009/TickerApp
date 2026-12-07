@@ -83,7 +83,7 @@ export function normalizeProviderInstrument(
     countryCode,
     currency:
       input.currency?.trim().toUpperCase() ||
-      "USD",
+      "",
     assetClass:
       mapAssetClass(input.instrumentType),
     metadata: {

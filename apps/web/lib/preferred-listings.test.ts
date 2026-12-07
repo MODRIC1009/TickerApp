@@ -3,6 +3,11 @@ import type { Instrument } from "@tickerapp/shared";
 import { selectPreferredListings, searchPreferredListings } from "./preferred-listings";
 
 const stock = (symbol: string, name: string, exchangeId: string, currency = "USD"): Instrument => ({ symbol, name, exchangeId, currency, countryCode: "", assetClass: "equity" });
+it("never merges uncatalogued companies solely because their names match", () => {
+  const rows = [stock("ABC:XNYS", "United Holdings", "nyse"), stock("UNI:XLON", "United Holdings", "lse", "GBP")];
+  expect(selectPreferredListings(rows)).toHaveLength(2);
+  expect(selectPreferredListings(rows.map(row => ({ ...row, identifiers: { isin: "GB0000000001" } })))).toHaveLength(1);
+});
 it("keeps NASDAQ Apple and NVIDIA instead of foreign listings and receipts", () => {
   const rows = [stock("AAPL:XTSE", "Apple Inc.", "tsx", "CAD"), stock("AAPL:XNGS", "Apple Inc.", "nasdaq"), stock("4AAPL:XMIL", "APPLE", "MTA", "EUR"), stock("AAPL34:BVMF", "Apple Inc. BDR", "b3", "BRL"), stock("NVDA:XTSE", "Nvidia Corporation", "tsx", "CAD"), stock("NVDA:XNGS", "NVIDIA Corporation", "nasdaq"), stock("NVDA80:XBKK", "Depositary Receipt on Nvidia Corporation Issued by Krungthai Bank", "SET", "THB")];
   expect(selectPreferredListings(rows).map(item => item.symbol)).toEqual(["AAPL:XNGS", "NVDA:XNGS"]);

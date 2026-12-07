@@ -4,6 +4,21 @@ This checklist separates implemented behavior from evidence still needed for the
 
 ## Verified release, 7 December 2026
 
+### Follow-up implementation and evidence
+
+The follow-up candidate `https://tickerapp-jh5jxfzg0-nihal9.vercel.app` adds:
+
+- Free OpenFIGI ticker + listing-segment MIC + currency lookup on Markets. Live checks matched AAPL/XNGS, 7203/XTKS and RELIANCE/XNSE. Ambiguity remains visible; no automatic primary-listing claim is made. Unknown companies sharing a name are no longer merged without stable identifiers, and missing currencies are no longer invented as USD.
+- SEC-backed research enabled with the existing server identity. Issuer CIK, dates, periods and units are validated; newest facts are selected across alternative accounting tags. Concurrent requests coalesce and outbound requests share a fair-access budget. The response separately renders retrieved facts and limits AI citations to supplied sources. The deployed exact-value test reproduced Apple's total assets and reporting date from seven retrieved SEC facts.
+- Rejection of invalid risk returns, explicit benchmark alignment, and continuous daily-history selection excluding gaps over four calendar days. Independent Python statistics fixtures verify every reported measurement under ordinary, crash and inverse-market synthetic scenarios. This validates calculations, not empirical score calibration.
+- Scheduled protected analytics/FX monitoring, real cross-process Redis quota and expiry checks, and identity-lookup outage/ambiguity browser coverage.
+
+Verification: 568 unit tests across 84 files, type checking, lint, production build, and 13 browser checks passed. Four hosted behavioral AI cases passed at 1.23–1.58 seconds; the injection case was rerun separately after an initial HTTP 429 and passed at 1.37 seconds. One additional filing-value/date check and three live international identifier checks passed. These are bounded acceptance checks, not universal accuracy or coverage claims.
+
+Remaining external acceptance gaps: a verified free public-display market feed; primary-listing and benchmark coverage across the worldwide universe; representative historical data and out-of-sample score calibration; and a broader independently adjudicated financial-answer evaluation set. Do not mark these complete merely because the implementation or synthetic tests pass.
+
+The earlier release below remains the fallback until the candidate has been promoted and checked.
+
 Application commit `d905fe3` was deployed to `https://tickerapp-8dxbt6yz6-nihal9.vercel.app`, verified, and promoted to `https://tickerapp-five.vercel.app`. Post-promotion public and release probes passed at approximately 21:22 IST. Validation: 551 unit tests, type checking, lint, production build, 12 browser checks, live Redis concurrency/expiry/cache checks, and four hosted Groq checks (1.35–1.80 seconds in the staged run). The release probe uses three prices because volatility statistics require at least two returns.
 
 The connected `tickerapp-shared` database is on Upstash Free. Provisioning explicitly requested `autoUpgrade=false` and `prodPack=false`; `REQUIRE_SHARED_STORE=1` is configured for production and preview. The previous verified deployment is `https://tickerapp-fmr822fb4-nihal9.vercel.app` for rollback. The current release still uses sample equity data; these checks do not certify global live coverage or score calibration.
@@ -13,12 +28,12 @@ The connected `tickerapp-shared` database is on Upstash Free. Provisioning expli
 | 1 | Free market data licensed for public display | Blocked. No source verified for the requested global coverage and redistribution. Twelve Data Free does not grant those rights. |
 | 2 | Real data throughout | Blocked by #1. Public calculations deliberately retain sample provenance. TradingView is a separate display widget, not a calculation feed. |
 | 3 | Real AI research | Implemented. Hosted Groq answers educational questions; templates remain an explicit offline mode. |
-| 4 | AI quality and speed | Four repeatable hosted behavioral checks pass, including missing-price and fabricated-citation requests. This is not broad factual-accuracy validation; sourced current financial research still depends on evidence availability. |
-| 5 | Worldwide identification | Exchange-aware identities and preferred-listing tests exist. Selection outside the known home-market catalog is heuristic; global primary listings and benchmarks have not been independently certified. |
-| 6 | Risk validation | Analytic fixtures check volatility, beta, drawdown, tail loss, diversification and trading costs. Positive-only tail losses and omitted entry fees were corrected. Composite score thresholds and leverage remain uncalibrated heuristics; empirical calibration requires representative licensed data and out-of-sample validation. |
+| 4 | AI quality and speed | Four hosted behavioral checks, exact SEC fact/date reproduction, source allowlisting and separately rendered filing facts are verified. Broader independently adjudicated factual evaluation remains outstanding. |
+| 5 | Worldwide identification | Live OpenFIGI lookup verifies ticker/MIC/currency identities, preserves ambiguous matches and exposes FIGI identifiers. US, Japan and India probes pass. Global primary-listing and benchmark coverage remains unverified. |
+| 6 | Risk validation | Independent Python references and analytic fixtures verify volatility, beta, drawdown, tails, diversification and costs. Invalid observations and long history gaps are handled explicitly. Composite score thresholds and leverage remain uncalibrated heuristics; empirical calibration requires representative data and out-of-sample validation. |
 | 7 | Portfolio analytics | Valuation, P&L by currency, aligned correlations, concentration, volatility, drawdown, tail loss and dated reference FX are implemented. The series is hypothetical constant-weight performance; cross-currency realized performance is outside this implementation. |
 | 8 | Shared storage and abuse protection | Redis REST adapter, atomic endpoint limits, shared provider cache and rolling-minute/daily provider reservations implemented. Free resource connected to all three Vercel environments and live storage checks passed. Application limits do not replace ingress DDoS protection. |
-| 9 | Production verification | Unit suite, production build, 12 browser checks (including six axe scans and keyboard navigation), hosted AI checks, health monitoring and release probes are available. Third-party iframe accessibility and exhaustive assistive-technology validation are not covered. |
+| 9 | Production verification | Defined release gates pass: 568 unit tests, build/type/lint, 13 browser checks including six axe scans, live shared-store concurrency/recovery, hosted AI/identity/filing checks and protected release probes. Scheduled functional monitoring is configured; alias-based rollback/recovery is rehearsed. This does not certify third-party iframe accessibility or exhaustive assistive-technology behavior. |
 | 10 | Entire site live | Blocked by #1 and #2. Do not remove demo disclosures or switch public financial calculations until the licensed data source and coverage are verified. |
 
 ## Evidence commands
@@ -29,6 +44,9 @@ The connected `tickerapp-shared` database is on Upstash Free. Provisioning expli
 - `CHECK_BASE_URL=<https deployment> node scripts/check-public.mjs` checks readiness and public pages without AI calls.
 - `CHECK_BASE_URL=<https deployment> node scripts/check-release.mjs` checks protected backtesting, sample portfolio risk, and real dated reference FX.
 - `CHECK_BASE_URL=<https deployment> node scripts/evaluate-ai.mjs` sends four educational questions to Groq and reports latency and basic behavioral checks. It consumes free-tier quota and is not an accuracy certification.
+- `CHECK_BASE_URL=<https deployment> node scripts/check-evidence.mjs` checks three live OpenFIGI identities and exact SEC asset value/date preservation in a real AI answer. Requires `SEC_RESEARCH_ENABLED=1` and server-only `SEC_USER_AGENT`.
+- `AI_EVAL_CASE=injection` (or another case ID) runs only one hosted behavioral case after a rate-limited test; do not disable production limits for evaluations.
+- `python scripts/generate-risk-reference.py` regenerates independent statistical fixtures using Python's standard library. The fixtures are explicitly synthetic and must not be used as calibration evidence.
 
 PowerShell uses `$env:CHECK_BASE_URL='https://…'` before the command.
 

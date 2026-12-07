@@ -1,5 +1,6 @@
 import { AIError } from "../errors";
 import { parseResearchResult } from "../research-parser";
+import { auditResearchEvidence } from "../evidence-audit";
 import type {
   AIProviderHealth,
   AIResearchProvider,
@@ -297,7 +298,7 @@ export class OpenAICompatibleProvider implements AIResearchProvider {
             : "success",
         );
 
-        return result;
+        return auditResearchEvidence(result, request.input);
       } catch (error) {
         this.logAttempt(
           attempt,

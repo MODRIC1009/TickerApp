@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { alignBenchmarkReturns, getRiskAnalysis } from "./risk-service";
+import { alignBenchmarkReturns, continuousDailyHistory, getRiskAnalysis } from "./risk-service";
 import { getMarketDataService } from "./market-data";
 import type { OHLCVBar } from "@tickerapp/shared";
 vi.mock("./market-data", () => ({ getMarketDataService: vi.fn() }));
@@ -7,6 +7,15 @@ vi.mock("./market-data", () => ({ getMarketDataService: vi.fn() }));
 const bar = (day: number, close: number): OHLCVBar => ({ timestamp: `2026-01-${String(day).padStart(2, "0")}T00:00:00.000Z`, open: close, high: close, low: close, close, volume: 100 });
 
 describe("benchmark alignment", () => {
+  it("excludes long gaps from daily annualization and prefers the newer tied segment", () => {
+    expect(continuousDailyHistory([bar(1, 100), bar(2, 101), bar(12, 110), bar(13, 111)]).map(item => item.close)).toEqual([110, 111]);
+    expect(continuousDailyHistory([bar(5, 101), bar(2, 100)])).toHaveLength(2);
+  });
+  it("rejects invalid dates, invalid prices and duplicate sessions", () => {
+    for (const bars of [[bar(1, 100), bar(1, 101)], [bar(1, 0)], [bar(1, NaN)], [{ ...bar(1, 100), timestamp: "2026-02-30" }]]) {
+      expect(() => continuousDailyHistory(bars)).toThrow("Daily history");
+    }
+  });
   it("keeps historical risk available without a quote and reports actual observation dates", async () => {
     vi.mocked(getMarketDataService).mockReturnValue({
       getProviderStatus: () => ({ providerId: "test", providerName: "Test data" }),

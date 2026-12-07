@@ -18,3 +18,5 @@ jobs:
         with:
           node-version: '24'
       - run: node scripts/check-public.mjs
+      - name: Verify protected analytics and dated currency conversion
+        run: node scripts/check-release.mjs
