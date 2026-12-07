@@ -4,6 +4,8 @@ This checklist separates implemented behavior from evidence still needed for the
 
 ## Follow-up validation, 8 December 2026
 
+Release `bd76bd9` is deployed at `https://tickerapp-9xszt5afy-nihal9.vercel.app` and promoted to `https://tickerapp-five.vercel.app`. Post-promotion public, protected-analytics/FX and identity-alias checks passed at approximately 03:18 IST on 8 December 2026. Immediate rollback target: `https://tickerapp-jh5jxfzg0-nihal9.vercel.app`. The public evidence page is `https://tickerapp-five.vercel.app/methodology`.
+
 Implemented reproducible empirical risk diagnostics, expanded live AI evaluation, catalog-wide identity auditing and a public `/methodology` evidence page. See [reports, source references and reproduction commands](validation/README.md).
 
 - AI: all nine exact filing-value/date/unit/source checks passed across three issuers, at 1.77–3.46 seconds. Generated answers are retained for review. Broader independently reviewed financial interpretation remains unverified.
