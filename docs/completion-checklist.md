@@ -2,6 +2,12 @@
 
 This checklist separates implemented behavior from evidence still needed for the requested global live-data platform. Updated 7 December 2026 (India time).
 
+## Verified release, 7 December 2026
+
+Application commit `d905fe3` was deployed to `https://tickerapp-8dxbt6yz6-nihal9.vercel.app`, verified, and promoted to `https://tickerapp-five.vercel.app`. Post-promotion public and release probes passed at approximately 21:22 IST. Validation: 551 unit tests, type checking, lint, production build, 12 browser checks, live Redis concurrency/expiry/cache checks, and four hosted Groq checks (1.35–1.80 seconds in the staged run). The release probe uses three prices because volatility statistics require at least two returns.
+
+The connected `tickerapp-shared` database is on Upstash Free. Provisioning explicitly requested `autoUpgrade=false` and `prodPack=false`; `REQUIRE_SHARED_STORE=1` is configured for production and preview. The previous verified deployment is `https://tickerapp-fmr822fb4-nihal9.vercel.app` for rollback. The current release still uses sample equity data; these checks do not certify global live coverage or score calibration.
+
 | # | Requirement | Evidence and remaining work |
 |---|---|---|
 | 1 | Free market data licensed for public display | Blocked. No source verified for the requested global coverage and redistribution. Twelve Data Free does not grant those rights. |

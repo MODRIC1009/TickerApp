@@ -12,7 +12,7 @@ assert.equal(health.storage?.mode, 'shared');
 assert.equal(health.storage?.required, true);
 const backtest = await request('/api/analytics/backtest', {
   symbol: 'AAPL', initialCapital: 100, strategy: 'buy-and-hold',
-  prices: [{ timestamp: '2026-01-01', price: 100 }, { timestamp: '2026-01-02', price: 110 }],
+  prices: [{ timestamp: '2026-01-01', price: 100 }, { timestamp: '2026-01-02', price: 105 }, { timestamp: '2026-01-03', price: 110 }],
 });
 assert.equal(backtest.success, true);
 assert.ok(Math.abs(backtest.result.finalCapital - 110) < 1e-8);
