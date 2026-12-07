@@ -4,9 +4,9 @@ This checklist separates implemented behavior from evidence still needed for the
 
 ## Verified release, 7 December 2026
 
-### Follow-up implementation and evidence
+### Current release: implementation and evidence
 
-The follow-up candidate `https://tickerapp-jh5jxfzg0-nihal9.vercel.app` adds:
+Application changes recorded in commit `ef35dc9` were deployed to `https://tickerapp-jh5jxfzg0-nihal9.vercel.app` and promoted to `https://tickerapp-five.vercel.app`. Post-promotion public, protected-release and live-evidence probes passed at approximately 22:01 IST on 7 December 2026. This release adds:
 
 - Free OpenFIGI ticker + listing-segment MIC + currency lookup on Markets. Live checks matched AAPL/XNGS, 7203/XTKS and RELIANCE/XNSE. Ambiguity remains visible; no automatic primary-listing claim is made. Unknown companies sharing a name are no longer merged without stable identifiers, and missing currencies are no longer invented as USD.
 - SEC-backed research enabled with the existing server identity. Issuer CIK, dates, periods and units are validated; newest facts are selected across alternative accounting tags. Concurrent requests coalesce and outbound requests share a fair-access budget. The response separately renders retrieved facts and limits AI citations to supplied sources. The deployed exact-value test reproduced Apple's total assets and reporting date from seven retrieved SEC facts.
@@ -17,7 +17,9 @@ Verification: 568 unit tests across 84 files, type checking, lint, production bu
 
 Remaining external acceptance gaps: a verified free public-display market feed; primary-listing and benchmark coverage across the worldwide universe; representative historical data and out-of-sample score calibration; and a broader independently adjudicated financial-answer evaluation set. Do not mark these complete merely because the implementation or synthetic tests pass.
 
-The earlier release below remains the fallback until the candidate has been promoted and checked.
+Rollback and recovery were rehearsed on the separate `tickerapp-release-check-nihal9.vercel.app` alias: candidate to prior healthy release and back, with protected analytics and FX probes after each switch. Production was not interrupted. The recovery alias currently points to this release and does not automatically follow future deployments. The immediate fallback is `https://tickerapp-8dxbt6yz6-nihal9.vercel.app`.
+
+### Previous release
 
 Application commit `d905fe3` was deployed to `https://tickerapp-8dxbt6yz6-nihal9.vercel.app`, verified, and promoted to `https://tickerapp-five.vercel.app`. Post-promotion public and release probes passed at approximately 21:22 IST. Validation: 551 unit tests, type checking, lint, production build, 12 browser checks, live Redis concurrency/expiry/cache checks, and four hosted Groq checks (1.35–1.80 seconds in the staged run). The release probe uses three prices because volatility statistics require at least two returns.
 
