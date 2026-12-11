@@ -20,7 +20,7 @@ This checklist separates implemented behavior from evidence still needed for the
 | 9 | Production verification | Fully implemented within defined gates: 575 unit tests, type/lint/build checks, 14 browser assertions, monitoring, live probes and recovery procedure. |
 | 10 | Entire site live | Pending: depends on #1 and #2. Demo disclosures stay enabled. |
 
-Staged verification is complete. Public promotion is pending final release checks. Rollback target: `https://tickerapp-9xszt5afy-nihal9.vercel.app`.
+Release `8b8d7ee` is deployed at `https://tickerapp-bl8o50vcj-nihal9.vercel.app` and promoted to `https://tickerapp-five.vercel.app`. All public, protected portfolio/FX, risk-safeguard and identity-alias probes passed after promotion at 12:04 IST on 11 December 2026. Rollback target: `https://tickerapp-9xszt5afy-nihal9.vercel.app`.
 
 ## Historical follow-up validation, 8 December 2026
 
@@ -88,6 +88,8 @@ Historical requirement assessment from 7 December 2026 (superseded by the curren
 PowerShell uses `$env:CHECK_BASE_URL='https://…'` before the command.
 
 ## Data-source decision
+
+The [11 December free-only follow-up](remaining-data-requirements.md) records current provider evidence, conditional nonprofit/education routes, and an unsent permission inquiry. Operator eligibility and written public-use rights remain unresolved; requirements 1, 2 and 10 are still pending.
 
 Reviewed official sources: [Twelve Data individual plans](https://twelvedata.com/pricing), [business plans](https://twelvedata.com/pricing-business), [Alpha Vantage terms](https://www.alphavantage.co/terms_of_service/), [Marketstack plans](https://marketstack.com/pricing), and [TradingView widget FAQ](https://www.tradingview.com/widget/). None establishes permission and usable free API coverage for this entire global public application. This is a source-verification result, not a claim that no possible qualifying source exists.
 

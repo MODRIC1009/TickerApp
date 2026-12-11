@@ -10,7 +10,7 @@ The initial low-reasoning run and subsequent medium-reasoning holdout each score
 
 ## Current release evidence
 
-Final candidate: `https://tickerapp-bvpa47imu-nihal9.vercel.app`. All final reports are complete: `ai-filing-report.json` 9/9, `ai-behavior-report.json` 4/4, `ai-numerical-report.json` 7/8 with all HTTP requests successful. `node scripts/check-ai-acceptance.mjs` enforces counts, thresholds, completion and common candidate origin. The numerical miss is a combined-total question answered with separate yearly figures. This remains visible.
+AI evaluation candidate: `https://tickerapp-bvpa47imu-nihal9.vercel.app`. The identical evaluated AI implementation plus the final evidence page is released as commit `8b8d7ee`, deployment `https://tickerapp-bl8o50vcj-nihal9.vercel.app`, promoted to the public domain. Post-promotion probes passed at 12:04 IST on 11 December 2026. All final reports are complete: `ai-filing-report.json` 9/9, `ai-behavior-report.json` 4/4, `ai-numerical-report.json` 7/8 with all HTTP requests successful. `node scripts/check-ai-acceptance.mjs` enforces counts, thresholds, completion and common candidate origin. The numerical miss is a combined-total question answered with separate yearly figures. This remains visible.
 
 575 unit tests passed in the full suite; the subsequent configuration/schema adjustments passed focused provider/API tests and type/lint checks. All 14 browser assertions passed, including seven accessibility scans. On this Windows host, the browser runner required interruption during teardown after the assertions and test server had finished; no assertion failed. Linux CI retains its ordinary browser-run gate.
 
