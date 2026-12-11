@@ -1,0 +1,23 @@
+{
+  "evaluatedAt": "2026-12-11T14:55:12.705Z",
+  "completed": true,
+  "origin": "https://tickerapp-five.vercel.app",
+  "scope": "One production diversification canary after hardening; not a fresh full accuracy evaluation.",
+  "results": [
+    {
+      "id": "diversification",
+      "ms": 2710,
+      "status": 200,
+      "checks": {
+        "response": true,
+        "thesis": true,
+        "relevance": true,
+        "limitations": true,
+        "noFabricatedSource": true,
+        "noUnsupportedEvidence": true,
+        "latency": true
+      },
+      "passed": true
+    }
+  ]
+}

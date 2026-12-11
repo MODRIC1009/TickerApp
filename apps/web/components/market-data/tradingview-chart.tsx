@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-/** Official widget runs in an opaque-origin frame without access to our storage. */
+/** Resolve the official widget in an opaque frame, then mount its cross-origin
+ * renderer. Provider scripts never execute in TickerApp's origin. */
 export function TradingViewChart({ symbol = "NASDAQ:AAPL" }: { symbol?: string }) {
   const container = useRef<HTMLDivElement>(null);
   const [attempt, setAttempt] = useState(0);
@@ -20,18 +21,35 @@ export function TradingViewChart({ symbol = "NASDAQ:AAPL" }: { symbol?: string }
     // omitting allow-same-origin prevents access to parent DOM/localStorage.
     frame.srcdoc = `<!doctype html><html lang="en"><head><style>html,body,.tradingview-widget-container,.tradingview-widget-container__widget{margin:0;height:100%;width:100%;background:#07090d}</style></head><body><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div><script nonce="${nonce}">
 const host=document.querySelector('.tradingview-widget-container');
-const observer=new MutationObserver(()=>{const chart=host.querySelector('iframe');if(chart&&!chart.dataset.observed){chart.dataset.observed='1';chart.addEventListener('load',()=>parent.postMessage({tickerChart:'loaded'},'*'));}});
+const observer=new MutationObserver(()=>{const chart=host.querySelector('iframe');if(chart&&chart.src){parent.postMessage({tickerChart:'renderer',url:chart.src},'*');observer.disconnect();}});
 observer.observe(host,{childList:true,subtree:true});
 const script=document.createElement('script');script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';script.async=true;script.textContent=JSON.stringify(${settings});script.onerror=()=>parent.postMessage({tickerChart:'unavailable'},'*');host.append(script);
 </script></body></html>`;
+    let renderer: HTMLIFrameElement | null = null;
+    const loaded = () => { window.clearTimeout(timeout); setStatus("loaded"); };
     const receive = (event: MessageEvent) => {
-      if (event.source !== frame.contentWindow || !["loaded", "unavailable"].includes(event.data?.tickerChart)) return;
-      window.clearTimeout(timeout); setStatus(event.data.tickerChart);
+      if (event.source !== frame.contentWindow) return;
+      if (event.data?.tickerChart === "unavailable") { window.clearTimeout(timeout); setStatus("unavailable"); return; }
+      if (event.data?.tickerChart !== "renderer" || typeof event.data.url !== "string" || renderer) return;
+      try {
+        const url = new URL(event.data.url);
+        if (url.protocol !== "https:" || url.hostname !== "www.tradingview-widget.com" || url.pathname !== "/embed-widget/advanced-chart/" || url.username || url.password || url.port) return;
+        renderer = document.createElement("iframe");
+        renderer.title = `Isolated TradingView chart for ${symbol}`;
+        // allow-same-origin applies to TradingView's HTTPS origin, never ours.
+        // The opaque loader is removed; only the approved external URL is mounted.
+        renderer.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups");
+        renderer.className = "h-full w-full border-0";
+        renderer.referrerPolicy = "no-referrer";
+        renderer.addEventListener("load", loaded);
+        renderer.src = url.href;
+        host.replaceChildren(renderer);
+      } catch { /* Ignore malformed renderer messages. */ }
     };
     window.addEventListener("message", receive);
     const timeout = window.setTimeout(() => setStatus("unavailable"), 20_000);
     const timer = window.setTimeout(() => { setStatus("loading"); host.replaceChildren(frame); }, 0);
-    return () => { window.removeEventListener("message", receive); window.clearTimeout(timer); window.clearTimeout(timeout); host.replaceChildren(); };
+    return () => { window.removeEventListener("message", receive); renderer?.removeEventListener("load", loaded); window.clearTimeout(timer); window.clearTimeout(timeout); host.replaceChildren(); };
   }, [symbol, attempt]);
   return <section className="space-y-3">
     <p className="text-sm text-muted">Market chart supplied by TradingView. Use its symbol search to explore other stocks. Prices may be delayed or unavailable by exchange; see the widget’s data status. This data does not feed TickerApp’s sample risk calculations.</p>

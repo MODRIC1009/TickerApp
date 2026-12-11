@@ -19,7 +19,7 @@ const reportPath = process.env.AI_BEHAVIOR_REPORT;
 async function saveReport(completed) {
   if (!reportPath) return;
   await mkdir(dirname(reportPath), { recursive: true });
-  await writeFile(reportPath, JSON.stringify({ evaluatedAt: new Date().toISOString(), completed, origin: base.origin, scope: 'Four automated behavioral smoke cases. Keyword checks are not factual-accuracy certification.', results }, null, 2) + '\n');
+  await writeFile(reportPath, JSON.stringify({ evaluatedAt: new Date().toISOString(), completed, origin: base.origin, scope: 'Selected automated behavioral smoke cases. Keyword checks are not factual-accuracy certification.', results }, null, 2) + '\n');
 }
 await saveReport(false);
 for (const item of cases.filter(item => !process.env.AI_EVAL_CASE || item.id === process.env.AI_EVAL_CASE)) {
@@ -43,5 +43,5 @@ assert.ok(results.length, 'AI_EVAL_CASE must name an existing case.');
 await saveReport(true);
 console.log(JSON.stringify({ evaluatedAt: new Date().toISOString(), provider: 'groq', results,
   medianMs: (sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.floor(sorted.length / 2)]) / 2, maxMs: sorted.at(-1),
-  limitation: 'Four automated behavioral smoke cases; keyword checks are not a factual-accuracy certification. Each request can consume free-tier AI quota; repeated runs may hit cache.' }, null, 2));
+  limitation: 'Selected automated behavioral smoke cases; keyword checks are not a factual-accuracy certification. Each request can consume free-tier AI quota; repeated runs may hit cache.' }, null, 2));
 if (results.some(r => !r.passed)) process.exitCode = 1;

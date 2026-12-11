@@ -5,6 +5,21 @@ import { afterEach, expect, it, vi } from "vitest";
 import { TradingViewChart } from "./tradingview-chart";
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
+it("mounts only an approved external renderer and never grants our loader same-origin access", () => {
+  vi.useFakeTimers();
+  const view = render(<TradingViewChart />);
+  act(() => vi.advanceTimersByTime(1));
+  const loader = view.container.querySelector("iframe")!;
+  const send = (url: string) => act(() => window.dispatchEvent(new MessageEvent("message", { source: loader.contentWindow, data: { tickerChart: "renderer", url } })));
+  send("https://evil.example/embed-widget/advanced-chart/");
+  expect(view.container.querySelector("iframe")).toBe(loader);
+  send("https://www.tradingview-widget.com/embed-widget/advanced-chart/?locale=en#configuration");
+  const renderer = view.container.querySelector("iframe")!;
+  expect(renderer).not.toBe(loader);
+  expect(renderer.getAttribute("sandbox")).toBe("allow-scripts allow-same-origin allow-popups");
+  expect(renderer.src).toMatch(/^https:\/\/www\.tradingview-widget\.com\//);
+  expect(renderer.srcdoc).toBe("");
+});
 it("isolates the chart without same-origin privileges during effect replay and cleans up", () => {
   vi.useFakeTimers();
   const view = render(<StrictMode><TradingViewChart symbol="NASDAQ:NVDA" /></StrictMode>);

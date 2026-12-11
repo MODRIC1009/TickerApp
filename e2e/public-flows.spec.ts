@@ -1,5 +1,15 @@
 import { expect, test } from "@playwright/test";
 
+test("chart renderer retains its external origin and cannot read portfolio storage", async ({ page }) => {
+  await page.route("https://s3.tradingview.com/**", route => route.fulfill({ contentType: "application/javascript", body: "const frame=document.createElement('iframe');frame.src='https://www.tradingview-widget.com/embed-widget/advanced-chart/?locale=en';document.querySelector('.tradingview-widget-container').append(frame);" }));
+  await page.route("https://www.tradingview-widget.com/**", route => route.fulfill({ contentType: "text/html", body: "<!doctype html><html><body><h1>External chart renderer</h1></body></html>" }));
+  await page.goto("/charts");
+  const chart = page.frameLocator('iframe[src^="https://www.tradingview-widget.com/"]');
+  await expect(chart.getByRole("heading", { name: "External chart renderer" })).toBeVisible();
+  const frame = page.frames().find(frame => frame.url().startsWith("https://www.tradingview-widget.com/"));
+  expect(await frame?.evaluate(() => { try { void parent.localStorage; return false; } catch { return true; } })).toBe(true);
+});
+
 test("partial portfolio totals never imply full holding coverage", async ({ page }) => {
   await page.goto("/portfolio");
   for (const symbol of ["AAPL", "ZZZZNOTREAL"]) {

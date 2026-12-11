@@ -19,10 +19,12 @@ The owner has chosen to complete the project within suggestions 3-9 and exclude 
 | 6 | Risk validation | Complete - free alternative: independent calculation references, empirical diagnostics and limitations; historical descriptive scores, no numeric leverage recommendation. |
 | 7 | Portfolio analytics | Fully implemented within documented hypothetical-performance and dated reference-FX scope. |
 | 8 | Shared storage and abuse protection | Fully implemented with the connected free Redis resource and shared budgets. |
-| 9 | Production verification | Fully implemented within defined gates: 575 unit tests, type/lint/build checks, 14 browser assertions, monitoring, live probes and recovery procedure. |
+| 9 | Production verification | Fully implemented within defined gates: 581 unit tests, type/lint/build checks, 18 browser checks, scheduled AI canary, live probes and recovery procedure. |
 | 10 | Entire site live | Pending: depends on #1 and #2. Demo disclosures stay enabled. |
 
-Release `8b8d7ee` is deployed at `https://tickerapp-bl8o50vcj-nihal9.vercel.app` and promoted to `https://tickerapp-five.vercel.app`. All public, protected portfolio/FX, risk-safeguard and identity-alias probes passed after promotion at 12:04 IST on 11 December 2026. Rollback target: `https://tickerapp-9xszt5afy-nihal9.vercel.app`.
+The hardened release is deployed at `https://tickerapp-q0no65inw-nihal9.vercel.app` and promoted to `https://tickerapp-five.vercel.app`. It fixes incomplete-portfolio presentation, adds per-client/cross-site protection and distinct outage errors, enforces a nonce CSP, isolates the external chart, publishes privacy information and schedules an AI canary. Public pages/security headers, protected portfolio/FX and risk safeguards passed after promotion at 20:25 IST on 11 December 2026. A real production AI canary passed in 2.710 seconds. The actual chart was visually verified on the candidate, with parent-storage access blocked. All 18 local browser checks exited cleanly; eight include accessibility scans. Rollback target: `https://tickerapp-bl8o50vcj-nihal9.vercel.app`. See [review and remediation](project-review-2026-12-11.md) and [production AI canary](validation/hardening-ai-canary.json).
+
+Previous release `8b8d7ee` at `https://tickerapp-bl8o50vcj-nihal9.vercel.app` passed public, protected portfolio/FX, risk-safeguard and identity-alias probes at 12:04 IST on 11 December 2026.
 
 ## Historical follow-up validation, 8 December 2026
 
@@ -91,7 +93,7 @@ PowerShell uses `$env:CHECK_BASE_URL='https://…'` before the command.
 
 ## Data-source decision
 
-The [11 December free-only follow-up](remaining-data-requirements.md) records current provider evidence, conditional nonprofit/education routes, and an unsent permission inquiry. Operator eligibility and written public-use rights remain unresolved; requirements 1, 2 and 10 are still pending.
+The [11 December free-only follow-up](remaining-data-requirements.md) records provider evidence and the owner's decision to exclude requirements 1, 2 and 10. This is a personal project; paid data, outreach and sponsorship were rejected. No inquiry was sent and none is pending.
 
 Reviewed official sources: [Twelve Data individual plans](https://twelvedata.com/pricing), [business plans](https://twelvedata.com/pricing-business), [Alpha Vantage terms](https://www.alphavantage.co/terms_of_service/), [Marketstack plans](https://marketstack.com/pricing), and [TradingView widget FAQ](https://www.tradingview.com/widget/). None establishes permission and usable free API coverage for this entire global public application. This is a source-verification result, not a claim that no possible qualifying source exists.
 
