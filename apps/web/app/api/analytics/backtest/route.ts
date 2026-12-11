@@ -8,7 +8,7 @@ import {
 } from "@tickerapp/analytics";
 import { NextResponse } from "next/server";
 import { BodyLimitError, readBoundedJson } from "@/lib/bounded-json";
-import { consumeRequestBudget } from "@/lib/request-budget";
+import { guardClient, guardCapacity } from "@/lib/request-guard";
 
 interface BacktestRequestBody {
   input: StrategyInput[];
@@ -167,7 +167,8 @@ function getAnalyticsStatus(error: AnalyticsError): number {
 }
 
 export async function POST(request: Request): Promise<Response> {
-  if (!await consumeRequestBudget("backtest", 20)) return NextResponse.json({ success: false, error: { code: "rate_limited", message: "Backtest capacity reached. Retry in a minute." } }, { status: 429, headers: { "Retry-After": "60" } });
+  const ingress = await guardClient(request, "backtest", 8);
+  if (ingress) return ingress;
   try {
     let body: unknown;
 
@@ -192,6 +193,8 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const validated = validateRequestBody(body);
+    const capacity = await guardCapacity("backtest", 20);
+    if (capacity) return capacity;
     const result = runBacktest(validated.input, validated.config);
 
     return NextResponse.json({

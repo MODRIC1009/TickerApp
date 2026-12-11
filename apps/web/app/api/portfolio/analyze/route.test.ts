@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { POST } from "./route";
 const fixture = vi.hoisted(() => ({ failSymbol: "" }));
-vi.mock("@/lib/request-budget", () => ({ consumeRequestBudget: () => true }));
+vi.mock("@/lib/request-guard", () => ({ guardClient: () => null, guardCapacity: () => null }));
 vi.mock("@/lib/risk-service", () => ({ getHistoryDates: () => ({ startDate: "2026-01-01", endDate: "2026-01-25" }), getRiskAnalysis: async () => ({ result: { score: 40, group: "Moderate", confidence: 80 } }) }));
 vi.mock("@/lib/market-data", () => ({ getMarketDataService: () => ({
   getInstrument: async (symbol: string) => ({ name: symbol, currency: symbol === "RELIANCE" ? "INR" : "USD" }),

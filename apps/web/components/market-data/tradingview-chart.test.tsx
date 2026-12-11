@@ -5,13 +5,15 @@ import { afterEach, expect, it, vi } from "vitest";
 import { TradingViewChart } from "./tradingview-chart";
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
-it("inserts only one widget script during React effect replay and cleans up", () => {
+it("isolates the chart without same-origin privileges during effect replay and cleans up", () => {
   vi.useFakeTimers();
   const view = render(<StrictMode><TradingViewChart symbol="NASDAQ:NVDA" /></StrictMode>);
   act(() => vi.advanceTimersByTime(1));
-  const scripts = view.container.querySelectorAll("script");
-  expect(scripts).toHaveLength(1);
-  expect(JSON.parse(scripts[0].textContent ?? "{}").symbol).toBe("NASDAQ:NVDA");
+  const frames = view.container.querySelectorAll("iframe");
+  expect(frames).toHaveLength(1);
+  expect(view.container.querySelectorAll("script")).toHaveLength(0);
+  expect(frames[0].getAttribute("sandbox")).toBe("allow-scripts allow-popups");
+  expect(frames[0].srcdoc).toContain("NASDAQ:NVDA");
   view.unmount();
   expect(vi.getTimerCount()).toBe(0);
 });

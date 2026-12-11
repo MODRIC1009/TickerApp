@@ -245,7 +245,7 @@ export function Topbar() {
           </span>
 
           <span>
-            Real-time when provider-supported
+            Sample equity data
           </span>
         </div>
 

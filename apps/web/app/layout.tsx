@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 
 import "./globals.css";
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
     template: "%s — TickerApp",
   },
   description:
-    "Global equity intelligence, live market data, quantitative risk analytics, portfolio intelligence, and AI-powered research.",
+    "Educational equity research with real AI, sample market analytics, historical risk tools and browser-local portfolios.",
   applicationName: "TickerApp",
   keywords: [
     "equity intelligence",
@@ -41,11 +42,12 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  await connection();
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body>

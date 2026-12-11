@@ -335,7 +335,7 @@ export function StockResearchPanel({
                 </p>
 
                 <p className="mt-0.5 text-[9px] text-muted">
-                  Responses depend on available model and research context.
+                  Hosted questions and research context are sent to Groq. Do not include confidential information. Answers can be wrong; verify important claims. <a href="/privacy" className="underline">Privacy and data handling</a>.
                 </p>
               </div>
 

@@ -10,8 +10,12 @@ const get = async path => {
 const health = await (await get('/api/health')).json();
 assert.equal(health.status, 'ready');
 assert.equal(health.ai.configured, true);
-for (const path of ['/markets', '/portfolio', '/research', '/charts', '/methodology']) {
-  const html = await (await get(path)).text();
+for (const path of ['/markets', '/portfolio', '/research', '/charts', '/methodology', '/privacy']) {
+  const response = await get(path);
+  const policy = response.headers.get('content-security-policy') || '';
+  assert.ok(policy.includes("'strict-dynamic'") && policy.includes("'nonce-"), `${path}: strict script policy missing`);
+  assert.ok(!policy.includes("'unsafe-eval'"), `${path}: production script policy allows eval`);
+  const html = await response.text();
   assert.ok(html.includes('TickerApp'), `${path}: application HTML missing`);
   if (health.marketData === 'sample') assert.ok(html.includes('sample data'), `${path}: sample disclosure missing`);
 }

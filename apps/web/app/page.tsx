@@ -52,7 +52,7 @@ const capabilityCards = [
     number: "02",
     title: "Research",
     description:
-      "Combine live market data with structured company and security research.",
+      "Explore sample market analytics alongside structured company and security research.",
     href: "/research",
     action: "AI Research",
   },

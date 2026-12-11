@@ -367,7 +367,7 @@ export function ResearchWorkspace() {
 
               <p className="mt-3 max-w-lg text-sm leading-6 text-muted">
                 Search a security to move from raw market identity into
-                a unified research workflow spanning live market data,
+                an educational workflow spanning sample market data,
                 quantitative risk, historical behavior, and AI-assisted
                 analysis.
               </p>
@@ -377,7 +377,7 @@ export function ResearchWorkspace() {
               <ResearchCapability
                 number="01"
                 title="Market context"
-                description="Identity, exchange, geography, asset class, and live provider-backed context."
+                description="Security identity, exchange and geography; market calculations use sample data."
               />
 
               <ResearchCapability

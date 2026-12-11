@@ -403,7 +403,7 @@ export function Sidebar() {
                     className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_rgba(53,208,127,0.6)]"
                     aria-hidden="true"
                   />
-                  Operational
+                  Educational
                 </span>
               </div>
 
@@ -423,7 +423,7 @@ export function Sidebar() {
                 </span>
 
                 <span className="font-mono text-[9px] text-muted-strong">
-                  LIVE / CALCULATED
+                  SAMPLE / HISTORICAL
                 </span>
               </div>
             </div>

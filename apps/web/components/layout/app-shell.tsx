@@ -164,6 +164,7 @@ export function AppShell({
           <main id="main-content" tabIndex={-1} className="relative min-w-0 flex-1 overflow-auto pb-24 lg:pb-0">
             <div className="relative">
               {children}
+              <footer className="border-t border-border px-6 py-5 text-xs text-muted"><Link href="/privacy" className="underline">Privacy and data handling</Link><span aria-hidden="true"> · </span><Link href="/methodology" className="underline">Validation and limitations</Link></footer>
             </div>
           </main>
 

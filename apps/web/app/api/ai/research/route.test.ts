@@ -7,6 +7,7 @@ import {
   it,
   vi,
 } from "vitest";
+vi.mock("@/lib/request-guard", () => ({ guardClient: vi.fn(() => null), guardCapacity: vi.fn(() => null) }));
 
 function createRequest(body: unknown): Request {
   return new Request(
@@ -124,6 +125,8 @@ describe("POST /api/ai/research", () => {
   });
 
   it("returns 400 when the instrument is missing", async () => {
+    const { guardCapacity } = await import("@/lib/request-guard");
+    vi.mocked(guardCapacity).mockClear();
     const { POST } = await import("./route");
     const response = await POST(
       createRequest({
@@ -132,6 +135,7 @@ describe("POST /api/ai/research", () => {
     );
 
     expect(response.status).toBe(400);
+    expect(guardCapacity).not.toHaveBeenCalled();
 
     await expect(response.json()).resolves.toEqual({
       error: "Research instrument is required.",

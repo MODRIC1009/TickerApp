@@ -6,7 +6,7 @@ import {
 } from "vitest";
 
 import { POST } from "./route";
-vi.mock("@/lib/request-budget", () => ({ consumeRequestBudget: vi.fn(() => true) }));
+vi.mock("@/lib/request-guard", () => ({ guardClient: () => null, guardCapacity: () => null }));
 
 const validBody = {
   input: [

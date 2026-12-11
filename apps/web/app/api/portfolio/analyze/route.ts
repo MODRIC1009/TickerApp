@@ -2,12 +2,13 @@ import { validateHoldings, type HoldingAnalysis, type PortfolioRiskGroup } from 
 import { calculatePortfolioRisk, type PortfolioRiskAsset } from "@tickerapp/analytics";
 import { getMarketDataService } from "@/lib/market-data";
 import { getRiskAnalysis, getHistoryDates } from "@/lib/risk-service";
-import { consumeRequestBudget } from "@/lib/request-budget";
+import { guardClient, guardCapacity } from "@/lib/request-guard";
 import { BodyLimitError, readBoundedJson } from "@/lib/bounded-json";
 import { convertPortfolioValue } from "@/lib/portfolio-fx";
 
 export async function POST(request: Request) {
-  if (!await consumeRequestBudget("portfolio-analysis", 10)) return Response.json({ error: "Portfolio analysis is busy. Please retry in a minute." }, { status: 429, headers: { "Retry-After": "60" } });
+  const ingress = await guardClient(request, "portfolio-analysis", 5);
+  if (ingress) return ingress;
   let holdings;
   let reportingCurrency: string | undefined;
   try {
@@ -21,6 +22,8 @@ export async function POST(request: Request) {
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : "Invalid portfolio." }, { status: error instanceof BodyLimitError ? 413 : 400 });
   }
+  const capacity = await guardCapacity("portfolio-analysis", 10);
+  if (capacity) return capacity;
   const service = getMarketDataService();
   const results: HoldingAnalysis[] = [];
   const histories = new Map<string, PortfolioRiskAsset[]>();

@@ -50,3 +50,4 @@ jobs:
             .vercel/ai-behavior-run.json
             .vercel/finqa-reviewed-run.json
           retention-days: 30
+          include-hidden-files: true

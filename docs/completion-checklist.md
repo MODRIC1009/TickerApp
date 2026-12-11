@@ -5,6 +5,8 @@ This checklist separates implemented behavior from evidence still needed for the
 
 ## Current implementation status - 11 December 2026
 
+The owner has chosen to complete the project within suggestions 3-9 and exclude suggestions 1, 2 and 10. No outreach, sponsorship or paid data work is authorized. The [review and remediation record](project-review-2026-12-11.md) documents the subsequent hardening release. The original 7/10 count is retained; excluded suggestions are not relabeled implemented.
+
 **7 of 10 suggestions implemented: 3, 4, 5, 6, 7, 8 and 9.** Requirements 4-6 are complete under the [approved free-alternative scope](free-alternatives.md), not the stronger excluded certification/coverage guarantees. No payment or automatic paid upgrade was introduced.
 
 | # | Suggestion | Current status |

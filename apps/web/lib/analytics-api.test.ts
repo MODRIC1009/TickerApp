@@ -35,6 +35,10 @@ const config = {
 };
 
 describe("analytics API client", () => {
+  it("preserves request-protection errors for the user", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, json: async () => ({ success: false, error: "Request protection is temporarily unavailable.", code: "service_unavailable" }) }));
+    await expect(runBacktest(input, config)).rejects.toThrow("Request protection is temporarily unavailable.");
+  });
   it("returns a backtest result for a successful response", async () => {
     const response = {
       ok: true,

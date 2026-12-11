@@ -1,5 +1,35 @@
 import { expect, test } from "@playwright/test";
 
+test("partial portfolio totals never imply full holding coverage", async ({ page }) => {
+  await page.goto("/portfolio");
+  for (const symbol of ["AAPL", "ZZZZNOTREAL"]) {
+    await page.getByRole("textbox", { name: "Holding ticker" }).fill(symbol);
+    await page.getByRole("spinbutton", { name: "Holding quantity" }).fill("1");
+    await page.getByRole("spinbutton", { name: "Average cost", exact: true }).fill("200");
+    await page.getByRole("button", { name: "Add holding" }).click();
+  }
+  await page.getByRole("button", { name: "Analyze portfolio" }).click();
+  await expect(page.getByRole("status")).toContainText("1 of 2 holdings priced");
+  await expect(page.getByRole("status")).toContainText("Partial valuation");
+  await expect(page.getByText("USD partial subtotal", { exact: true })).toBeVisible();
+  await expect(page.getByText("Risk coverage among priced USD holdings", { exact: false })).toBeVisible();
+});
+
+test("CSP blocks injected scripts while application controls work", async ({ page }) => {
+  const response = await page.goto("/portfolio");
+  const policy = response?.headers()["content-security-policy"] ?? "";
+  expect(policy).toContain("'strict-dynamic'");
+  expect(policy).not.toContain("'unsafe-eval'");
+  await page.evaluate(() => { const image = document.createElement("img"); image.setAttribute("onerror", "window.__injected = true"); image.src = "/missing-csp-test.png"; document.body.append(image); });
+  await page.waitForFunction(() => [...document.images].some(image => image.src.endsWith("missing-csp-test.png") && image.complete));
+  expect(await page.evaluate(() => "__injected" in window)).toBe(false);
+  await expect(page.getByRole("textbox", { name: "Holding ticker" })).toBeEnabled();
+  const next = await page.request.get("/privacy");
+  expect(next.headers()["content-security-policy"]).not.toBe(policy);
+  await page.getByRole("link", { name: "Privacy and data handling", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Privacy and data handling" })).toBeVisible();
+});
+
 test("directory opens a stock and runs the strategy engine", async ({ page }) => {
   await page.goto("/markets");
   await expect(page.getByRole("note")).toContainText("sample data");
@@ -28,6 +58,10 @@ test("private holdings survive reload and analyze through the API", async ({ pag
 test("blocked external chart has an explicit fallback, not an endless blank panel", async ({ page }) => {
   await page.route("https://s3.tradingview.com/**", route => route.abort());
   await page.goto("/charts");
+  const isolated = page.getByTitle("Isolated TradingView chart for NASDAQ:AAPL");
+  await expect(isolated).toHaveAttribute("sandbox", "allow-scripts allow-popups");
+  const frame = await isolated.elementHandle().then(handle => handle?.contentFrame());
+  expect(await frame?.evaluate(() => { try { void parent.localStorage; return false; } catch { return true; } })).toBe(true);
   await expect(page.getByRole("button", { name: "Retry chart" })).toBeVisible();
   await expect(page.getByRole("link", { name: "View chart on TradingView" })).toHaveAttribute("href", /tradingview.com/);
 });

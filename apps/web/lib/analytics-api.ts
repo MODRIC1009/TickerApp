@@ -11,7 +11,7 @@ export interface BacktestApiResponse {
 
 export interface BacktestApiError {
   success: false;
-  error: {
+  error: string | {
     code: string;
     message: string;
   };
@@ -56,7 +56,7 @@ export async function runBacktest(
     throw new Error(
       body.success
         ? "Unable to execute backtest."
-        : body.error.message,
+        : typeof body.error === "string" ? body.error : body.error.message,
     );
   }
 

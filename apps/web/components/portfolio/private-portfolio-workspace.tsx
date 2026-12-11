@@ -70,6 +70,8 @@ export function PrivatePortfolioWorkspace() {
   }
 
   const groups = new Map<string, { value: number; pnl: number; analyzed: number; weightedRisk: number; riskValue: number }>();
+  const pricedCount = analysis.filter(item => item.marketValue !== null).length;
+  const incomplete = analysis.length > 0 && pricedCount < holdings.length;
   for (const item of analysis) {
     if (item.marketValue === null) continue;
     const group = groups.get(item.currency) ?? { value: 0, pnl: 0, analyzed: 0, weightedRisk: 0, riskValue: 0 };
@@ -111,7 +113,8 @@ export function PrivatePortfolioWorkspace() {
         <p className="text-xs text-muted">Up to 30 holdings. Quotes and history depend on provider coverage and quota.</p>
       </div>
     </section>
-    {groups.size > 0 && <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{[...groups].map(([currency, group]) => <article key={currency} className="glass-panel rounded-2xl p-5"><p className="text-xs uppercase tracking-widest text-muted">{currency || "Unspecified currency"} holdings</p><p className="mt-3 font-mono text-2xl">{money(group.value, currency)}</p><p className={`mt-2 text-sm ${group.pnl >= 0 ? "text-accent" : "text-negative"}`}>Unrealized P&L {money(group.pnl, currency)}</p><p className="mt-3 text-xs text-muted">Weighted security risk: {group.riskValue > 0 ? `${(group.weightedRisk / group.riskValue).toFixed(0)}/100` : "Unavailable"} · Coverage {group.value > 0 ? (100 * group.riskValue / group.value).toFixed(0) : 0}%</p></article>)}</section>}
+    {analysis.length > 0 && <p role="status" className={`rounded-xl border p-4 text-sm ${incomplete ? "border-warning text-warning" : "border-border text-muted"}`}>{pricedCount} of {holdings.length} holdings priced.{incomplete ? " Partial valuation: missing holdings are excluded from every subtotal below. Their value and currency may be unknown; a complete portfolio total is unavailable." : " All holdings have prices; sample prices produce illustrative valuations."}</p>}
+    {groups.size > 0 && <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{[...groups].map(([currency, group]) => <article key={currency} className="glass-panel rounded-2xl p-5"><p className="text-xs uppercase tracking-widest text-muted">{currency || "Unspecified currency"} {incomplete ? "partial subtotal" : "holdings"}</p><p className="mt-3 font-mono text-2xl">{money(group.value, currency)}</p><p className={`mt-2 text-sm ${group.pnl >= 0 ? "text-accent" : "text-negative"}`}>{incomplete ? "Partial unrealized P&L" : "Unrealized P&L"} {money(group.pnl, currency)}</p><p className="mt-3 text-xs text-muted">Weighted security risk: {group.riskValue > 0 ? `${(group.weightedRisk / group.riskValue).toFixed(0)}/100` : "Unavailable"} · Risk coverage among priced {currency} holdings: {group.value > 0 ? (100 * group.riskValue / group.value).toFixed(0) : 0}%</p></article>)}</section>}
     <CorrelatedPortfolioRisk groups={portfolioRisk} />
     {convertedValuation && <section className="glass-panel rounded-2xl p-5" aria-label="Converted portfolio valuation">
       <h2 className="text-xl font-semibold">Reference-rate valuation</h2>

@@ -22,3 +22,17 @@ jobs:
         run: node scripts/check-release.mjs
       - name: Verify historical-risk safeguards and published scope
         run: node scripts/check-free-alternatives.mjs
+      - name: Verify one real AI response within free-tier limits
+        env:
+          CHECK_BASE_URL: https://tickerapp-five.vercel.app
+          AI_EVAL_CASE: diversification
+          AI_BEHAVIOR_REPORT: .vercel/ai-canary.json
+        run: node scripts/evaluate-ai.mjs
+      - name: Retain AI availability evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-availability
+          path: .vercel/ai-canary.json
+          include-hidden-files: true
+          retention-days: 14

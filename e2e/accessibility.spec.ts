@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/", "/markets", "/stocks/AAPL", "/portfolio", "/research", "/charts", "/methodology"]) {
+for (const path of ["/", "/markets", "/stocks/AAPL", "/portfolio", "/research", "/charts", "/methodology", "/privacy"]) {
   test(`WCAG A/AA scan of ${path}`, async ({ page }) => {
     await page.route("https://s3.tradingview.com/**", route => route.abort());
     await page.goto(path);
