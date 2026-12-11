@@ -1,0 +1,93 @@
+{
+  "evaluatedAt": "2026-12-10T05:52:51.189Z",
+  "completed": true,
+  "source": "https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/dataset/test.json",
+  "sourceSha256": "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc",
+  "attribution": "FinQA, Chen et al. (EMNLP 2021), UCSB NLP Group and collaborators; dataset CC BY 4.0; https://finqasite.github.io/about.html",
+  "selection": "Eight eligible numeric public-test cases starting at offset 8, fixed before inference; no model-driven selection. Offset 8 is the next-eight holdout after the original low-effort run failed.",
+  "acceptance": "At least 7 of 8 numerically correct within written reference precision and all HTTP responses successful; latency recorded separately.",
+  "limitations": [
+    "Small public-test sample, not full-benchmark performance or expert certification of the application.",
+    "Training-data exposure is unknown. Full source context is supplied; retrieval is not evaluated.",
+    "Rounding tolerance follows the written answer. No reference answer or reasoning program is sent to the model."
+  ],
+  "results": [
+    {
+      "id": "STT/2007/page_111.pdf-3",
+      "expected": -4.4,
+      "actual": -4.4,
+      "tolerance": 0.050001000000000004,
+      "status": 200,
+      "milliseconds": 3845,
+      "passed": true
+    },
+    {
+      "id": "UAA/2016/page_42.pdf-2",
+      "expected": 22.4,
+      "actual": 22.4,
+      "tolerance": 0.050001000000000004,
+      "status": 200,
+      "milliseconds": 3695,
+      "passed": true
+    },
+    {
+      "id": "GIS/2018/page_110.pdf-2",
+      "expected": 24.6,
+      "actual": 24.6,
+      "tolerance": 0.050001000000000004,
+      "status": 200,
+      "milliseconds": 3764,
+      "passed": true
+    },
+    {
+      "id": "AWK/2014/page_121.pdf-2",
+      "expected": 1.7,
+      "actual": null,
+      "tolerance": 0.050001000000000004,
+      "status": 200,
+      "milliseconds": 3371,
+      "passed": false
+    },
+    {
+      "id": "MRO/2011/page_108.pdf-1",
+      "expected": 3298,
+      "actual": 3298,
+      "tolerance": 0.500001,
+      "status": 200,
+      "milliseconds": 3434,
+      "passed": true
+    },
+    {
+      "id": "RCL/2012/page_75.pdf-1",
+      "expected": 65,
+      "actual": 65,
+      "tolerance": 0.500001,
+      "status": 200,
+      "milliseconds": 2911,
+      "passed": true
+    },
+    {
+      "id": "ADBE/2008/page_89.pdf-3",
+      "expected": 11,
+      "actual": 11,
+      "tolerance": 0.050001000000000004,
+      "status": 200,
+      "milliseconds": 3631,
+      "passed": true
+    },
+    {
+      "id": "JPM/2010/page_273.pdf-2",
+      "expected": 68.9,
+      "actual": 34.7,
+      "tolerance": 0.050001000000000004,
+      "status": 200,
+      "milliseconds": 3249,
+      "passed": false
+    }
+  ],
+  "origin": "https://tickerapp-p8g6ljvq1-nihal9.vercel.app",
+  "configuration": {
+    "promptVersion": "1.7.0",
+    "reasoningEffort": "medium"
+  }
+}

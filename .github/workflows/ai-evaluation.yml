@@ -1,0 +1,52 @@
+name: Free-tier AI acceptance checks
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Run separately to respect the free provider quota
+        type: choice
+        default: core
+        options:
+          - core
+          - reviewed-numerical
+permissions:
+  contents: read
+concurrency:
+  group: ai-evaluation
+  cancel-in-progress: false
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CHECK_BASE_URL: https://tickerapp-five.vercel.app
+      AI_EVAL_REPORT: .vercel/ai-filing-run.json
+      AI_BEHAVIOR_REPORT: .vercel/ai-behavior-run.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Filing values, periods, units and sources
+        if: ${{ inputs.suite == 'core' }}
+        run: node scripts/evaluate-filing-accuracy.mjs
+      - name: Conceptual questions and adversarial behavior
+        if: ${{ !cancelled() && inputs.suite == 'core' }}
+        run: |
+          sleep 60
+          node scripts/evaluate-ai.mjs
+      - name: Fixed source-reviewed numerical regression
+        if: ${{ inputs.suite == 'reviewed-numerical' }}
+        env:
+          FINQA_SUITE: reviewed
+          FINQA_REPORT: .vercel/finqa-reviewed-run.json
+        run: node scripts/evaluate-finqa.mjs
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: ai-evaluation-${{ inputs.suite }}
+          path: |
+            .vercel/ai-filing-run.json
+            .vercel/ai-behavior-run.json
+            .vercel/finqa-reviewed-run.json
+          retention-days: 30

@@ -480,7 +480,7 @@ export function RiskScorePanel({
               <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_12px_currentColor]" />
 
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
-                TickerApp quantitative risk
+                TickerApp historical risk profile
               </p>
             </div>
 
@@ -533,18 +533,18 @@ export function RiskScorePanel({
             <div className="rounded-xl border border-border-subtle bg-surface-hover p-4 transition-colors hover:border-border">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[10px] uppercase tracking-[0.12em] text-muted">
-                  Uncalibrated model leverage
+                  Assessment scope
                 </p>
 
                 <span className="h-1.5 w-1.5 rounded-full bg-warning" />
               </div>
 
               <p className="mt-2 font-mono text-xl font-semibold text-foreground">
-                {result.suggestedLeverage.toFixed(2)}×
+                Historical only
               </p>
 
               <p className="mt-1 text-[10px] text-muted">
-                Model-derived reference
+                No loss probability or leverage recommendation
               </p>
             </div>
           </div>

@@ -20,7 +20,7 @@ export type RiskResult = {
     | "Moderate"
     | "Risky"
     | "Very Risky";
-  suggestedLeverage: number;
+  suggestedLeverage: null;
   confidence: number;
 
   components: {

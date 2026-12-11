@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+const base = new URL(process.env.CHECK_BASE_URL || 'https://tickerapp-five.vercel.app');
+assert.equal(base.protocol, 'https:');
+const response = await fetch(new URL('/api/analytics/risk', base), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ symbol: 'AAPL' }), signal: AbortSignal.timeout(30_000) });
+assert.equal(response.status, 200);
+const risk = await response.json();
+assert.equal(risk.success, true);
+assert.equal(risk.result.suggestedLeverage, null, 'Unvalidated leverage must not be returned.');
+assert.ok(Number.isFinite(risk.result.metrics.volatility30d));
+assert.ok(risk.provenance.limitations.some(text => /heuristic/.test(text)));
+const page = await fetch(new URL('/methodology', base), { signal: AbortSignal.timeout(20_000) });
+assert.equal(page.status, 200);
+assert.ok((await page.text()).includes('Free alternative scope'));
+console.log(JSON.stringify({ status: 'passed', checkedAt: new Date().toISOString(), checks: ['historical risk remains available', 'no numeric leverage recommendation', 'heuristic limitations preserved', 'free alternative scope disclosed'] }));

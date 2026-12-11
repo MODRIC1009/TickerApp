@@ -92,13 +92,7 @@ describe("risk engine", () => {
       result.confidence,
     ).toBeLessThanOrEqual(100);
 
-    expect(
-      result.suggestedLeverage,
-    ).toBeGreaterThanOrEqual(1);
-
-    expect(
-      result.suggestedLeverage,
-    ).toBeLessThanOrEqual(4);
+    expect(result.suggestedLeverage).toBeNull();
   });
 
   it("calculates volatility only when the required history exists", () => {

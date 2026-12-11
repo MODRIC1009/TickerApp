@@ -1,6 +1,7 @@
 import { AIError } from "../errors";
 import { parseResearchResult } from "../research-parser";
 import { auditResearchEvidence } from "../evidence-audit";
+import { researchSchema } from "../research-schema";
 import type {
   AIProviderHealth,
   AIResearchProvider,
@@ -146,9 +147,13 @@ export class OpenAICompatibleProvider implements AIResearchProvider {
         : {}),
       ...(this.id === "groq" ? {
         stream: false,
-        response_format: { type: "json_object" as const },
-        max_completion_tokens: 2048,
-        reasoning_effort: "low",
+        response_format: ["openai/gpt-oss-120b", "openai/gpt-oss-20b"].includes(this.model)
+          ? { type: "json_schema" as const, json_schema: { name: "equity_research", strict: true, schema: researchSchema } }
+          : { type: "json_object" as const },
+        // Leave room for filing context within Groq's free-tier token limits.
+        max_completion_tokens: 3072,
+        reasoning_effort: "medium",
+        include_reasoning: false,
         temperature: 0,
       } : {}),
     };
@@ -183,7 +188,22 @@ export class OpenAICompatibleProvider implements AIResearchProvider {
         );
       }
 
+      if (response.status === 413) {
+        throw new AIError("invalid_request", "The research request is too large for the AI service. Shorten the question or document and try again.", { providerId: this.id });
+      }
+
       if (!response.ok) {
+        if (this.id === "groq" && response.status === 400) {
+          // Read only the machine code. Never expose failed_generation or raw
+          // provider messages, which may contain private output or user data.
+          let code: unknown;
+          try { code = (await response.json())?.error?.code; } catch {
+            if (controller.signal.aborted) throw new AIError("provider_unavailable", "AI provider timed out while reading an error response.", { providerId: this.id });
+          }
+          if (code === "json_validate_failed") {
+            throw new AIError("provider_error", "AI research output contains invalid JSON.", { providerId: this.id });
+          }
+        }
         this.logAttempt(
           attempt,
           startedAt,

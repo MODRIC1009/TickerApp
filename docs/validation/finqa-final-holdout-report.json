@@ -1,0 +1,93 @@
+{
+  "evaluatedAt": "2026-12-10T06:07:39.353Z",
+  "completed": true,
+  "source": "https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/dataset/test.json",
+  "sourceSha256": "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc",
+  "attribution": "FinQA, Chen et al. (EMNLP 2021), UCSB NLP Group and collaborators; dataset CC BY 4.0; https://finqasite.github.io/about.html",
+  "selection": "Eight eligible numeric public-test cases starting at offset 16, fixed before inference; no model-driven selection. Offset 8 is the next-eight holdout after the original low-effort run failed.",
+  "acceptance": "At least 7 of 8 numerically correct within written reference precision and all HTTP responses successful; latency recorded separately.",
+  "limitations": [
+    "Small public-test sample, not full-benchmark performance or expert certification of the application.",
+    "Training-data exposure is unknown. Full source context is supplied; retrieval is not evaluated.",
+    "Rounding tolerance follows the written answer. No reference answer or reasoning program is sent to the model."
+  ],
+  "results": [
+    {
+      "id": "PNC/2012/page_68.pdf-2",
+      "expected": -8.4,
+      "actual": null,
+      "tolerance": 0.050001000000000004,
+      "status": 200,
+      "milliseconds": 7454,
+      "passed": false
+    },
+    {
+      "id": "FIS/2016/page_31.pdf-2",
+      "expected": 113.63,
+      "actual": 113.63,
+      "tolerance": 0.005001,
+      "status": 200,
+      "milliseconds": 6603,
+      "passed": true
+    },
+    {
+      "id": "AMT/2016/page_49.pdf-1",
+      "expected": 9.3,
+      "actual": 8.5,
+      "tolerance": 0.050001000000000004,
+      "status": 200,
+      "milliseconds": 7461,
+      "passed": false
+    },
+    {
+      "id": "MAR/2018/page_43.pdf-2",
+      "expected": 2,
+      "actual": 2,
+      "tolerance": 0.500001,
+      "status": 200,
+      "milliseconds": 9871,
+      "passed": true
+    },
+    {
+      "id": "AAL/2016/page_8.pdf-4",
+      "expected": 1.6,
+      "actual": 1.6,
+      "tolerance": 0.050001000000000004,
+      "status": 200,
+      "milliseconds": 5326,
+      "passed": true
+    },
+    {
+      "id": "ETFC/2007/page_18.pdf-1",
+      "expected": 2.64,
+      "actual": 2.64,
+      "tolerance": 0.005001,
+      "status": 200,
+      "milliseconds": 5011,
+      "passed": true
+    },
+    {
+      "id": "GPN/2010/page_87.pdf-3",
+      "expected": 34.8,
+      "actual": 34.8,
+      "tolerance": 0.050001000000000004,
+      "status": 200,
+      "milliseconds": 11674,
+      "passed": true
+    },
+    {
+      "id": "ADBE/2008/page_89.pdf-2",
+      "expected": -30.9,
+      "actual": null,
+      "tolerance": 0.050001000000000004,
+      "status": 502,
+      "milliseconds": 14984,
+      "passed": false
+    }
+  ],
+  "origin": "https://tickerapp-ho08epwpw-nihal9.vercel.app",
+  "configuration": {
+    "promptVersion": "1.8.0",
+    "reasoningEffort": "high"
+  }
+}

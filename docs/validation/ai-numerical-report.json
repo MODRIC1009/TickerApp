@@ -1,0 +1,123 @@
+{
+  "evaluatedAt": "2026-12-11T01:51:15.369Z",
+  "completed": true,
+  "origin": "https://tickerapp-bvpa47imu-nihal9.vercel.app",
+  "source": "https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/dataset/test.json",
+  "sourceSha256": "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc",
+  "attribution": "FinQA, Chen et al. (EMNLP 2021), UCSB NLP Group and collaborators; dataset CC BY 4.0; https://finqasite.github.io/about.html",
+  "reviewedManifestSha256": "6007eaf94818cb2afcd56d0139221c30b82cb03e27af58d7784694fdb08e97c8",
+  "selection": "Codex source-consistency review before any model request for these cases; not independent human expert review. First eight consistent questions from eligible offset 24 onward. No model answer used for inclusion or exclusion.",
+  "acceptance": "At least 7 of 8 numerically correct within written reference precision and all HTTP responses successful; latency recorded separately.",
+  "limitations": [
+    "Small public-test sample, not full-benchmark performance or expert certification of the application.",
+    "Training-data exposure is unknown. Full source context is supplied; retrieval is not evaluated.",
+    "Rounding tolerance follows the written answer. No reference answer or reasoning program is sent to the model."
+  ],
+  "results": [
+    {
+      "id": "UNP/2015/page_56.pdf-1",
+      "expected": 16.4,
+      "actual": 16.4,
+      "answer": "FINAL_VALUE: 16.4% of total operating revenues were from agricultural products in 2015.",
+      "error": null,
+      "errorCode": null,
+      "tolerance": 0.050001000000000004,
+      "status": 200,
+      "milliseconds": 3979,
+      "passed": true
+    },
+    {
+      "id": "C/2009/page_45.pdf-1",
+      "expected": 28,
+      "actual": 28,
+      "answer": "FINAL_VALUE: 28% of net interest revenue were total operating expenses in 2009. Calculation: 896/3173*100≈28%.",
+      "error": null,
+      "errorCode": null,
+      "tolerance": 0.500001,
+      "status": 200,
+      "milliseconds": 3558,
+      "passed": true
+    },
+    {
+      "id": "AAPL/2006/page_100.pdf-3",
+      "expected": 829,
+      "actual": 829,
+      "answer": "FINAL_VALUE: 829; calculation: max(829,480,104)=829 million",
+      "error": null,
+      "errorCode": null,
+      "tolerance": 0.500001,
+      "status": 200,
+      "milliseconds": 2598,
+      "passed": true
+    },
+    {
+      "id": "JPM/2018/page_90.pdf-1",
+      "expected": 5.54,
+      "actual": 5.54,
+      "answer": "FINAL_VALUE: 5.54% (3087 / 55687 * 100)",
+      "error": null,
+      "errorCode": null,
+      "tolerance": 0.005001,
+      "status": 200,
+      "milliseconds": 4741,
+      "passed": true
+    },
+    {
+      "id": "GS/2017/page_179.pdf-4",
+      "expected": 12.1,
+      "actual": 12.1,
+      "answer": "FINAL_VALUE: 12.1 million",
+      "error": null,
+      "errorCode": null,
+      "tolerance": 0.050001000000000004,
+      "status": 200,
+      "milliseconds": 2510,
+      "passed": true
+    },
+    {
+      "id": "MKTX/2004/page_99.pdf-3",
+      "expected": 3876875,
+      "actual": 1939734,
+      "answer": "FINAL_VALUE: 1939734 (2004), 1937141 (2003). The document reports these counts of common shares issued to employees for the two years.",
+      "error": null,
+      "errorCode": null,
+      "tolerance": 0.500001,
+      "status": 200,
+      "milliseconds": 3023,
+      "passed": false
+    },
+    {
+      "id": "ETR/2013/page_21.pdf-3",
+      "expected": -191,
+      "actual": -191,
+      "answer": "FINAL_VALUE: -191 million; calculation: 1854 - 2045 = -191 (million USD).",
+      "error": null,
+      "errorCode": null,
+      "tolerance": 0.500001,
+      "status": 200,
+      "milliseconds": 2307,
+      "passed": true
+    },
+    {
+      "id": "GS/2013/page_220.pdf-2",
+      "expected": 12.16,
+      "actual": 12.16,
+      "answer": "FINAL_VALUE: 12.16 percentage points. The cumulative total return for Goldman Sachs was higher than the S&P 500 by 12.16 percentage points over the five‑year period ending 12/31/13.",
+      "error": null,
+      "errorCode": null,
+      "tolerance": 0.005001,
+      "status": 200,
+      "milliseconds": 2639,
+      "passed": true
+    }
+  ],
+  "configuration": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "promptVersion": "1.8.0",
+    "reasoningEffort": "medium",
+    "maxCompletionTokens": 3072,
+    "responseFormat": "strict JSON Schema with nonempty required fields"
+  },
+  "interpretation": "Seven of eight numerical cases passed and all HTTP requests succeeded. The remaining error lists yearly employee-share counts instead of their combined total. This is a bounded regression gate, not a claim of general or perfect accuracy."
+}

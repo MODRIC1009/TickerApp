@@ -40,6 +40,30 @@ afterEach(() => {
 });
 
 describe("OpenAICompatibleProvider", () => {
+  it("explains oversized requests without retrying them", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: 413 }));
+    const provider = new OpenAICompatibleProvider({ ...config, id: "groq", model: "openai/gpt-oss-120b" });
+    await expect(provider.research({ input, prompt: "Research AAPL." })).rejects.toMatchObject({ code: "invalid_request", message: "The research request is too large for the AI service. Shorten the question or document and try again." });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("bounds Groq JSON-validation repair and never exposes rejected output", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response(JSON.stringify({ error: { code: "json_validate_failed", failed_generation: "private rejected output" } }), { status: 400 }));
+    const provider = new OpenAICompatibleProvider({ ...config, id: "groq", model: "openai/gpt-oss-120b" });
+    await expect(provider.research({ input, prompt: "Research AAPL." })).rejects.toMatchObject({ message: "AI research output contains invalid JSON." });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const second = JSON.parse(fetchMock.mock.calls[1][1]?.body as string);
+    expect(second.messages[0].content).toContain("previous response failed");
+    expect(second.messages[0].content).not.toContain("private rejected output");
+  });
+
+  it("does not retry unrelated Groq request errors", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ error: { code: "invalid_request_error" } }), { status: 400 }));
+    const provider = new OpenAICompatibleProvider({ ...config, id: "groq", model: "openai/gpt-oss-120b" });
+    await expect(provider.research({ input, prompt: "Research AAPL." })).rejects.toMatchObject({ message: 'AI provider "groq" returned HTTP 400.' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("exposes provider metadata", () => {
     const provider =
       new OpenAICompatibleProvider(

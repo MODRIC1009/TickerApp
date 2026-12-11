@@ -68,8 +68,9 @@ describe("POST /api/ai/research", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe("https://api.groq.com/openai/v1/chat/completions");
     const request = JSON.parse(fetchMock.mock.calls[0][1]?.body as string);
-    expect(request.response_format).toEqual({ type: "json_object" });
-    expect(request.max_completion_tokens).toBe(2048);
+    expect(request.response_format).toMatchObject({ type: "json_schema", json_schema: { strict: true } });
+    expect(request.max_completion_tokens).toBe(3072);
+    expect(request.include_reasoning).toBe(false);
     const prompt = request.messages[0].content;
     expect(prompt).toContain("No quote was supplied.");
     expect(prompt).toContain("Calculated risk is unavailable");

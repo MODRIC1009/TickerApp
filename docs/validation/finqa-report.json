@@ -1,0 +1,93 @@
+{
+  "evaluatedAt": "2026-12-10T05:39:18.344Z",
+  "completed": true,
+  "source": "https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/dataset/test.json",
+  "sourceSha256": "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc",
+  "attribution": "FinQA, Chen et al. (EMNLP 2021), UCSB NLP Group and collaborators; dataset CC BY 4.0; https://finqasite.github.io/about.html",
+  "selection": "First eight eligible numeric public-test cases, before inference; no model-driven selection.",
+  "acceptance": "At least 7 of 8 numerically correct within written reference precision and all HTTP responses successful; latency recorded separately.",
+  "limitations": [
+    "Small public-test sample, not full-benchmark performance or expert certification of the application.",
+    "Training-data exposure is unknown. Full source context is supplied; retrieval is not evaluated.",
+    "Rounding tolerance follows the written answer. No reference answer or reasoning program is sent to the model."
+  ],
+  "results": [
+    {
+      "id": "ETR/2016/page_23.pdf-2",
+      "expected": 94,
+      "actual": 94,
+      "tolerance": 0.500001,
+      "status": 200,
+      "milliseconds": 4892,
+      "passed": true
+    },
+    {
+      "id": "INTC/2015/page_41.pdf-4",
+      "expected": 14,
+      "actual": 15,
+      "tolerance": 0.500001,
+      "status": 200,
+      "milliseconds": 2107,
+      "passed": false
+    },
+    {
+      "id": "ADI/2011/page_61.pdf-2",
+      "expected": 9.9,
+      "actual": 9.9,
+      "tolerance": 0.050001000000000004,
+      "status": 200,
+      "milliseconds": 2424,
+      "passed": true
+    },
+    {
+      "id": "FIS/2010/page_70.pdf-2",
+      "expected": 2.9,
+      "actual": 2.9,
+      "tolerance": 0.050001000000000004,
+      "status": 200,
+      "milliseconds": 1566,
+      "passed": true
+    },
+    {
+      "id": "SYY/2006/page_71.pdf-1",
+      "expected": 7,
+      "actual": 9,
+      "tolerance": 0.500001,
+      "status": 200,
+      "milliseconds": 2429,
+      "passed": false
+    },
+    {
+      "id": "AES/2010/page_227.pdf-3",
+      "expected": 10,
+      "actual": 10,
+      "tolerance": 0.500001,
+      "status": 200,
+      "milliseconds": 2234,
+      "passed": true
+    },
+    {
+      "id": "GS/2015/page_188.pdf-2",
+      "expected": 12,
+      "actual": 12,
+      "tolerance": 0.500001,
+      "status": 200,
+      "milliseconds": 2365,
+      "passed": true
+    },
+    {
+      "id": "CMCSA/2015/page_112.pdf-2",
+      "expected": -35,
+      "actual": -35,
+      "tolerance": 0.500001,
+      "status": 200,
+      "milliseconds": 2967,
+      "passed": true
+    }
+  ],
+  "origin": "https://tickerapp-phqnk3vae-nihal9.vercel.app",
+  "configuration": {
+    "promptVersion": "1.6.0",
+    "reasoningEffort": "low"
+  }
+}

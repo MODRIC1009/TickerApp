@@ -36,7 +36,7 @@ export type PortfolioRiskPosition = {
     symbol: string;
     score: number;
     group: PortfolioRiskGroup;
-    suggestedLeverage: number;
+    suggestedLeverage: null;
     confidence: number;
     components: {
       systematic: PortfolioRiskComponent;

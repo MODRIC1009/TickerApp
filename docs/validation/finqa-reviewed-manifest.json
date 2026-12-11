@@ -1,0 +1,28 @@
+{
+  "suite": "source-reviewed-v1",
+  "sourceCommit": "0f16e2867befa6840783e58be38c9efb9229d742",
+  "review": "Codex source-consistency review before any model request for these cases; not independent human expert review. First eight consistent questions from eligible offset 24 onward. No model answer used for inclusion or exclusion.",
+  "acceptance": "At least seven of eight correct within reference precision and all HTTP requests successful. Same numerical threshold as earlier diagnostics; earlier failures are preserved, not rescored.",
+  "cases": [
+    { "id": "UNP/2015/page_56.pdf-1", "check": "2015 agricultural revenue 3581 divided by total operating revenue 21813, times 100, rounds to 16.4%." },
+    { "id": "C/2009/page_45.pdf-1", "check": "2009 operating expenses 896 divided by net interest revenue 3173, times 100, rounds to 28%." },
+    { "id": "AAPL/2006/page_100.pdf-3", "check": "Maximum provision for income taxes among 829, 480 and 104 is 829 million." },
+    { "id": "JPM/2018/page_90.pdf-1", "check": "2018 CIB net interest income 3087 divided by managed net interest income 55687, times 100, rounds to 5.54%." },
+    { "id": "GS/2017/page_179.pdf-4", "check": "Cancelled option counts 4.6 + 5.5 + 2.0 = 12.1 million across all three requested years." },
+    { "id": "MKTX/2004/page_99.pdf-3", "check": "Issued employee shares 1939734 + 1937141 = 3876875 for the two requested years." },
+    { "id": "ETR/2013/page_21.pdf-3", "check": "2012 revenue 1854 minus 2011 revenue 2045 = -191 million." },
+    { "id": "GS/2013/page_220.pdf-2", "check": "Common initial investment 100: cumulative returns 148.36% and 136.20% differ by 12.16 percentage points." }
+  ],
+  "excludedBeforeInference": [
+    { "id": "DG/2005/page_44.pdf-2", "reason": "Reference includes 4.7 million explicitly before 2003 and omits store charges, although question requests total charges during 2003-2005." },
+    { "id": "ALXN/2016/page_153.pdf-2", "reason": "2017 maturity cell is corrupted to 2014; table sum conflicts with stated 3081 total, making the requested denominator ambiguous." },
+    { "id": "PNC/2012/page_65.pdf-4", "reason": "Question requests securities available for sale (51052), but reference subtracts from total securities (61912)." },
+    { "id": "ABMD/2008/page_86.pdf-1", "reason": "Question requests millions while supplied reconciliation is thousands; its requested fiscal year also conflicts with the forward subtraction in the reference." },
+    { "id": "ETFC/2007/page_18.pdf-2", "reason": "Question says not yet leased; source describes owned versus leased premises, not vacancy or future leasing status." }
+  ],
+  "limitations": [
+    "Selection based on source consistency changes the diagnostic population; it is not comparable leaderboard performance.",
+    "Eight public cases are small, may have appeared in training, and do not certify general accuracy.",
+    "The prior raw diagnostic scores remain failed. No case in this new suite has a corrected question or answer sent to the model."
+  ]
+}

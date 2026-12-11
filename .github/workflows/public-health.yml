@@ -20,3 +20,5 @@ jobs:
       - run: node scripts/check-public.mjs
       - name: Verify protected analytics and dated currency conversion
         run: node scripts/check-release.mjs
+      - name: Verify historical-risk safeguards and published scope
+        run: node scripts/check-free-alternatives.mjs

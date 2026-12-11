@@ -1,8 +1,28 @@
 # Original ten requirements
 
-This checklist separates implemented behavior from evidence still needed for the requested global live-data platform. Updated 8 December 2026 (India time).
+This checklist separates implemented behavior from evidence still needed for the requested global live-data platform. Updated 11 December 2026 (India time). The current table uses the user-approved free-alternative scope for requirements 4-6; the dated sections below retain historical evidence.
 
-## Follow-up validation, 8 December 2026
+
+## Current implementation status - 11 December 2026
+
+**7 of 10 suggestions implemented: 3, 4, 5, 6, 7, 8 and 9.** Requirements 4-6 are complete under the [approved free-alternative scope](free-alternatives.md), not the stronger excluded certification/coverage guarantees. No payment or automatic paid upgrade was introduced.
+
+| # | Suggestion | Current status |
+|---|---|---|
+| 1 | Free global market data licensed for public display | Pending: qualifying coverage and display rights remain unverified. |
+| 2 | Real market data throughout | Pending: depends on #1; equity calculations remain labeled sample data. |
+| 3 | Real AI research | Fully implemented. |
+| 4 | AI quality and speed | Complete - free alternative: 9/9 filing, 4/4 behavior, 7/8 fixed numerical cases, all final HTTP requests successful; reproducible evaluation and documented errors. |
+| 5 | Worldwide identification | Complete - free alternative: global FIGI lookup, explicit ambiguity, persistent user-selected venue identity; no authoritative primary-listing/benchmark claim. |
+| 6 | Risk validation | Complete - free alternative: independent calculation references, empirical diagnostics and limitations; historical descriptive scores, no numeric leverage recommendation. |
+| 7 | Portfolio analytics | Fully implemented within documented hypothetical-performance and dated reference-FX scope. |
+| 8 | Shared storage and abuse protection | Fully implemented with the connected free Redis resource and shared budgets. |
+| 9 | Production verification | Fully implemented within defined gates: 575 unit tests, type/lint/build checks, 14 browser assertions, monitoring, live probes and recovery procedure. |
+| 10 | Entire site live | Pending: depends on #1 and #2. Demo disclosures stay enabled. |
+
+Staged verification is complete. Public promotion is pending final release checks. Rollback target: `https://tickerapp-9xszt5afy-nihal9.vercel.app`.
+
+## Historical follow-up validation, 8 December 2026
 
 Release `bd76bd9` is deployed at `https://tickerapp-9xszt5afy-nihal9.vercel.app` and promoted to `https://tickerapp-five.vercel.app`. Post-promotion public, protected-analytics/FX and identity-alias checks passed at approximately 03:18 IST on 8 December 2026. Immediate rollback target: `https://tickerapp-jh5jxfzg0-nihal9.vercel.app`. The public evidence page is `https://tickerapp-five.vercel.app/methodology`.
 
@@ -17,7 +37,7 @@ The remaining three partial requirements are not relabeled complete: this work s
 
 ## Verified release, 7 December 2026
 
-### Current release: implementation and evidence
+### Historical release: implementation and evidence
 
 Application changes recorded in commit `ef35dc9` were deployed to `https://tickerapp-jh5jxfzg0-nihal9.vercel.app` and promoted to `https://tickerapp-five.vercel.app`. Post-promotion public, protected-release and live-evidence probes passed at approximately 22:01 IST on 7 December 2026. This release adds:
 
@@ -37,6 +57,8 @@ Rollback and recovery were rehearsed on the separate `tickerapp-release-check-ni
 Application commit `d905fe3` was deployed to `https://tickerapp-8dxbt6yz6-nihal9.vercel.app`, verified, and promoted to `https://tickerapp-five.vercel.app`. Post-promotion public and release probes passed at approximately 21:22 IST. Validation: 551 unit tests, type checking, lint, production build, 12 browser checks, live Redis concurrency/expiry/cache checks, and four hosted Groq checks (1.35–1.80 seconds in the staged run). The release probe uses three prices because volatility statistics require at least two returns.
 
 The connected `tickerapp-shared` database is on Upstash Free. Provisioning explicitly requested `autoUpgrade=false` and `prodPack=false`; `REQUIRE_SHARED_STORE=1` is configured for production and preview. The previous verified deployment is `https://tickerapp-fmr822fb4-nihal9.vercel.app` for rollback. The current release still uses sample equity data; these checks do not certify global live coverage or score calibration.
+
+Historical requirement assessment from 7 December 2026 (superseded by the current table above):
 
 | # | Requirement | Evidence and remaining work |
 |---|---|---|

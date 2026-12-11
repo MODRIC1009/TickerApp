@@ -11,7 +11,7 @@ const result: RiskResult = {
   symbol: "AAPL",
   score: 34,
   group: "Stable",
-  suggestedLeverage: 2.98,
+  suggestedLeverage: null,
   confidence: 87,
 
   components: {
@@ -93,6 +93,8 @@ describe("RiskScorePanel", () => {
     expect(screen.getByText("34")).toBeTruthy();
     expect(screen.getByText("Stable")).toBeTruthy();
     expect(screen.getByText("87%")).toBeTruthy();
+    expect(screen.getByText("Historical only")).toBeTruthy();
+    expect(screen.queryByText(/2\.98/)).toBeNull();
   });
 
   it("renders all risk components", () => {

@@ -39,7 +39,8 @@ export type RiskEngineResult = {
   symbol: string;
   score: number;
   group: RiskGroup;
-  suggestedLeverage: number;
+  /** No validated mapping from historical scores to suitable borrowing exists. */
+  suggestedLeverage: null;
   confidence: number;
 
   components: {
@@ -701,27 +702,6 @@ function riskGroup(
   return RISK_GROUPS[4];
 }
 
-function suggestedLeverage(
-  score: number,
-): number {
-  /*
-   * Indicative model output only.
-   * This remains deliberately conservative.
-   */
-  const leverage =
-    4 - (score / 100) * 3;
-
-  return (
-    Math.round(
-      clamp(
-        leverage,
-        1,
-        4,
-      ) * 100,
-    ) / 100
-  );
-}
-
 function component(
   score: number,
   weight: number,
@@ -1081,8 +1061,7 @@ export function calculateRisk(
     group:
       riskGroup(score),
 
-    suggestedLeverage:
-      suggestedLeverage(score),
+    suggestedLeverage: null,
 
     confidence:
       calculateConfidence(input),
