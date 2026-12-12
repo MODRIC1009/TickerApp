@@ -53,6 +53,7 @@ export interface InstrumentSource {
   providerId: string;
   providerSymbol: string;
   providerExchangeId?: string;
+  securityType?: string;
 }
 
 export interface InstrumentMetadata {

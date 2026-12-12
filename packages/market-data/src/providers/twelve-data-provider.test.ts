@@ -102,6 +102,7 @@ describe("TwelveDataProvider", () => {
                   "AAPL",
                 providerExchangeId:
                   "XNAS",
+                securityType: "Common Stock",
               },
             },
           },

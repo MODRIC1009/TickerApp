@@ -35,6 +35,16 @@ const countryAliases: Record<string, string> = {
   BRAZIL: "BR",
   MEXICO: "MX",
   SOUTHAFRICA: "ZA",
+  ARGENTINA: "AR", AUSTRIA: "AT", BELGIUM: "BE", CHILE: "CL",
+  COLOMBIA: "CO", CZECHREPUBLIC: "CZ", DENMARK: "DK", EGYPT: "EG",
+  ESTONIA: "EE", FINLAND: "FI", GREECE: "GR", HUNGARY: "HU",
+  ICELAND: "IS", INDONESIA: "ID", IRELAND: "IE", ISRAEL: "IL",
+  ITALY: "IT", JAMAICA: "JM", KUWAIT: "KW", LATVIA: "LV",
+  LITHUANIA: "LT", MALAYSIA: "MY", NEWZEALAND: "NZ", NORWAY: "NO",
+  PAKISTAN: "PK", PERU: "PE", PHILIPPINES: "PH", POLAND: "PL",
+  PORTUGAL: "PT", QATAR: "QA", ROMANIA: "RO", RUSSIA: "RU",
+  SAUDIARABIA: "SA", SPAIN: "ES", SWEDEN: "SE", THAILAND: "TH",
+  TURKEY: "TR", UNITEDARABEMIRATES: "AE", VENEZUELA: "VE",
 };
 
 function normalizeCountryCode(
@@ -94,6 +104,7 @@ export function normalizeProviderInstrument(
           input.symbol.trim(),
         providerExchangeId:
           providerExchangeId,
+        ...(input.instrumentType ? { securityType: input.instrumentType } : {}),
       },
     },
   };

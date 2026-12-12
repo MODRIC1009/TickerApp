@@ -27,7 +27,7 @@ export async function getSecurityDirectory(): Promise<Directory> {
       if (!response.ok) throw new Error("Global directory is temporarily unavailable.");
       const payload = await response.json() as { data?: DirectoryRecord[] };
       if (!Array.isArray(payload.data) || !payload.data.length) throw new Error("Global directory returned no securities.");
-      const instruments = payload.data.filter(row => typeof row.symbol === "string" && typeof row.name === "string" && typeof row.exchange === "string" && typeof row.currency === "string").map(row => {
+      const instruments = payload.data.filter(row => row && [row.symbol, row.name, row.exchange, row.currency].every(value => typeof value === "string" && value.trim())).map(row => {
         const instrument = normalizeProviderInstrument("twelve-data", { symbol: row.symbol, name: row.name, exchange: row.exchange, micCode: row.mic_code, currency: row.currency, countryCode: row.country, instrumentType: row.type });
         return { ...instrument, exchangeId: instrument.exchangeId === "unknown" ? row.exchange : instrument.exchangeId, symbol: `${row.symbol}:${row.mic_code || row.exchange}` };
       });

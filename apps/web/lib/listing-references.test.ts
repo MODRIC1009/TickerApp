@@ -1,9 +1,32 @@
 import { afterEach, expect, it, vi } from "vitest";
 import type { Instrument } from "@tickerapp/shared";
-import { getListingReferences } from "./listing-references";
+import { getListingReferences, matchExchangeRegister, parseListingCsv } from "./listing-references";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 const primary: Instrument = { symbol: "AMZN:XNGS", name: "Amazon.com Inc.", exchangeId: "nasdaq", countryCode: "US", currency: "USD", assetClass: "equity" };
+
+it("matches NSE and ASX by both venue/ticker and issuer name", () => {
+  const india = { ...primary, symbol: "EXAMPLE:XNSE", name: "Example Industries Ltd.", exchangeId: "nse", countryCode: "IN", currency: "INR" };
+  const unrelated = { ...india, name: "Another Company Limited" };
+  const nse = "SYMBOL,NAME OF COMPANY,SERIES\nEXAMPLE,Example Industries Limited,EQ\n";
+  expect(matchExchangeRegister([india, unrelated, { ...india, exchangeId: "BSE" }], nse, "nse", "SYMBOL", "NAME OF COMPANY")).toEqual([india]);
+  const australia = { ...primary, symbol: "ABC:XASX", name: "Example, Australia Limited", exchangeId: "asx", countryCode: "AU", currency: "AUD" };
+  const asx = 'ASX listed companies\n\nCompany name,ASX code,GICS industry group\n"Example, Australia Limited","ABC","Materials"\n';
+  expect(matchExchangeRegister([australia], asx, "asx", "ASX code", "Company name")).toEqual([australia]);
+  expect(parseListingCsv('"unterminated')).toEqual([]);
+  expect(matchExchangeRegister([australia], '<html>Service unavailable</html>', "asx", "ASX code", "Company name")).toEqual([]);
+});
+
+it("retains working international references when another registry is unavailable", async () => {
+  vi.stubEnv("PUBLIC_DEMO_MODE", "0"); vi.stubEnv("SEC_USER_AGENT", "");
+  const india = { ...primary, symbol: "EXAMPLE:XNSE", name: "Example Industries Ltd.", exchangeId: "nse", countryCode: "IN", currency: "INR" };
+  const australia = { ...primary, symbol: "ABC:XASX", exchangeId: "asx", countryCode: "AU", currency: "AUD" };
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+    if (url.includes('nseindia')) return new Response('SYMBOL,NAME OF COMPANY\nEXAMPLE,Example Industries Limited\n');
+    throw new Error('Unavailable');
+  }));
+  expect(await getListingReferences([india, australia])).toEqual([india]);
+});
 
 it("matches registration tickers and exchanges, excluding foreign ADRs and ambiguous classes", async () => {
   vi.stubEnv("SEC_USER_AGENT", "TickerApp tests contact@example.com");

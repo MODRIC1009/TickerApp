@@ -21,11 +21,33 @@ const homeListings: Instrument[] = [...GLOBAL_INSTRUMENTS, { symbol: "COST", nam
 const exchanges = new Map(GLOBAL_EXCHANGES.map(item => [item.id, item]));
 const ticker = (item: Instrument) => item.symbol.split(":")[0].toUpperCase();
 
+export function isStockListing(item: Instrument): boolean {
+  const type = item.metadata?.source?.securityType?.toLowerCase();
+  return !type || ["common stock", "preferred stock", "reit", "depositary receipt", "american depositary receipt", "global depositary receipt", "limited partnership", "trust"].includes(type);
+}
+
+function shareKind(item: Instrument): string {
+  if (item.metadata?.source?.securityType?.toLowerCase() === "preferred stock") return "preferred-stock";
+  return item.assetClass === "adr" ? "equity" : item.assetClass;
+}
+
+export function listingReferenceCatalog(references: Instrument[] = []): Map<string, Instrument> {
+  const grouped = new Map<string, Instrument[]>();
+  for (const item of references) {
+    const key = issuerKey(item.name);
+    grouped.set(key, [...(grouped.get(key) ?? []), item]);
+  }
+  // A registration on two markets does not establish which is the primary.
+  const catalog = new Map([...grouped].filter(([, items]) => new Set(items.map(item => `${item.exchangeId}:${ticker(item)}`)).size === 1).map(([key, items]) => [key, items[0]]));
+  for (const item of homeListings) catalog.set(issuerKey(item.name), item);
+  return catalog;
+}
+
 function preference(item: Instrument, catalog: Map<string, Instrument>): number {
   const home = catalog.get(issuerKey(item.name));
   let score = 0;
   if (home && item.exchangeId === home.exchangeId && item.currency === home.currency) score += 1000;
-  if (home && ticker(item) === home.symbol) score += 100;
+  if (home && ticker(item) === ticker(home)) score += 100;
   const exchange = exchanges.get(item.exchangeId);
   if (exchange) score += 20;
   if (exchange?.currency === item.currency) score += 10;
@@ -38,17 +60,18 @@ function preference(item: Instrument, catalog: Map<string, Instrument>): number 
 export function selectPreferredListings(instruments: Instrument[], references: Instrument[] = []): Instrument[] {
   // Explicit home-market references override US registration (foreign ADRs
   // can also be registered with the SEC). Never infer identity from a ticker.
-  const catalog = new Map([...references, ...homeListings].map(item => [issuerKey(item.name), item]));
+  const catalog = listingReferenceCatalog(references);
   const selected = new Map<string, Instrument>();
   for (const item of instruments) {
+    if (!isStockListing(item)) continue;
     const issuer = issuerKey(item.name);
     // Opaque provider labels and derivatives are not identifiable company stocks.
-    if (!issuer || issuer === issuerKey(ticker(item)) || /\b(?:warrants?|cw(?:\d+|\s+(?:call|put))|call\s+\d+|put\s+\d+|(?:senior\s+)?notes?\s+(?:due|\d)|corp(?:orate)?\s+bonds?)\b|\d(?:\.\d+)?%.*\b20\d{2}\b/i.test(item.name)) continue;
-    const kind = item.assetClass === "adr" ? "equity" : item.assetClass;
+    if (!issuer || issuer === issuerKey(ticker(item)) || /\b(?:warrants?|cw(?:\d+|\s+(?:call|put))|call\s+\d+|put\s+\d+|(?:senior\s+)?notes?\s+(?:due|\d)|(?:corp(?:orate)?|perpetual|convertible)\s+bonds?)\b|\d(?:\.\d+)?%.*\b20\d{2}\b/i.test(item.name)) continue;
+    const kind = shareKind(item);
     // Names alone are not issuer IDs. Only collapse unknown issuers when the
     // feed supplies a stable identifier; otherwise preserve distinct listings.
     const identifier = item.identifiers?.isin || item.identifiers?.figi;
-    const key = identifier ? `${kind}:id:${identifier}` : catalog.has(issuer)
+    const key = identifier ? `${kind}:id:${identifier}` : catalog.has(issuer) && kind !== "preferred-stock"
       ? `${kind}:catalog:${issuer}`
       : `${kind}:listing:${item.countryCode}:${item.exchangeId}:${item.symbol}`;
     const previous = selected.get(key);
@@ -69,6 +92,7 @@ export function preferredListingAliases(instruments: Instrument[], preferred: In
     const matches = groups.get(issuerKey(item.name));
     if (matches?.length !== 1) continue;
     const target = matches[0];
+    if (!isStockListing(item) || shareKind(item) !== shareKind(target)) continue;
     // Conflicting stable identities must never be redirected into each other.
     if (item.identifiers?.isin && target.identifiers?.isin && item.identifiers.isin !== target.identifiers.isin) continue;
     if (item.assetClass !== target.assetClass && ![item.assetClass, target.assetClass].every(kind => kind === "equity" || kind === "adr")) continue;
