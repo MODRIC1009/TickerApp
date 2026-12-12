@@ -17,6 +17,6 @@ for (const path of ['/markets', '/portfolio', '/research', '/charts', '/methodol
   assert.ok(!policy.includes("'unsafe-eval'"), `${path}: production script policy allows eval`);
   const html = await response.text();
   assert.ok(html.includes('TickerApp'), `${path}: application HTML missing`);
-  if (health.marketData === 'sample') assert.ok(html.includes('sample data'), `${path}: sample disclosure missing`);
+  if (health.marketData === 'sample') assert.ok(html.includes('Sample equity data'), `${path}: sample disclosure missing`);
 }
 console.log(JSON.stringify({ status: 'passed', checkedAt: new Date().toISOString(), marketData: health.marketData, aiProvider: health.ai.provider, note: 'HTTP/readiness checks only; no billable provider calls or user holdings transmitted.' }));

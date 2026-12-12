@@ -42,7 +42,7 @@ test("CSP blocks injected scripts while application controls work", async ({ pag
 
 test("directory opens a stock and runs the strategy engine", async ({ page }) => {
   await page.goto("/markets");
-  await expect(page.getByRole("note")).toContainText("sample data");
+  await expect(page.getByText("Sample equity data", { exact: true })).toBeVisible();
   await page.getByRole("textbox", { name: "Search global directory" }).fill("AAPL");
   await page.getByRole("link", { name: "AAPL", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Apple Inc." })).toBeVisible();
