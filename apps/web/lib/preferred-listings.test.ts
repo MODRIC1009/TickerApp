@@ -40,7 +40,17 @@ it("uses exchange references for companies outside the small built-in catalog", 
   const rows = [stock("0R1O:XLON", "Amazon.com Inc.", "lse"), primary, stock("AMZN:XTSE", "Amazon.com Inc. - Canadian Depositary Receipt", "tsx", "CAD")];
   expect(selectPreferredListings(rows, [primary]).map(item => item.symbol)).toEqual(["AMZN:XNGS"]);
   const tesla = stock("TSLA:XNGS", "Tesla, Inc.", "nasdaq");
-  expect(selectPreferredListings([tesla, stock("TSLA:XBUE", "Tesla Inc. Depositary Receipt (TSLAD)", "BCBA", "ARS")], [tesla]).map(item => item.symbol)).toEqual(["TSLA:XNGS"]);
+  expect(selectPreferredListings([tesla, stock("TSLA:XBUE", "Tesla Inc. Depositary Receipt (TSLAD)", "BCBA", "ARS"), stock("ZTSL:NEOE", "BMO Tesla Canadian Depositary Receipt (CAD Hedged)", "NEO", "CAD"), stock("TL01:XHAN", "Tesla Inc.                    R", "XHAN", "EUR")], [tesla]).map(item => item.symbol)).toEqual(["TSLA:XNGS"]);
+});
+
+it("excludes debt and covered warrants and prioritizes exact company-name searches", () => {
+  const primary = stock("AMZN:XNGS", "Amazon.com Inc.", "nasdaq");
+  const tesla = stock("TSLA:XNGS", "Tesla, Inc.", "nasdaq");
+  const rows = selectPreferredListings([primary, tesla, stock("OTHER:XNYS", "Tesla Exploration Ltd.", "nyse"), stock("BOND:XHAN", "Amazon.com Inc. 4.7% 2032", "XHAN"), stock("NOTE:XHAN", "Amazon.com Inc. Senior Notes Due 2038", "XHAN"), stock("F83861:XMIL", "Vontobel CW27 Tesla Inc", "MTA")]);
+  expect(rows).toHaveLength(3);
+  expect(searchPreferredListings(rows, "Amazon.com")).toEqual([primary]);
+  expect(searchPreferredListings(rows, "Tesla")).toEqual([tesla]);
+  expect(selectPreferredListings([stock("BOND:XNYS", "Bond Software Inc.", "nyse")])).toHaveLength(1);
 });
 
 it("does not redirect ambiguous names or distinct stable identities", () => {

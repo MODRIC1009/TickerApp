@@ -5,6 +5,8 @@ import type { Instrument } from "@tickerapp/shared";
 // Match issuer names conservatively; never merge companies on ticker alone.
 export function issuerKey(name: string): string {
   return name.normalize("NFKC").toLowerCase()
+    .replace(/^bmo\s+(?=.+\b(?:depositary|depository) receipt)/, "")
+    .replace(/\s{2,}r$/, "")
     .replace(/^depositary receipt on\s+/, "")
     .replace(/\s+issued by\s+.*$/, "")
     .replace(/\b(?:canadian |american |brazilian )?(?:depositary|depository) receipts?\b(?:\s*\([^)]*\))?/g, "")
@@ -41,7 +43,7 @@ export function selectPreferredListings(instruments: Instrument[], references: I
   for (const item of instruments) {
     const issuer = issuerKey(item.name);
     // Opaque provider labels and derivatives are not identifiable company stocks.
-    if (!issuer || issuer === issuerKey(ticker(item)) || /\b(?:warrants?|call\s+\d+|put\s+\d+)\b/i.test(item.name)) continue;
+    if (!issuer || issuer === issuerKey(ticker(item)) || /\b(?:warrants?|cw(?:\d+|\s+(?:call|put))|call\s+\d+|put\s+\d+|(?:senior\s+)?notes?\s+(?:due|\d)|corp(?:orate)?\s+bonds?)\b|\d(?:\.\d+)?%.*\b20\d{2}\b/i.test(item.name)) continue;
     const kind = item.assetClass === "adr" ? "equity" : item.assetClass;
     // Names alone are not issuer IDs. Only collapse unknown issuers when the
     // feed supplies a stable identifier; otherwise preserve distinct listings.
@@ -80,5 +82,7 @@ export function searchPreferredListings(instruments: Instrument[], query: string
   if (!term) return instruments;
   const exact = instruments.filter(item => ticker(item).toLowerCase() === term);
   if (exact.length) return exact;
+  const company = instruments.filter(item => issuerKey(item.name) === issuerKey(term));
+  if (company.length) return company;
   return instruments.filter(item => item.symbol.toLowerCase().includes(term) || item.name.toLowerCase().includes(term));
 }
