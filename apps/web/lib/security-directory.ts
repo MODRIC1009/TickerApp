@@ -19,7 +19,10 @@ export async function getSecurityDirectory(): Promise<Directory> {
     try {
       // The global response exceeds Next.js's 2 MB data-cache item limit.
       // Keep the normalized directory in the bounded single-entry process cache.
-      const response = await fetch("https://api.twelvedata.com/stocks", { signal: AbortSignal.timeout(30_000), cache: "no-store" });
+      // The full worldwide catalog can take over 30 seconds to download.
+      // Allow the cold load to finish; concurrent searches share this request
+      // and subsequent requests use the existing three-hour process cache.
+      const response = await fetch("https://api.twelvedata.com/stocks", { signal: AbortSignal.timeout(90_000), cache: "no-store" });
       if (!response.ok) throw new Error("Global directory is temporarily unavailable.");
       const payload = await response.json() as { data?: DirectoryRecord[] };
       if (!Array.isArray(payload.data) || !payload.data.length) throw new Error("Global directory returned no securities.");
