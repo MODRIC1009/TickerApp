@@ -1,9 +1,9 @@
 # Original ten requirements
 
-This checklist separates implemented behavior from evidence still needed for the requested global live-data platform. Updated 11 December 2026 (India time). The current table uses the user-approved free-alternative scope for requirements 4-6; the dated sections below retain historical evidence.
+This checklist separates implemented behavior from evidence still needed for the requested global live-data platform. Updated 12 December 2026 (India time). The current table uses the user-approved free-alternative scope for requirements 4-6; the dated sections below retain historical evidence.
 
 
-## Current implementation status - 11 December 2026
+## Current implementation status - 12 December 2026
 
 The owner has chosen to complete the project within suggestions 3-9 and exclude suggestions 1, 2 and 10. No outreach, sponsorship or paid data work is authorized. The [review and remediation record](project-review-2026-12-11.md) documents the subsequent hardening release. The original 7/10 count is retained; excluded suggestions are not relabeled implemented.
 
@@ -22,7 +22,9 @@ The owner has chosen to complete the project within suggestions 3-9 and exclude 
 | 9 | Production verification | Fully implemented within defined gates: 581 unit tests, type/lint/build checks, 18 browser checks, scheduled AI canary, live probes and recovery procedure. |
 | 10 | Entire site live | Pending: depends on #1 and #2. Demo disclosures stay enabled. |
 
-The hardened release is deployed at `https://tickerapp-q0no65inw-nihal9.vercel.app` and promoted to `https://tickerapp-five.vercel.app`. It fixes incomplete-portfolio presentation, adds per-client/cross-site protection and distinct outage errors, enforces a nonce CSP, isolates the external chart, publishes privacy information and schedules an AI canary. Public pages/security headers, protected portfolio/FX and risk safeguards passed after promotion at 20:25 IST on 11 December 2026. A real production AI canary passed in 2.710 seconds. The actual chart was visually verified on the candidate, with parent-storage access blocked. All 18 local browser checks exited cleanly; eight include accessibility scans. Rollback target: `https://tickerapp-bl8o50vcj-nihal9.vercel.app`. See [review and remediation](project-review-2026-12-11.md) and [production AI canary](validation/hardening-ai-canary.json).
+Current application release `76eefbb` is deployed at `https://tickerapp-4oryn1duc-nihal9.vercel.app` and promoted to `https://tickerapp-five.vercel.app`. It removes the full-width demonstration banner while retaining the smaller sample-data label and contextual disclosures. Production build and all 18 browser checks passed. Public pages/security headers and banner removal were verified after promotion at 10:00 IST on 12 December 2026. The latest completion review also passed 581 tests, type checking, lint, public/protected analytics and risk safeguards; GitHub Quality passed for this commit. Rollback target: `https://tickerapp-q0no65inw-nihal9.vercel.app`.
+
+The preceding hardened release at `https://tickerapp-q0no65inw-nihal9.vercel.app` fixed incomplete-portfolio presentation, added per-client/cross-site protection and distinct outage errors, enforced a nonce CSP, isolated the external chart, published privacy information and scheduled an AI canary. Public pages/security headers, protected portfolio/FX and risk safeguards passed after promotion at 20:25 IST on 11 December 2026. A real production AI canary passed in 2.710 seconds. The actual chart was visually verified with parent-storage access blocked. See [review and remediation](project-review-2026-12-11.md) and [production AI canary](validation/hardening-ai-canary.json).
 
 Previous release `8b8d7ee` at `https://tickerapp-bl8o50vcj-nihal9.vercel.app` passed public, protected portfolio/FX, risk-safeguard and identity-alias probes at 12:04 IST on 11 December 2026.
 
