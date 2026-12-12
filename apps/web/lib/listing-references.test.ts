@@ -1,0 +1,26 @@
+import { afterEach, expect, it, vi } from "vitest";
+import type { Instrument } from "@tickerapp/shared";
+import { getListingReferences } from "./listing-references";
+
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+const primary: Instrument = { symbol: "AMZN:XNGS", name: "Amazon.com Inc.", exchangeId: "nasdaq", countryCode: "US", currency: "USD", assetClass: "equity" };
+
+it("matches registration tickers and exchanges, excluding foreign ADRs and ambiguous classes", async () => {
+  vi.stubEnv("SEC_USER_AGENT", "TickerApp tests contact@example.com");
+  vi.stubEnv("PUBLIC_DEMO_MODE", "0");
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ fields: ["ticker", "exchange"], data: [["AMZN", "Nasdaq"], ["HSBC", "NYSE"], ["ABC.A", "NYSE"], ["ABC.B", "NYSE"]] })));
+  const foreign = { ...primary, symbol: "HSBC:XNYS", name: "HSBC Holdings plc Sponsored ADR", exchangeId: "nyse" };
+  const classes = ["ABC.A", "ABC.B"].map(symbol => ({ ...primary, symbol: `${symbol}:XNYS`, name: "Example Corp", exchangeId: "nyse" }));
+  expect(await getListingReferences([primary, foreign, ...classes])).toEqual([primary]);
+});
+
+it("keeps public demo offline and handles reference outages without inventing mappings", async () => {
+  vi.stubEnv("SEC_USER_AGENT", "TickerApp tests contact@example.com");
+  vi.stubEnv("PUBLIC_DEMO_MODE", "1");
+  const fetch = vi.fn().mockRejectedValue(new Error("Offline"));
+  vi.stubGlobal("fetch", fetch);
+  expect(await getListingReferences([primary])).toEqual([]);
+  expect(fetch).not.toHaveBeenCalled();
+  vi.stubEnv("PUBLIC_DEMO_MODE", "0");
+  expect(await getListingReferences([primary])).toEqual([]);
+});

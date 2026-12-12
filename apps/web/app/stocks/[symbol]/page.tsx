@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getSecurityDirectory } from "@/lib/security-directory";
 
 import { RiskScorePanel } from "@/components/analytics/risk-score-panel";
 import { PriceHistoryChart } from "@/components/market-data/price-history-chart";
@@ -183,6 +185,13 @@ export default async function StockPage({
   const marketDataService =
     getMarketDataService();
   const isDemo = marketDataService.getDefaultProvider().id === "demo";
+
+  // Old search links can reference a secondary listing with no entitled data.
+  // Redirect the page visibly; never relabel its quote as another exchange.
+  if (!isDemo && symbol.includes(":")) {
+    const preferred = (await getSecurityDirectory()).aliases?.[symbol];
+    if (preferred) redirect(`/stocks/${encodeURIComponent(preferred)}`);
+  }
 
   let instrument: Instrument | null = null;
   let quote: Quote | null = null;
