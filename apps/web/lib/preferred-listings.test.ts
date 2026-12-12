@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { Instrument } from "@tickerapp/shared";
-import { selectPreferredListings, searchPreferredListings } from "./preferred-listings";
+import { preferredListingAliases, selectPreferredListings, searchPreferredListings } from "./preferred-listings";
 
 const stock = (symbol: string, name: string, exchangeId: string, currency = "USD"): Instrument => ({ symbol, name, exchangeId, currency, countryCode: "", assetClass: "equity" });
 it("never merges uncatalogued companies solely because their names match", () => {
@@ -25,4 +25,37 @@ it("exact ticker searches exclude substring matches and derivatives", () => {
   expect(searchPreferredListings(rows, "aapl").map(item => item.symbol)).toEqual(["AAPL:XNGS"]);
   expect(searchPreferredListings(rows, "tradelink")).toHaveLength(1);
   expect(rows).toHaveLength(2);
+});
+
+it("selects Costco Nasdaq and redirects its old London and receipt listings", () => {
+  const rows = [stock("0I47:XLON", "Costco Wholesale Corp", "lse"), stock("COST:XNGS", "Costco Wholesale Corp", "nasdaq"), stock("COST:XTSE", "Costco Wholesale Corporation", "tsx", "CAD"), stock("COSTC:XBUE", "Costco Wholesale Corporation CEDEAR", "BCBA", "ARS"), stock("CTO1:XFRA", "Costco Wholesale Corporation Depositary Receipt", "FSX", "EUR")];
+  const preferred = selectPreferredListings(rows);
+  expect(preferred.map(item => item.symbol)).toEqual(["COST:XNGS"]);
+  expect(searchPreferredListings(preferred, "Costco")).toHaveLength(1);
+  expect(preferredListingAliases(rows, preferred)).toMatchObject({ "0I47:XLON": "COST:XNGS", "COST:XTSE": "COST:XNGS", "CTO1:XFRA": "COST:XNGS" });
+});
+
+it("uses exchange references for companies outside the small built-in catalog", () => {
+  const primary = stock("AMZN:XNGS", "Amazon.com Inc.", "nasdaq");
+  const rows = [stock("0R1O:XLON", "Amazon.com Inc.", "lse"), primary, stock("AMZN:XTSE", "Amazon.com Inc. - Canadian Depositary Receipt", "tsx", "CAD")];
+  expect(selectPreferredListings(rows, [primary]).map(item => item.symbol)).toEqual(["AMZN:XNGS"]);
+  const tesla = stock("TSLA:XNGS", "Tesla, Inc.", "nasdaq");
+  expect(selectPreferredListings([tesla, stock("TSLA:XBUE", "Tesla Inc. Depositary Receipt (TSLAD)", "BCBA", "ARS"), stock("ZTSL:NEOE", "BMO Tesla Canadian Depositary Receipt (CAD Hedged)", "NEO", "CAD"), stock("TL01:XHAN", "Tesla Inc.                    R", "XHAN", "EUR")], [tesla]).map(item => item.symbol)).toEqual(["TSLA:XNGS"]);
+});
+
+it("excludes debt and covered warrants and prioritizes exact company-name searches", () => {
+  const primary = stock("AMZN:XNGS", "Amazon.com Inc.", "nasdaq");
+  const tesla = stock("TSLA:XNGS", "Tesla, Inc.", "nasdaq");
+  const rows = selectPreferredListings([primary, tesla, stock("OTHER:XNYS", "Tesla Exploration Ltd.", "nyse"), stock("BOND:XHAN", "Amazon.com Inc. 4.7% 2032", "XHAN"), stock("NOTE:XHAN", "Amazon.com Inc. Senior Notes Due 2038", "XHAN"), stock("F83861:XMIL", "Vontobel CW27 Tesla Inc", "MTA")]);
+  expect(rows).toHaveLength(3);
+  expect(searchPreferredListings(rows, "Amazon.com")).toEqual([primary]);
+  expect(searchPreferredListings(rows, "Tesla")).toEqual([tesla]);
+  expect(selectPreferredListings([stock("BOND:XNYS", "Bond Software Inc.", "nyse")])).toHaveLength(1);
+});
+
+it("does not redirect ambiguous names or distinct stable identities", () => {
+  const rows = [stock("ABC:XNYS", "United Holdings", "nyse"), stock("UNI:XLON", "United Holdings", "lse", "GBP")];
+  expect(preferredListingAliases(rows, selectPreferredListings(rows))).toEqual({});
+  const separate = rows.map((row, i) => ({ ...row, identifiers: { isin: `identity-${i}` } }));
+  expect(preferredListingAliases(separate, [separate[0]])).toEqual({});
 });

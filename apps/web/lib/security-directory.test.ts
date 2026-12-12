@@ -9,6 +9,7 @@ beforeEach(() => {
   vi.resetModules();
   vi.stubEnv("PUBLIC_DEMO_MODE", "0");
   vi.stubEnv("MARKET_DATA_PROVIDER", "twelve-data");
+  vi.stubEnv("SEC_USER_AGENT", "");
 });
 
 afterEach(() => {

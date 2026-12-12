@@ -5,20 +5,23 @@ import type { Instrument } from "@tickerapp/shared";
 // Match issuer names conservatively; never merge companies on ticker alone.
 export function issuerKey(name: string): string {
   return name.normalize("NFKC").toLowerCase()
+    .replace(/^bmo\s+(?=.+\b(?:depositary|depository) receipt)/, "")
+    .replace(/\s{2,}r$/, "")
     .replace(/^depositary receipt on\s+/, "")
     .replace(/\s+issued by\s+.*$/, "")
-    .replace(/\b(?:canadian |american |brazilian )?depositary receipts?\b/g, "")
-    .replace(/\b(?:adr|cdr|bdr|cedear)\b/g, "")
+    .replace(/\b(?:canadian |american |brazilian )?(?:depositary|depository) receipts?\b(?:\s*\([^)]*\))?/g, "")
+    .replace(/\b(?:sponsored|unsponsored|adr|cdr|bdr|cedear|cedar)\b/g, "")
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .replace(/\s+/g, " ").trim()
     .replace(/\s+(?:incorporated|inc|corporation|corp|limited|ltd|plc)$/, "").trim();
 }
 
-const catalog = new Map(GLOBAL_INSTRUMENTS.map(item => [issuerKey(item.name), item]));
+// Costco confirms COST on Nasdaq: https://investor.costco.com/stock-info/
+const homeListings: Instrument[] = [...GLOBAL_INSTRUMENTS, { symbol: "COST", name: "Costco Wholesale Corporation", exchangeId: "nasdaq", countryCode: "US", currency: "USD", assetClass: "equity" }];
 const exchanges = new Map(GLOBAL_EXCHANGES.map(item => [item.id, item]));
 const ticker = (item: Instrument) => item.symbol.split(":")[0].toUpperCase();
 
-function preference(item: Instrument): number {
+function preference(item: Instrument, catalog: Map<string, Instrument>): number {
   const home = catalog.get(issuerKey(item.name));
   let score = 0;
   if (home && item.exchangeId === home.exchangeId && item.currency === home.currency) score += 1000;
@@ -32,12 +35,15 @@ function preference(item: Instrument): number {
   return score;
 }
 
-export function selectPreferredListings(instruments: Instrument[]): Instrument[] {
+export function selectPreferredListings(instruments: Instrument[], references: Instrument[] = []): Instrument[] {
+  // Explicit home-market references override US registration (foreign ADRs
+  // can also be registered with the SEC). Never infer identity from a ticker.
+  const catalog = new Map([...references, ...homeListings].map(item => [issuerKey(item.name), item]));
   const selected = new Map<string, Instrument>();
   for (const item of instruments) {
     const issuer = issuerKey(item.name);
     // Opaque provider labels and derivatives are not identifiable company stocks.
-    if (!issuer || issuer === issuerKey(ticker(item)) || /\b(?:warrants?|call\s+\d+|put\s+\d+)\b/i.test(item.name)) continue;
+    if (!issuer || issuer === issuerKey(ticker(item)) || /\b(?:warrants?|cw(?:\d+|\s+(?:call|put))|call\s+\d+|put\s+\d+|(?:senior\s+)?notes?\s+(?:due|\d)|corp(?:orate)?\s+bonds?)\b|\d(?:\.\d+)?%.*\b20\d{2}\b/i.test(item.name)) continue;
     const kind = item.assetClass === "adr" ? "equity" : item.assetClass;
     // Names alone are not issuer IDs. Only collapse unknown issuers when the
     // feed supplies a stable identifier; otherwise preserve distinct listings.
@@ -46,10 +52,29 @@ export function selectPreferredListings(instruments: Instrument[]): Instrument[]
       ? `${kind}:catalog:${issuer}`
       : `${kind}:listing:${item.countryCode}:${item.exchangeId}:${item.symbol}`;
     const previous = selected.get(key);
-    if (!previous || preference(item) > preference(previous) ||
-      (preference(item) === preference(previous) && item.symbol.localeCompare(previous.symbol) < 0)) selected.set(key, item);
+    if (!previous || preference(item, catalog) > preference(previous, catalog) ||
+      (preference(item, catalog) === preference(previous, catalog) && item.symbol.localeCompare(previous.symbol) < 0)) selected.set(key, item);
   }
   return [...selected.values()].sort((a, b) => a.symbol.localeCompare(b.symbol));
+}
+
+export function preferredListingAliases(instruments: Instrument[], preferred: Instrument[]): Record<string, string> {
+  const groups = new Map<string, Instrument[]>();
+  for (const item of preferred) {
+    const key = issuerKey(item.name);
+    groups.set(key, [...(groups.get(key) ?? []), item]);
+  }
+  const aliases: Record<string, string> = {};
+  for (const item of instruments) {
+    const matches = groups.get(issuerKey(item.name));
+    if (matches?.length !== 1) continue;
+    const target = matches[0];
+    // Conflicting stable identities must never be redirected into each other.
+    if (item.identifiers?.isin && target.identifiers?.isin && item.identifiers.isin !== target.identifiers.isin) continue;
+    if (item.assetClass !== target.assetClass && ![item.assetClass, target.assetClass].every(kind => kind === "equity" || kind === "adr")) continue;
+    if (item.symbol.toUpperCase() !== target.symbol.toUpperCase()) aliases[item.symbol.toUpperCase()] = target.symbol;
+  }
+  return aliases;
 }
 
 export function searchPreferredListings(instruments: Instrument[], query: string): Instrument[] {
@@ -57,5 +82,7 @@ export function searchPreferredListings(instruments: Instrument[], query: string
   if (!term) return instruments;
   const exact = instruments.filter(item => ticker(item).toLowerCase() === term);
   if (exact.length) return exact;
+  const company = instruments.filter(item => issuerKey(item.name) === issuerKey(term));
+  if (company.length) return company;
   return instruments.filter(item => item.symbol.toLowerCase().includes(term) || item.name.toLowerCase().includes(term));
 }

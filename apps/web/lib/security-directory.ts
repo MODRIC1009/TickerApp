@@ -1,9 +1,10 @@
 import { GLOBAL_INSTRUMENTS, normalizeProviderInstrument } from "@tickerapp/market-data";
 import type { Instrument } from "@tickerapp/shared";
-import { selectPreferredListings } from "./preferred-listings";
+import { preferredListingAliases, selectPreferredListings } from "./preferred-listings";
+import { getListingReferences } from "./listing-references";
 
 type DirectoryRecord = { symbol: string; name: string; currency: string; exchange: string; mic_code?: string; country: string; type?: string };
-type Directory = { instruments: Instrument[]; source: string; updatedAt: string; limitation?: string };
+type Directory = { instruments: Instrument[]; aliases?: Record<string, string>; source: string; updatedAt: string; limitation?: string };
 type DirectoryState = { cache?: { expiresAt: number; data: Directory }; pending?: Promise<Directory> };
 // Next can bundle API handlers separately. Share the large reference response
 // across those handlers and development reloads within this server process.
@@ -30,7 +31,8 @@ export async function getSecurityDirectory(): Promise<Directory> {
         const instrument = normalizeProviderInstrument("twelve-data", { symbol: row.symbol, name: row.name, exchange: row.exchange, micCode: row.mic_code, currency: row.currency, countryCode: row.country, instrumentType: row.type });
         return { ...instrument, exchangeId: instrument.exchangeId === "unknown" ? row.exchange : instrument.exchangeId, symbol: `${row.symbol}:${row.mic_code || row.exchange}` };
       });
-      const data = { instruments: selectPreferredListings(instruments), source: "Twelve Data · preferred listings", updatedAt: new Date().toISOString() };
+      const preferred = selectPreferredListings(instruments, await getListingReferences(instruments));
+      const data = { instruments: preferred, aliases: preferredListingAliases(instruments, preferred), source: "Twelve Data · preferred listings", updatedAt: new Date().toISOString() };
       state.cache = { expiresAt: Date.now() + 10_800_000, data };
       return data;
     } catch {
