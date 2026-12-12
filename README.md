@@ -1,109 +1,250 @@
-# TickerApp
+﻿# TickerApp
 
-A TypeScript platform for security discovery, explainable quantitative risk, portfolio analysis, strategy backtesting, and research.
+**Equity discovery, explainable risk, portfolio analytics, and AI-assisted research.**
 
-**[Open the public demonstration](https://tickerapp-five.vercel.app)**
+[![Quality](https://github.com/MODRIC1009/TickerApp/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/MODRIC1009/TickerApp/actions/workflows/quality.yml)
+[![Public website health](https://github.com/MODRIC1009/TickerApp/actions/workflows/public-health.yml/badge.svg?branch=main)](https://github.com/MODRIC1009/TickerApp/actions/workflows/public-health.yml)
 
-The public website runs on Vercel Hobby with four sample securities, simulated market data, and optional Groq-powered educational AI research. It is not a live global-market data service. Your browser stores portfolio holdings locally. Upstash Free supplies shared request protection; no paid market-data provider is enabled.
+[Explore the application](https://tickerapp-five.vercel.app) · [Market charts](https://tickerapp-five.vercel.app/charts) · [Methodology](https://tickerapp-five.vercel.app/methodology) · [Validation evidence](docs/validation/README.md)
 
-[Market chart explorer](https://tickerapp-five.vercel.app/charts) embeds TradingView's official free chart with its branding. Visitors can search supported securities within the widget; exchange coverage and delays are controlled by TradingView. Public stock pages use this separate market chart instead of the synthetic demo graph. Its data is not scraped, stored, or used by TickerApp risk/portfolio calculations, which remain explicitly sample-based. A direct chart link is provided if the embed cannot load. Native historical charts sort and validate observations and apply ranges relative to the latest available session without inventing missing prices.
+TickerApp is a personal finance-technology project built as a TypeScript monorepo. It brings security discovery, historical risk analysis, strategy backtesting, browser-local portfolios, and structured educational research into one interface. Reusable domain packages separate financial calculations from the web application and its provider integrations.
 
-## Project structure
+> **Current data scope:** equity quotes, risk calculations, portfolios, and backtests use labeled sample data. The deployed application uses Groq for real AI responses, dated SEC filing evidence, and separate TradingView market charts. Chart data is never used as an input to TickerApp calculations.
 
-| Directory | Responsibility |
+## Contents
+
+- [Capabilities](#capabilities)
+- [Project status](#project-status)
+- [Architecture](#architecture)
+- [Quick start](#quick-start)
+- [Configuration](#configuration)
+- [Analytical methodology](#analytical-methodology)
+- [Quality and validation](#quality-and-validation)
+- [Security and privacy](#security-and-privacy)
+- [Deployment and operations](#deployment-and-operations)
+- [Development workflow](#development-workflow)
+- [Documentation](#documentation)
+
+## Capabilities
+
+| Area | What is implemented |
 | --- | --- |
-| [apps/web](apps/web) | Next.js application, UI, API routes, and service orchestration |
-| [packages/shared](packages/shared) | Shared types and domain contracts |
-| [packages/market-data](packages/market-data) | Providers, instrument identity, exchanges, and trading sessions |
-| [packages/analytics](packages/analytics) | Risk, returns, indicators, strategies, and backtesting |
-| [packages/portfolio](packages/portfolio) | Portfolio calculations, transactions, and currency abstractions |
-| [packages/ai](packages/ai) | Research prompts, validation, and provider adapters |
-| [.github/workflows](.github/workflows) | Automated quality checks |
+| Security discovery | Search, exchange-aware listings, duplicate handling, live OpenFIGI identity lookup, and explicit selection when a venue is ambiguous. |
+| Equity analysis | Historical charts, explainable risk components, observation dates, input coverage, and explicit unavailable states. |
+| Strategy backtesting | Indicator strategies, next-observation execution, transaction costs, returns, drawdowns, and trade outcomes. |
+| Portfolio workspace | Browser-local holdings, JSON import/export, valuation by currency, concentration, correlations, volatility, drawdown, and tail-loss estimates. |
+| Reference FX | Optional reporting-currency valuation using dated Frankfurter/ECB reference rates, with incomplete conversions withheld. |
+| AI research | Groq-powered educational answers, validated structured output, optional SEC filing facts, and citations restricted to supplied evidence. |
+| Market charts | Separate TradingView charts with provider branding, provider-controlled coverage and delays, retry handling, and an external-link fallback. |
+| Operational safeguards | Shared Redis request budgets, input validation, security headers, automated quality gates, scheduled functional checks, and documented recovery. |
 
-## Run locally
+The public equity samples are **AAPL, MSFT, NVDA, and RELIANCE**. Identity lookup and the external chart widget have their own coverage; finding a security there does not make it available for TickerApp equity calculations.
 
-Use Node.js 24. Run these commands from the repository root:
+## Project status
+
+**All seven requirements in the agreed project scope are implemented.** This is **7 of the original 10 suggestions**, with AI evaluation, global identity lookup, and risk validation completed under the documented [free-alternative acceptance scope](docs/free-alternatives.md).
+
+The three excluded requirements are a verified free global equity feed licensed for public display, real equity data throughout the application, and an entirely live-data website. These remain unimplemented. A qualifying data source and its permissions must be verified before that scope can change.
+
+The project uses free service tiers; capacity, availability, and quotas still apply. The [completion checklist](docs/completion-checklist.md) records the current release, evidence, exclusions, and historical decisions.
+
+## Architecture
+
+The application uses **Next.js 16, React 19, TypeScript, Tailwind CSS, and Recharts**. The repository uses **npm workspaces** and **Node.js 24**, with Vitest for automated tests and Playwright plus axe for browser and accessibility checks.
+
+| Location | Responsibility |
+| --- | --- |
+| [`apps/web/app`](apps/web/app) | Pages and server-side API routes |
+| [`apps/web/lib`](apps/web/lib) | Application orchestration, provider configuration, caching, and request protection |
+| [`apps/web/components`](apps/web/components) | Interface components and interactive workspaces |
+| [`packages/shared`](packages/shared) | Shared types and domain contracts |
+| [`packages/market-data`](packages/market-data) | Provider adapters, instrument identity, exchanges, and trading sessions |
+| [`packages/analytics`](packages/analytics) | Risk, returns, indicators, strategies, and backtesting |
+| [`packages/portfolio`](packages/portfolio) | Positions, transactions, valuation, and currency abstractions |
+| [`packages/ai`](packages/ai) | Research prompts, provider adapters, and response validation |
+| [`scripts`](scripts) | Release probes, evaluation tools, and reproducible validation |
+| [`.github/workflows`](.github/workflows) | Continuous integration and scheduled checks |
+
+Provider credentials remain on the server. Portfolio holdings persist in the browser and are sent to calculation endpoints when analysis is requested. Redis coordinates request budgets and supported provider caches; it is not a user-portfolio database. The external chart runs in an isolated frame, separate from the analytical data pipeline.
+
+## Quick start
+
+### 1. Install dependencies
+
+Install Node.js 24, then run:
 
 ```sh
+git clone https://github.com/MODRIC1009/TickerApp.git
+cd TickerApp
 npm ci
+```
+
+### 2. Configure the environment
+
+Copy [`apps/web/.env.example`](apps/web/.env.example) to `apps/web/.env.local`:
+
+```powershell
+# PowerShell
+Copy-Item apps/web/.env.example apps/web/.env.local
+```
+
+On macOS or Linux, use `cp apps/web/.env.example apps/web/.env.local` instead. For the sample-data setup, add or confirm:
+
+```dotenv
+PUBLIC_DEMO_MODE=1
+MARKET_DATA_PROVIDER=demo
+AI_PROVIDER=demo-ai
+REQUIRE_SHARED_STORE=0
+```
+
+This setup needs no API keys for sample equity analytics or template research. External charts, identity lookup, and reference FX require network access. Enable Groq separately for real AI responses.
+
+### 3. Start the application
+
+Run from the repository root:
+
+```sh
 npm --workspace apps/web run dev -- --port 3100
 ```
 
-Open <http://localhost:3100>. Keep the server running while using localhost.
+Open **http://localhost:3100** and keep the terminal running. If PowerShell blocks npm scripts, use `npm.cmd` and `npx.cmd` in place of `npm` and `npx`.
 
-Copy [apps/web/.env.example](apps/web/.env.example) to `apps/web/.env.local` and configure the providers you intend to use. Never commit secrets or expose provider keys through `NEXT_PUBLIC_` variables.
+For a local production build, run `npm run build` followed by `npm start`; the production server defaults to port **3000**.
+
+## Configuration
+
+Use `apps/web/.env.local` locally and server-side environment variables on the hosting platform. Restart the development server after changing configuration. Never commit credentials or put provider keys in `NEXT_PUBLIC_` variables.
+
+| Setting | Purpose |
+| --- | --- |
+| `PUBLIC_DEMO_MODE=1` | Forces sample equity data and retains contextual disclosures. Use for the current public scope at build time and runtime. |
+| `MARKET_DATA_PROVIDER=demo` | Selects the sample market-data adapter for local development. |
+| `AI_PROVIDER=demo-ai` | Explicit template research for local development; does not call an AI model. |
+| `AI_PROVIDER=groq` + `GROQ_API_KEY` | Enables hosted educational AI using `openai/gpt-oss-120b`, including in public-demo mode. |
+| `SEC_RESEARCH_ENABLED=1` + `SEC_USER_AGENT` | Enables dated US filing evidence. Supply an application identity and a real contact address for SEC requests. |
+| `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` | Connects shared request protection and supported provider caches. Vercel `KV_REST_API_URL` / `KV_REST_API_TOKEN` aliases are also supported. |
+| `REQUIRE_SHARED_STORE=1` | Fails closed when shared storage is missing or unavailable. Enable for public production after verifying the connection. |
+| `SHARED_STORE_NAMESPACE` | Optional storage namespace; defaults separate production, preview, and development. |
+
+Configured Groq failures return explicit errors rather than template answers. Sample equity prices and risk scores are withheld from AI prompts. SEC facts are dated financial disclosures, not live market prices.
+
+Keep services on their Free plans and automatic paid upgrades disabled. Live evaluation scripts consume provider quota, so run them deliberately. The [environment template](apps/web/.env.example) includes additional adapter settings.
+
+### Other provider adapters
+
+The Twelve Data adapter supports local/provider development through `MARKET_DATA_PROVIDER=twelve-data` and `TWELVE_DATA_API_KEY`, with public-demo mode disabled. It includes caching, request coalescing, dated fallback observations, and quota safeguards. It is **not enabled as the public equity feed**; a personal API key does not establish public redistribution rights or worldwide coverage.
+
+Outside public-demo mode, the AI package also supports an OpenAI-compatible endpoint through `AI_PROVIDER`, `AI_BASE_URL`, `AI_API_KEY`, and `AI_MODEL`. These adapters do not establish that every external service is free or ready for public deployment. Review the [remaining data requirements](docs/remaining-data-requirements.md) before changing the public operating mode.
+
+## Analytical methodology
+
+### Historical risk and backtests
+
+Risk scores describe historical observations using documented components and weights. Input coverage and missing data remain visible. Scores are not calibrated loss probabilities or official ratings; numeric leverage recommendations are disabled.
+
+Indicator strategies execute at the **following observation's close**. A final-observation signal is not filled; predetermined buy-and-hold enters at the first observation. Fees and slippage are modeled, including entry and exit fees in closed-trade P&L. This is a close-price simulation, not an intraday execution model. The public endpoint accepts at most 5,000 observations and a 512 KiB request body.
+
+### Portfolio analysis
+
+Portfolio analytics operate within currency groups using current market-value weights held constant in a hypothetical rebalanced series. Correlated risk requires complete quote/history coverage and at least 20 aligned consecutive return periods; annualization assumes 252 periods per year. Gaps over four calendar days are excluded, which can also exclude genuine extended exchange holidays.
+
+Results include volatility, maximum drawdown, empirical 95% VaR and tail loss, HHI concentration, effective holdings, and pairwise correlations. They do not represent realized account performance or cross-currency risk. A weighted average of individual security scores is separate from the correlated portfolio model.
+
+Optional FX conversion uses ECB reference rates on or before each holding's quote date, with a maximum seven-day gap. Missing or unsupported conversions withhold the converted total. These are indicative reference values, not executable rates, synchronized valuations, or FX-adjusted profit/loss. Converting sample equity prices does not make the resulting valuation live.
+
+The public [methodology page](https://tickerapp-five.vercel.app/methodology) and [validation reports](docs/validation/README.md) document assumptions, empirical diagnostics, and adverse results.
+
+## Quality and validation
+
+The recorded completion review on **12 December 2026** passed **581 automated tests across 88 files**, type checking, lint, a production build, and **18 browser checks including 8 axe accessibility scans**. These are dated results; the workflow badges show current workflow status.
+
+| Evidence | Recorded result and interpretation |
+| --- | --- |
+| AI evaluation | 9/9 filing checks, 4/4 behavioral checks, and 7/8 reviewed numerical cases. The numerical miss and earlier failed runs are retained; this is a bounded evaluation, not general accuracy certification. |
+| Instrument identity | 20/21 reference listings returned a unique provider match; ambiguity stays explicit. A FIGI match does not certify a primary listing or benchmark. |
+| Risk validation | Independent arithmetic references and empirical diagnostics across five regional research histories. These do not establish calibrated issuer-level scores. |
+| Production checks | Public pages, security headers, protected analytics, reference FX, historical-risk safeguards, shared storage, and real AI responses. |
+
+Run the local quality checks from the repository root:
 
 ```sh
 npm run typecheck
 npm run lint
 npm test
+node scripts/check-ai-acceptance.mjs
+npx playwright install chromium
 npm run test:e2e
-npm run build
-npm start
 ```
 
-The production server defaults to port 3000. GitHub Actions runs type checking, lint, tests, and the build.
+`check-ai-acceptance.mjs` validates committed evidence without live AI calls. The end-to-end runner builds the application, starts a dedicated sample-mode production server on port **3102**, runs browser checks, and stops its server. Stop the development server before this run because both use the application's `.next` directory. Third-party chart internals are outside the accessibility audit.
 
-Browser regression tests run a separate public-demo production server on port 3102 and verify discovery, backtesting, portfolio persistence/analysis, and external-chart failure handling. Install the test browser once with `npx playwright install chromium`. These tests do not establish live exchange coverage or third-party widget availability.
+The [Quality workflow](.github/workflows/quality.yml) installs dependencies and runs type checks, lint, tests, evidence validation, a production build, and browser checks. Live evaluation and research-diagnostic commands are documented in the [validation guide](docs/validation/README.md).
 
-## Operating modes
+## Security and privacy
 
-### Public demonstration
+- **Local portfolio storage:** holdings stay in the browser between sessions, with JSON backups for portability. There are no accounts or cross-device synchronization; the development-only shared-memory portfolio API is disabled in production.
+- **Shared request protection:** client limits apply before body parsing, and shared capacity limits apply after input validation. Redis outages return `503`; exhausted allowances return `429`.
+- **Trusted ingress:** Vercel client addresses are validated and hashed for rate-limit keys. Other deployments use one unidentified-client bucket until a trusted ingress is implemented. Shared networks share an allowance.
+- **Browser protections:** per-request script nonces, an enforced Content Security Policy, security headers, and dynamically rendered non-cached HTML. Inline styles remain permitted for UI/chart styling.
+- **Chart isolation:** sandboxed loading and an allowlisted cross-origin renderer separate the external chart from the parent page and its portfolio storage.
+- **Data handling:** research questions and holdings are not persisted to Redis. External providers have their own data practices; see the [privacy page](https://tickerapp-five.vercel.app/privacy).
 
-Set `PUBLIC_DEMO_MODE=1` in Vercel for both production and preview, at build time and runtime. This setting forces offline sample equity data and displays a demonstration notice. SEC enrichment is off by default; the deployed `SEC_RESEARCH_ENABLED=1` override and server-only `SEC_USER_AGENT` allow dated US filing facts. Research defaults to templates unless Groq is explicitly configured. Supported samples are AAPL, NVDA, MSFT, and RELIANCE.
+Application limits complement platform ingress protection. They do not provide unlimited availability or eliminate distributed abuse.
 
-Hosted educational AI: set `AI_PROVIDER=groq` and store `GROQ_API_KEY` server-side (or in ignored `apps/web/.env.local` locally). Keep the Groq organization on its Free plan. The adapter uses `openai/gpt-oss-120b`, strict structured output, a completion cap and timeouts. Sample prices and risk scores are withheld from the model; enabled SEC enrichment supplies dated filing facts, not current market prices. Missing credentials and exhausted quotas return errors rather than template answers. Free-tier capacity is limited; the application cannot prevent charges if the owner upgrades an account. Stage and test configuration changes before promotion. Never use `NEXT_PUBLIC_` for keys.
+## Deployment and operations
 
-Vercel project settings: root directory `apps/web`, Next.js, Node.js 24, and workspace files outside the root enabled. [apps/web/vercel.json](apps/web/vercel.json) installs the complete monorepo dependencies. [.vercelignore](.vercelignore) excludes environment files, local caches, and generated output from CLI uploads.
+The public application runs on **Vercel Hobby**, with **Upstash Free** for shared storage and **Groq Free** for hosted AI.
 
-TickerApp equity calculations use sample inputs in public mode. Request protection uses the configured shared Redis database, optional FX valuation uses Frankfurter, hosted AI uses Groq when explicitly configured, and the separate chart widget uses TradingView. Free-tier limits still apply; free hosting does not provide unlimited capacity or guaranteed uptime.
+For the existing Vercel monorepo setup:
 
-### Local provider mode
+1. Select `apps/web` as the root directory, Next.js as the framework, and Node.js 24 as the runtime.
+2. Enable workspace files outside the root directory. [`apps/web/vercel.json`](apps/web/vercel.json) installs dependencies from the monorepo root and enables public-demo mode at build time and runtime.
+3. Configure server-side credentials for each intended environment, verify shared storage, and enable `REQUIRE_SHARED_STORE=1` for the hosted public service.
+4. Stage the deployment, verify it, then promote the tested URL.
 
-Use `MARKET_DATA_PROVIDER=twelve-data` and `TWELVE_DATA_API_KEY` for supported real market data. Public redistribution requires appropriate provider and exchange permission; a personal API key is not a public-display license.
+Using an authenticated Vercel CLI, stage a release from the repository root:
 
-Free-plan safeguards include:
+```sh
+vercel deploy --prod --skip-domain
+```
 
-- A shared single-server request budget of eight requests per rolling minute and 800 per UTC day.
-- On-demand dashboard quotes and status checks that spend no provider credits.
-- Fifteen-minute quote caching, request coalescing, and persisted local market data in ignored `.ticker-cache` directories.
-- Dated fallback observations during provider outages and historical risk calculations when fresh quotes are unavailable.
-- Periodic cache cleanup and graceful fallback to memory when disk writes fail.
+Set `CHECK_BASE_URL` to the staged deployment's HTTPS URL, then run:
 
-Without Redis, the local counter is limited to one server. With Redis, provider quotas and observations are shared across app instances using the same database. Neither counter can see other applications using the same provider key outside this system. A new stock without saved history may remain unavailable until credits reset. Public live-data deployment still requires verified provider and exchange permissions.
+```sh
+node scripts/check-public.mjs
+node scripts/check-release.mjs
+node scripts/check-free-alternatives.mjs
+```
 
-## Features and limits
+Verify portfolio, research, and chart interactions before running `vercel promote <tested-url>`. If a release regresses, promote the last verified Ready deployment, repeat the checks, and revert the offending source change before the next release. The current release and rollback target are in the [completion checklist](docs/completion-checklist.md). Keep deployment credentials and ignored environment files out of commits and reports.
 
-**Discovery:** search and the directory select one preferred listing per matched company/share class. Known catalogued home exchanges take priority. The provider lacks universal issuer IDs and primary-listing flags, so other selections use documented venue/currency preferences. Unrelated companies sharing a ticker and explicit share classes remain separate.
+### Monitoring and recovery
 
-**Risk and strategies:** deterministic calculations expose component weights, confidence, drivers, and observation dates. Missing inputs remain identified. Backtests distinguish percentage returns, percentage drawdowns, monetary losses, and closed trades.
+`/api/health` reports configuration readiness; it does not probe provider connectivity. The [public health workflow](.github/workflows/public-health.yml) supplements it every six hours with page/header checks, protected analytics and FX probes, risk safeguards, and one real AI question. Failed AI checks retain an artifact.
 
-Indicator-based backtests execute signals at the following observation's price; a signal on the final observation is not filled. Predetermined buy-and-hold enters at the first observation. This is a next-observation close-price model, not an intraday execution simulator. Closed-trade P&L includes entry and exit fees. Input timestamps must be strictly increasing and unique. The public backtest endpoint limits requests to 512 KiB, 5,000 observations, and a shared Redis budget when configured. Application budgets do not replace ingress DDoS protection.
+The owner reviews failed Actions runs and configures notifications. Notification delivery has not been verified, and GitHub schedules can be delayed or disabled. This is periodic functional verification, not continuous monitoring or an uptime guarantee. Alias-based rollback has been exercised; a deliberate production-failure drill has not.
 
-**Portfolios:** add holdings, calculate valuation and risk, and export/import JSON backups. Values are grouped by currency without invented FX conversions. Weighted security-risk averages do not model portfolio correlations. There are no accounts or cross-device synchronization. The development-only shared-memory portfolio API is disabled in production.
+## Development workflow
 
-The separate portfolio-risk panel models correlated returns for each currency group: annualized volatility, maximum drawdown, empirical 95% VaR/tail loss, concentration (HHI), effective holdings, and a pairwise correlation matrix. It uses the longest consecutive shared daily-return segment (at least 20 periods), matches both endpoints, and excludes gaps longer than four calendar days. This conservative rule can omit genuine extended exchange holidays. Complete quote/history coverage is required for every holding. Current market-value weights are held constant in a hypothetical rebalanced series; this is not the user's realized account return. Annualization assumes 252 periods per year. Public-demo inputs still produce illustrative results, not live investment risk.
+Keep reusable calculations in `packages/*` and application orchestration in `apps/web/lib`. Preserve instrument identity, data provenance, dated observations, and explicit unavailable states. Add regression coverage when changing calculations, provider behavior, or request handling.
 
-Optional reporting-currency valuation uses free [Frankfurter](https://frankfurter.dev/) ECB reference rates dated on or before each holding's quote date, with a maximum seven-day gap. Unsupported currencies, missing prices, invalid FX responses, and outages withhold the total; original-currency results remain available. Reference conversion is indicative, not an executable FX quote. Different quote dates do not constitute a synchronized valuation. This does not calculate FX-adjusted profit/loss or cross-currency portfolio risk. Sample equity prices still produce sample valuations even when converted with real FX rates.
+Create a focused branch, run the relevant checks, and open a pull request against `main`. The protected branch requires the **`quality`** check, an up-to-date branch, and resolved review conversations. Protection applies to administrators; force pushes and branch deletion are disabled. This is a solo-maintained project, so a second approving reviewer is not required.
 
-## Operations and recovery
+Read [`apps/web/AGENTS.md`](apps/web/AGENTS.md) before changing application code. Keep secrets, `.next`, `.vercel`, local caches, and generated test artifacts out of source control.
 
-The [original ten-item completion checklist](docs/completion-checklist.md) records implementation evidence and remaining blockers. Shared Upstash Redis support is available for cross-instance request budgets, provider quota reservations, and market-data caching. Configure the server-only REST URL/token (or Vercel KV aliases), verify with `scripts/check-shared-store.mjs`, then set `REQUIRE_SHARED_STORE=1` to fail closed when storage is missing or unavailable. Research questions and holdings are not persisted to Redis. Keep the database on Free with automatic upgrades disabled.
+## Documentation
 
-`/api/health` reports configuration readiness without calling providers. The [public health workflow](.github/workflows/public-health.yml) runs every six hours: public pages/security headers, protected analytics/FX, risk safeguards, and one real AI diversification question (up to four scheduled requests per day, each with at most one repair). AI failures fail the workflow and retain an artifact. The owner, Nihal (`MODRIC1009`), is responsible for reviewing failed Actions runs and enabling GitHub Actions email/web notifications; notification delivery has not been verified. GitHub may delay or disable inactive schedules. This is periodic verification, not continuous monitoring or an uptime guarantee.
+| Document | Purpose |
+| --- | --- |
+| [Completion checklist](docs/completion-checklist.md) | Current scope, release evidence, historical decisions, and rollback target |
+| [Free-alternative acceptance scope](docs/free-alternatives.md) | Accepted implementation boundaries and research sources |
+| [Validation guide and reports](docs/validation/README.md) | Reproducible AI, identity, and risk evaluations, including failures |
+| [Project review and remediation](docs/project-review-2026-12-11.md) | Findings, hardening changes, and verification |
+| [Remaining data requirements](docs/remaining-data-requirements.md) | Requirements for a future live global equity-data deployment |
+| [Environment template](apps/web/.env.example) | Server-side configuration reference |
 
-Request protection applies client limits before body parsing and shared capacity limits only after input validation. AI permits four requests per client per minute, portfolio analysis five, and backtests eight; shared ceilings remain ten, ten and twenty. On Vercel only the platform `x-vercel-forwarded-for` address is trusted and hashed; other deployments use one unidentified-client bucket until a trusted ingress is implemented. Shared-network visitors share an allowance. Redis failures return 503, exhausted allowances 429. Distributed attacks can still exhaust finite global capacity; application limits complement platform ingress protection.
+---
 
-Pages use per-request nonces and an enforced script CSP, so HTML is dynamically rendered and not publicly cached. Inline styles remain permitted for React/chart styling. The TradingView loader runs in a sandbox without same-origin access to holdings. Research data handling is described at `/privacy`; do not promise zero provider retention without verifying account settings.
+Built and maintained by **Nihal** ([MODRIC1009](https://github.com/MODRIC1009)).
 
-For a release, stage with `vercel deploy --prod --skip-domain`, run the health script with `CHECK_BASE_URL` set to that deployment's HTTPS URL, verify portfolio and research interactions, then use `vercel promote <tested-url>`. If a release regresses, promote the last verified Ready deployment and rerun the checks. Review runtime errors and revert the offending Git commit before the next release. Never copy secrets into a rollback command or report. The promotion workflow has been exercised; a deliberate production-failure recovery drill has not.
-
-**Research:** local provider mode supports an OpenAI-compatible endpoint through `AI_PROVIDER`, `AI_BASE_URL`, `AI_API_KEY`, and `AI_MODEL`. Available server-side evidence grounds the prompt. Identical requests share a short process cache. Schema validation does not guarantee factual correctness. Local Ollama requires a reachable running server and has not met public-service latency goals. Configured Groq provides educational answers, with optional dated SEC facts but no sample prices presented as evidence.
-
-## Development
-
-Keep reusable financial calculations in the packages, and application orchestration in `apps/web/lib`. Preserve instrument identity, data provenance, and explicit unavailable states. Add regression coverage for calculation and provider behavior changes. Run the quality checks before publishing changes.
-
-TickerApp is an educational analytical tool, not financial advice. Model scores and historical simulations are not official ratings or guarantees of future performance.
-
-Created by **Nihal** — [GitHub repository](https://github.com/MODRIC1009/TickerApp).
+TickerApp is an educational analytical tool, not financial advice. Historical simulations and model outputs do not guarantee future performance.
