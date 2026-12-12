@@ -9,7 +9,7 @@
 
 TickerApp is a personal finance-technology project built as a TypeScript monorepo. It brings security discovery, historical risk analysis, strategy backtesting, browser-local portfolios, and structured educational research into one interface. Reusable domain packages separate financial calculations from the web application and its provider integrations.
 
-> **Current data scope:** equity quotes, risk calculations, portfolios, and backtests use labeled sample data. The deployed application uses Groq for real AI responses, dated SEC filing evidence, and separate TradingView market charts. Chart data is never used as an input to TickerApp calculations.
+> **Public deployment:** equity quotes, risk calculations, portfolios, and backtests use labeled sample data. The deployed application uses Groq for real AI responses, dated SEC filing evidence, and separate TradingView market charts. Local Twelve Data mode supports the worldwide security directory and provider-backed quotes/history where the configured plan permits. Chart data is never used as an input to TickerApp calculations.
 
 ## Contents
 
@@ -29,7 +29,7 @@ TickerApp is a personal finance-technology project built as a TypeScript monorep
 
 | Area | What is implemented |
 | --- | --- |
-| Security discovery | Search, exchange-aware listings, duplicate handling, live OpenFIGI identity lookup, and explicit selection when a venue is ambiguous. |
+| Security discovery | Worldwide directory in Twelve Data mode, preferred-listing selection using SEC/NSE/ASX references and explicit issuer mappings, secondary-symbol redirects, security-type filtering, live OpenFIGI identity lookup, and explicit handling of ambiguity. |
 | Equity analysis | Historical charts, explainable risk components, observation dates, input coverage, and explicit unavailable states. |
 | Strategy backtesting | Indicator strategies, next-observation execution, transaction costs, returns, drawdowns, and trade outcomes. |
 | Portfolio workspace | Browser-local holdings, JSON import/export, valuation by currency, concentration, correlations, volatility, drawdown, and tail-loss estimates. |
@@ -38,13 +38,15 @@ TickerApp is a personal finance-technology project built as a TypeScript monorep
 | Market charts | Separate TradingView charts with provider branding, provider-controlled coverage and delays, retry handling, and an external-link fallback. |
 | Operational safeguards | Shared Redis request budgets, input validation, security headers, automated quality gates, scheduled functional checks, and documented recovery. |
 
-The public equity samples are **AAPL, MSFT, NVDA, and RELIANCE**. Identity lookup and the external chart widget have their own coverage; finding a security there does not make it available for TickerApp equity calculations.
+The public equity samples are **AAPL, MSFT, NVDA, and RELIANCE**; this four-security sample catalog is separate from the worldwide directory available in local Twelve Data mode. Identity lookup and the external chart widget have their own coverage; finding a security there does not make it available for TickerApp equity calculations.
 
 ## Project status
 
 **All seven requirements in the agreed project scope are implemented.** This is **7 of the original 10 suggestions**, with AI evaluation, global identity lookup, and risk validation completed under the documented [free-alternative acceptance scope](docs/free-alternatives.md).
 
 The three excluded requirements are a verified free global equity feed licensed for public display, real equity data throughout the application, and an entirely live-data website. These remain unimplemented. A qualifying data source and its permissions must be verified before that scope can change.
+
+The latest completion review also explicitly excludes authoritative primary-exchange assignment for every worldwide stock. The project is complete within this agreed scope; universal primary-listing verification and licensed global live-data coverage are not claimed. Passing the defined checks is not a guarantee of zero future defects.
 
 The project uses free service tiers; capacity, availability, and quotas still apply. The [completion checklist](docs/completion-checklist.md) records the current release, evidence, exclusions, and historical decisions.
 
@@ -134,6 +136,16 @@ Keep services on their Free plans and automatic paid upgrades disabled. Live eva
 
 The Twelve Data adapter supports local/provider development through `MARKET_DATA_PROVIDER=twelve-data` and `TWELVE_DATA_API_KEY`, with public-demo mode disabled. It includes caching, request coalescing, dated fallback observations, and quota safeguards. It is **not enabled as the public equity feed**; a personal API key does not establish public redistribution rights or worldwide coverage.
 
+#### Worldwide directory and preferred listings
+
+With `PUBLIC_DEMO_MODE=0` and `MARKET_DATA_PROVIDER=twelve-data`, discovery loads the provider's worldwide stock directory. Concurrent cold searches share one request, with a 90-second download timeout and a three-hour process cache. A failed refresh retains the previous directory; an unavailable initial download returns the built-in catalog with an explicit limitation.
+
+Listing selection combines explicit issuer mappings with the SEC ticker/exchange register and official NSE and ASX registers. SEC reference requests require `SEC_USER_AGENT`; this is separate from enabling SEC research. NSE and ASX matches require the exchange, ticker, and normalized company name to agree. Independent register failures preserve successful references. Known secondary links redirect to the selected stock, including Costco's former London link to `COST:XNGS` on Nasdaq.
+
+The directory excludes incomplete records, provider-classified non-stock instruments, and recognizable debt names. It retains country codes, separate preferred-share series, explicitly named share classes, and unrelated companies sharing a ticker. Conflicting references and unresolved identities remain distinct rather than being assigned an unsupported primary market.
+
+The [12 December 2026 directory audit](docs/validation/global-listing-audit.md) processed **217,106 records across 70 exchanges**. Its snapshot selected **113,790 listings**, matched **8,614** selected listings to exchange references, and produced **28,334 secondary-symbol redirects**. These are dated listing counts, not unique companies or guaranteed live-price coverage. **105,176 selected listings lacked a matched exchange reference**; exchange membership alone does not certify a worldwide primary listing. Live counts can change with provider and register updates.
+
 Outside public-demo mode, the AI package also supports an OpenAI-compatible endpoint through `AI_PROVIDER`, `AI_BASE_URL`, `AI_API_KEY`, and `AI_MODEL`. These adapters do not establish that every external service is free or ready for public deployment. Review the [remaining data requirements](docs/remaining-data-requirements.md) before changing the public operating mode.
 
 ## Analytical methodology
@@ -156,12 +168,13 @@ The public [methodology page](https://tickerapp-five.vercel.app/methodology) and
 
 ## Quality and validation
 
-The recorded completion review on **12 December 2026** passed **581 automated tests across 88 files**, type checking, lint, a production build, and **18 browser checks including 8 axe accessibility scans**. These are dated results; the workflow badges show current workflow status.
+The latest implementation review on **12 December 2026**, merged in [PR #9](https://github.com/MODRIC1009/TickerApp/pull/9), passed **594 automated tests across 90 files**, type checking, lint, a production build, and **18 browser checks including 8 axe accessibility scans**. GitHub's required Quality checks also passed. These are dated results; the workflow badges show current workflow status.
 
 | Evidence | Recorded result and interpretation |
 | --- | --- |
 | AI evaluation | 9/9 filing checks, 4/4 behavioral checks, and 7/8 reviewed numerical cases. The numerical miss and earlier failed runs are retained; this is a bounded evaluation, not general accuracy certification. |
 | Instrument identity | 20/21 reference listings returned a unique provider match; ambiguity stays explicit. A FIGI match does not certify a primary listing or benchmark. |
+| Worldwide directory | All 217,106 snapshot records processed; five structural checks passed for venue-qualified symbols, allowed security types, visible redirect targets, no redirect chains, and country-code retention. Fresh local searches verified US, Indian, and Australian examples and the Costco redirect. |
 | Risk validation | Independent arithmetic references and empirical diagnostics across five regional research histories. These do not establish calibrated issuer-level scores. |
 | Production checks | Public pages, security headers, protected analytics, reference FX, historical-risk safeguards, shared storage, and real AI responses. |
 
@@ -239,6 +252,7 @@ Read [`apps/web/AGENTS.md`](apps/web/AGENTS.md) before changing application code
 | [Completion checklist](docs/completion-checklist.md) | Current scope, release evidence, historical decisions, and rollback target |
 | [Free-alternative acceptance scope](docs/free-alternatives.md) | Accepted implementation boundaries and research sources |
 | [Validation guide and reports](docs/validation/README.md) | Reproducible AI, identity, and risk evaluations, including failures |
+| [Global listing audit](docs/validation/global-listing-audit.md) | Full-directory counts, exchange references, selection safeguards, unresolved identities, and reproduction instructions |
 | [Project review and remediation](docs/project-review-2026-12-11.md) | Findings, hardening changes, and verification |
 | [Remaining data requirements](docs/remaining-data-requirements.md) | Requirements for a future live global equity-data deployment |
 | [Environment template](apps/web/.env.example) | Server-side configuration reference |
