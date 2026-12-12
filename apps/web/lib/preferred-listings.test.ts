@@ -1,8 +1,26 @@
 import { expect, it } from "vitest";
 import type { Instrument } from "@tickerapp/shared";
-import { preferredListingAliases, selectPreferredListings, searchPreferredListings } from "./preferred-listings";
+import { listingReferenceCatalog, preferredListingAliases, selectPreferredListings, searchPreferredListings } from "./preferred-listings";
 
 const stock = (symbol: string, name: string, exchangeId: string, currency = "USD"): Instrument => ({ symbol, name, exchangeId, currency, countryCode: "", assetClass: "equity" });
+
+it("filters provider-classified derivatives even when the name resembles a company", () => {
+  const source = { providerId: "twelve-data", providerSymbol: "ABC" };
+  const common = { ...stock("ABC:XNYS", "Example Corp", "nyse"), metadata: { source: { ...source, securityType: "Common Stock" } } };
+  const warrant = { ...common, symbol: "ABCW:XNYS", metadata: { source: { ...source, securityType: "Warrant" } } };
+  const right = { ...common, symbol: "ABCR:XNYS", metadata: { source: { ...source, securityType: "Right" } } };
+  const preferred = { ...common, symbol: "ABC.P:XNYS", metadata: { source: { ...source, securityType: "Preferred Stock" } } };
+  const otherPreferred = { ...preferred, symbol: "ABC.Q:XNYS" };
+  const selected = selectPreferredListings([common, warrant, right, preferred, otherPreferred], [common]);
+  expect(new Set(selected.map(item => item.symbol))).toEqual(new Set(["ABC.P:XNYS", "ABC.Q:XNYS", "ABC:XNYS"]));
+  expect(preferredListingAliases([warrant, right, preferred], [common])).toEqual({});
+});
+
+it("does not turn conflicting cross-country registrations into a primary-market claim", () => {
+  const rows = [stock("DUAL:XNYS", "Dual Holdings", "nyse"), stock("DUAL:XASX", "Dual Holdings", "asx", "AUD")];
+  expect(listingReferenceCatalog(rows).has("dual holdings")).toBe(false);
+  expect(selectPreferredListings(rows, rows)).toHaveLength(2);
+});
 it("never merges uncatalogued companies solely because their names match", () => {
   const rows = [stock("ABC:XNYS", "United Holdings", "nyse"), stock("UNI:XLON", "United Holdings", "lse", "GBP")];
   expect(selectPreferredListings(rows)).toHaveLength(2);
@@ -51,6 +69,7 @@ it("excludes debt and covered warrants and prioritizes exact company-name search
   expect(searchPreferredListings(rows, "Amazon.com")).toEqual([primary]);
   expect(searchPreferredListings(rows, "Tesla")).toEqual([tesla]);
   expect(selectPreferredListings([stock("BOND:XNYS", "Bond Software Inc.", "nyse")])).toHaveLength(1);
+  expect(selectPreferredListings([stock("AT0000A2QZJ0:XWBO", "Erste Group Bank AG 0% Perpetual Bond", "VSE")])).toHaveLength(0);
 });
 
 it("does not redirect ambiguous names or distinct stable identities", () => {

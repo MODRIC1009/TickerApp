@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+vi.mock("./listing-references", () => ({ getListingReferences: vi.fn(async () => []) }));
 
 const directoryGlobal = globalThis as typeof globalThis & {
   tickerPreferredDirectoryV1?: unknown;
@@ -24,6 +25,14 @@ const records = [
   { symbol: "COST", name: "Costco Wholesale Corporation", exchange: "NASDAQ", mic_code: "XNGS", country: "United States", currency: "USD", type: "Common Stock" },
   { symbol: "7203", name: "Toyota Motor Corporation", exchange: "Tokyo", mic_code: "XTKS", country: "Japan", currency: "JPY", type: "Common Stock" },
 ];
+
+it("discards incomplete records without losing the valid worldwide directory", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data: [...records, null, { ...records[0], name: " " }, { ...records[0], symbol: "" }] })));
+  const { getSecurityDirectory } = await import("./security-directory");
+  const directory = await getSecurityDirectory();
+  expect(directory.limitation).toBeUndefined();
+  expect(directory.instruments).toHaveLength(2);
+});
 
 it("finishes a slow worldwide catalog download and shares it across searches", async () => {
   vi.useFakeTimers();

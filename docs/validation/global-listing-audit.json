@@ -1,0 +1,169 @@
+{
+  "generatedAt": "2026-12-12T15:44:45.374Z",
+  "source": "https://api.twelvedata.com/stocks",
+  "sourceSha256": "c67a30dacb09a02ac9fb13cc77ff451fe258fce93a58dad7a5bebfe4f5f9dad3",
+  "referenceSources": {
+    "sec": "https://www.sec.gov/files/company_tickers_exchange.json",
+    "nse": "https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv",
+    "asx": "https://www.asx.com.au/asx/research/ASXListedCompanies.csv"
+  },
+  "rawRecords": 217106,
+  "exchanges": 70,
+  "invalidRecordsExcluded": 105,
+  "excludedBySecurityType": 27015,
+  "referenceCandidates": 8881,
+  "selectedListings": 113790,
+  "referenceMatchedSelectedListings": 8614,
+  "withoutMatchedExchangeReference": 105176,
+  "secondaryListingRedirects": 28334,
+  "unresolvedNameGroups": 13334,
+  "validIsinsInProviderFeed": 0,
+  "checks": {
+    "allSelectedSymbolsHaveVenue": true,
+    "noExcludedSecurityTypesSelected": true,
+    "aliasesOnlyTargetVisibleListings": true,
+    "noRedirectChains": true,
+    "knownProviderCountriesRetained": true
+  },
+  "unresolvedExamples": [
+    {
+      "name": "raiffeisen bank international ag",
+      "listings": 1839,
+      "examples": [
+        "0NXR:XLON",
+        "1RBI:XMIL",
+        "AT0000A0CV71:XWBO",
+        "AT0000A23RA1:XWBO",
+        "AT0000A23RB9:XWBO"
+      ]
+    },
+    {
+      "name": "erste group bank ag",
+      "listings": 1425,
+      "examples": [
+        "0MJK:XLON",
+        "1EBS:XMIL",
+        "AL94:XWBO",
+        "AT0000A23V66:XWBO",
+        "AT0000A25137:XWBO"
+      ]
+    },
+    {
+      "name": "landesbank baden württemberg",
+      "listings": 211,
+      "examples": [
+        "DE000LB2EQ38:XSTU",
+        "DE000LB2EQX9:XSTU",
+        "DE000LB4XE78:XSTU",
+        "DE000LB4XEP7:XSTU",
+        "DE000LB4XHQ8:XSTU"
+      ]
+    },
+    {
+      "name": "public storage",
+      "listings": 46,
+      "examples": [
+        "0KS3:XLON",
+        "P1SA34:BVMF",
+        "PSA-T:XNYS",
+        "PSA:IEXG",
+        "PSA:XMEX"
+      ]
+    },
+    {
+      "name": "crédit agricole s a",
+      "listings": 44,
+      "examples": [
+        "0HAI:XLON",
+        "1ACA:XMIL",
+        "ACA:XPAR",
+        "ACA:XWBO",
+        "ACAFN:XMEX"
+      ]
+    },
+    {
+      "name": "raiffeisen bank international a g",
+      "listings": 44,
+      "examples": [
+        "AT0000A2GDS9:XWBO",
+        "AT0000A2H9A6:XWBO",
+        "AT0000A2K9J2:XWBO",
+        "AT0000A2MZL5:XWBO",
+        "AT0000A2MZT8:XWBO"
+      ]
+    },
+    {
+      "name": "banco santander s a",
+      "listings": 40,
+      "examples": [
+        "0HLE:XLON",
+        "1SANX:XMIL",
+        "BCDRF:PINX",
+        "BCSA34:BVMF",
+        "BNC:XLON"
+      ]
+    },
+    {
+      "name": "bnp par iss o e etc",
+      "listings": 36,
+      "examples": [
+        "F0GZA:XETR",
+        "F0GZB:XETR",
+        "F0GZC:XETR",
+        "F0GZD:XETR",
+        "F0GZE:XETR"
+      ]
+    },
+    {
+      "name": "alibaba group holding",
+      "listings": 35,
+      "examples": [
+        "0HCI:XLON",
+        "2RR:XDUS",
+        "2RR:XFRA",
+        "2RR:XHAN",
+        "2RR:XMUN"
+      ]
+    },
+    {
+      "name": "ing groep n v",
+      "listings": 33,
+      "examples": [
+        "0A2K:XLON",
+        "0RIC:XLON",
+        "1INGA:XMIL",
+        "1INGAm:BCXE",
+        "ING:IEXG"
+      ]
+    },
+    {
+      "name": "novo nordisk a s",
+      "listings": 33,
+      "examples": [
+        "0QIU:XLON",
+        "0TDD:XLON",
+        "N1VO34:BVMF",
+        "NNO2:XWBO",
+        "NNO262:XSWX"
+      ]
+    },
+    {
+      "name": "erste group bank ag 0 perpetual",
+      "listings": 33,
+      "examples": [
+        "AT0000A3CV60:XWBO",
+        "AT0000A3KY59:XWBO",
+        "AT0000A3MTW3:XWBO",
+        "AT0000A3MTX1:XWBO",
+        "AT0000A3MUS9:XWBO"
+      ]
+    }
+  ],
+  "limitations": [
+    "Every supplied record was processed; the audit does not verify a primary exchange or live quote for every record.",
+    "SEC, NSE and ASX registers establish listing membership. They do not establish one worldwide primary exchange for dual-listed companies.",
+    "Provider country denotes listing location, not issuer domicile. Venue FIGIs are not worldwide share-class identifiers.",
+    "Unresolved same-name listings are retained to avoid merging unrelated issuers or different share classes.",
+    "No provider plan was upgraded and no quote/history requests are made by this audit."
+  ]
+}

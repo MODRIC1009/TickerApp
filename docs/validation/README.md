@@ -2,6 +2,8 @@
 
 These reports contain measured results, including failures and unresolved cases. They do not certify full worldwide coverage or calibrated stock-loss probabilities.
 
+The [12 December full-directory listing audit](global-listing-audit.md) processes 217,106 records across 70 exchanges and documents the expanded SEC/NSE/ASX references, security-type filtering, and unresolved identity cases. Its counts describe listings, not verified unique companies or universal live-price coverage.
+
 The user subsequently authorized free alternatives preserving the suggestion ideas. The current [free acceptance scope and research sources](../free-alternatives.md) supersede the stronger completion criteria below. Historical report limitations remain valid: expert certification, authoritative worldwide primary listings/benchmarks and predictive calibration are not claimed. Numeric leverage output has been removed; the API returns `null`.
 
 `scripts/evaluate-finqa.mjs` uses a pinned expert-authored FinQA public-test subset, with reference-agreement and size filters fixed before inference. Attribution, source hash, every selected case ID and result, rounding tolerances, completion status and limitations are retained in `finqa-report.json`. It supplies full document context but never reference answers or reasoning programs. This is a small numerical-reasoning diagnostic, not FinQA leaderboard performance; possible training-data exposure is unknown.

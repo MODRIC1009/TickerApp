@@ -37,6 +37,7 @@ describe("instrument-normalizer", () => {
             "aapl",
           providerExchangeId:
             "XNAS",
+          securityType: "Common Stock",
         },
       },
     });
