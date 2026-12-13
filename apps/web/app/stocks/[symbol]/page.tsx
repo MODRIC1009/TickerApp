@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSecurityDirectory } from "@/lib/security-directory";
+import { tradingViewSymbol } from "@/lib/tradingview-symbol";
 
 import { RiskScorePanel } from "@/components/analytics/risk-score-panel";
 import { PriceHistoryChart } from "@/components/market-data/price-history-chart";
@@ -222,12 +223,15 @@ export default async function StockPage({
     instrument = null;
   }
 
+  const hasProviderInstrument = instrument !== null;
   if (!instrument && process.env.SECURITY_DIRECTORY_PROVIDER === "twelve-data") {
     instrument = (await getSecurityDirectory()).instruments.find(item => item.symbol.toUpperCase() === symbol) ?? null;
   }
+  const referenceOnly = isDemo && !hasProviderInstrument && instrument !== null;
+  const chartSymbol = instrument ? tradingViewSymbol(instrument) : null;
 
   try {
-    quote =
+    if (!referenceOnly) quote =
       await marketDataService.getQuote(
         symbol,
       );
@@ -236,7 +240,7 @@ export default async function StockPage({
   }
 
   try {
-    historicalBars =
+    if (!referenceOnly) historicalBars =
       await marketDataService.getHistoricalPrices({
         symbol,
         startDate,
@@ -254,7 +258,7 @@ export default async function StockPage({
   let riskError: string | null = null;
 
   try {
-    riskAnalysis =
+    if (!referenceOnly) riskAnalysis =
       await getRiskAnalysis(symbol);
   } catch (error) {
     riskError =
@@ -333,7 +337,7 @@ export default async function StockPage({
                     className="h-1.5 w-1.5 rounded-full bg-warning"
                     aria-hidden="true"
                   />
-                  Quote unavailable
+                  {referenceOnly ? "Chart-only listing" : "Quote unavailable"}
                 </span>
               )}
             </div>
@@ -348,7 +352,7 @@ export default async function StockPage({
           </div>
 
           <div className="lg:text-right">
-            {isDemo ? <p className="text-sm text-muted">Current market price appears in the TradingView chart below.<br />TickerApp analytics on this page use sample data.</p> : quote ? (
+            {referenceOnly ? <p className="text-sm text-muted">View provider market data in the chart below, subject to exchange availability.<br />TickerApp quotes, price history and risk analytics are not available for this listing.</p> : isDemo ? <p className="text-sm text-muted">Current market price appears in the TradingView chart below.<br />TickerApp analytics on this page use sample data.</p> : quote ? (
               <>
                 <div className="font-mono text-3xl font-semibold text-foreground">
                   {formatPrice(
@@ -467,18 +471,18 @@ export default async function StockPage({
               </h2>
 
               <p className="mt-1 text-xs text-muted">
-                {isDemo ? "Provider-supplied market chart, separate from the sample analytics above." : "Daily closing prices · ranges end at the last available observation"}
+                {isDemo ? (referenceOnly ? "Provider-supplied chart; its data is not used by TickerApp analytics." : "Provider-supplied market chart, separate from the sample analytics above.") : "Daily closing prices · ranges end at the last available observation"}
               </p>
             </div>
 
             <span className="hidden rounded-md border border-border-subtle bg-background px-2 py-1 text-[9px] font-medium uppercase tracking-[0.1em] text-muted sm:block">
-              {historicalBars.length > 0
+              {referenceOnly ? "External chart" : historicalBars.length > 0
                 ? `${historicalBars.length} sessions`
                 : "No history"}
             </span>
           </div>
 
-          {isDemo ? <div className="p-5">{instrument ? <TradingViewChart symbol={`${instrument.exchangeId === "nse" ? "NSE" : "NASDAQ"}:${instrument.symbol}`} /> : <a href="/charts" className="text-accent">Find this security in the market chart explorer</a>}</div> : historicalBars.length > 0 ? (
+          {isDemo ? <div className="p-5">{chartSymbol ? <TradingViewChart symbol={chartSymbol} /> : <a href="/charts" className="text-accent">Find this security in the market chart explorer</a>}</div> : historicalBars.length > 0 ? (
             <PriceHistoryChart
               bars={historicalBars}
             />
