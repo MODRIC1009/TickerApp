@@ -4,6 +4,9 @@ import {
   marketDataErrorResponse,
 } from "@/lib/market-data-api";
 import { getMarketDataService } from "@/lib/market-data";
+import { getSecurityDirectory } from "@/lib/security-directory";
+
+export const maxDuration = 120;
 
 export async function GET(
   request: NextRequest,
@@ -29,10 +32,11 @@ export async function GET(
     const marketDataService =
       getMarketDataService();
 
-    const instrument =
-      await marketDataService.getInstrument(
-        symbol,
-      );
+    // Reference metadata can be available even when this listing has no quote.
+    const directoryInstrument = process.env.SECURITY_DIRECTORY_PROVIDER === "twelve-data"
+      ? (await getSecurityDirectory()).instruments.find(item => item.symbol.toUpperCase() === symbol)
+      : undefined;
+    const instrument = directoryInstrument ?? await marketDataService.getInstrument(symbol);
 
     if (!instrument) {
       return NextResponse.json(

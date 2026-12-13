@@ -12,8 +12,10 @@ const globalDirectory = globalThis as typeof globalThis & { tickerPreferredDirec
 const state = globalDirectory.tickerPreferredDirectoryV1 ??= {};
 
 export async function getSecurityDirectory(): Promise<Directory> {
-  if (process.env.PUBLIC_DEMO_MODE === "1") return { instruments: GLOBAL_INSTRUMENTS.filter(item => ["AAPL", "NVDA", "MSFT", "RELIANCE"].includes(item.symbol)), source: "Sample security catalog", updatedAt: new Date().toISOString(), limitation: "Public demo: four sample securities. Prices and analysis are illustrative, not live market data." };
-  if (process.env.MARKET_DATA_PROVIDER !== "twelve-data") return { instruments: GLOBAL_INSTRUMENTS, source: "Demo catalog", updatedAt: new Date().toISOString(), limitation: "Demonstration coverage only." };
+  const publicDemo = process.env.PUBLIC_DEMO_MODE === "1";
+  const worldwideDirectory = process.env.SECURITY_DIRECTORY_PROVIDER === "twelve-data";
+  if (publicDemo && !worldwideDirectory) return { instruments: GLOBAL_INSTRUMENTS.filter(item => ["AAPL", "NVDA", "MSFT", "RELIANCE"].includes(item.symbol)), source: "Sample security catalog", updatedAt: new Date().toISOString(), limitation: "Public demo: four sample securities. Prices and analysis are illustrative, not live market data." };
+  if (!worldwideDirectory && process.env.MARKET_DATA_PROVIDER !== "twelve-data") return { instruments: GLOBAL_INSTRUMENTS, source: "Demo catalog", updatedAt: new Date().toISOString(), limitation: "Demonstration coverage only." };
   if (state.cache && state.cache.expiresAt > Date.now()) return state.cache.data;
   if (state.pending) return state.pending;
   state.pending = (async () => {
@@ -31,7 +33,14 @@ export async function getSecurityDirectory(): Promise<Directory> {
         const instrument = normalizeProviderInstrument("twelve-data", { symbol: row.symbol, name: row.name, exchange: row.exchange, micCode: row.mic_code, currency: row.currency, countryCode: row.country, instrumentType: row.type });
         return { ...instrument, exchangeId: instrument.exchangeId === "unknown" ? row.exchange : instrument.exchangeId, symbol: `${row.symbol}:${row.mic_code || row.exchange}` };
       });
-      const preferred = selectPreferredListings(instruments, await getListingReferences(instruments));
+      const selected = selectPreferredListings(instruments, await getListingReferences(instruments));
+      // Preserve the four existing sample links only on their exact home venue.
+      // Other directory listings gain metadata, never synthetic quote coverage.
+      const preferred = publicDemo ? selected.map(item => {
+        const sample = GLOBAL_INSTRUMENTS.find(candidate => ["AAPL", "NVDA", "MSFT", "RELIANCE"].includes(candidate.symbol)
+          && candidate.symbol === item.symbol.split(":")[0] && candidate.exchangeId === item.exchangeId && candidate.currency === item.currency);
+        return sample ? { ...item, symbol: sample.symbol } : item;
+      }) : selected;
       const data = { instruments: preferred, aliases: preferredListingAliases(instruments, preferred), source: "Twelve Data · preferred listings", updatedAt: new Date().toISOString() };
       state.cache = { expiresAt: Date.now() + 10_800_000, data };
       return data;

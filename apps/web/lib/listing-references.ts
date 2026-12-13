@@ -37,7 +37,7 @@ export function matchExchangeRegister(instruments: Instrument[], csv: string, ex
 
 /** Public registration reference, not a price feed or worldwide primary flag. */
 export async function getListingReferences(instruments: Instrument[]): Promise<Instrument[]> {
-  if (process.env.PUBLIC_DEMO_MODE === "1") return [];
+  if (process.env.PUBLIC_DEMO_MODE === "1" && process.env.SECURITY_DIRECTORY_PROVIDER !== "twelve-data") return [];
   const results = await Promise.allSettled([
     getSecReferences(instruments),
     getExchangeReferences(instruments, "nse", "SYMBOL", "NAME OF COMPANY"),
@@ -55,7 +55,7 @@ async function getExchangeReferences(instruments: Instrument[], exchangeId: "nse
 
 async function getSecReferences(instruments: Instrument[]): Promise<Instrument[]> {
   const userAgent = process.env.SEC_USER_AGENT?.trim();
-  if (!userAgent || process.env.PUBLIC_DEMO_MODE === "1") return [];
+  if (!userAgent) return [];
   try {
     const response = await fetch(LISTING_REFERENCE_SOURCES.sec, {
       headers: { "User-Agent": userAgent }, signal: AbortSignal.timeout(10_000), cache: "no-store",

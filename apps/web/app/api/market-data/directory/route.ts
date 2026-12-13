@@ -1,6 +1,8 @@
 import { getSecurityDirectory } from "@/lib/security-directory";
 import { searchPreferredListings } from "@/lib/preferred-listings";
 
+export const maxDuration = 120;
+
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const query = (params.get("q") ?? "").trim().toLowerCase().slice(0, 100);

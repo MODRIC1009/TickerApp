@@ -1,8 +1,9 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Instrument } from "@tickerapp/shared";
 import { getListingReferences, matchExchangeRegister, parseListingCsv } from "./listing-references";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+beforeEach(() => { vi.stubEnv("SECURITY_DIRECTORY_PROVIDER", ""); });
 const primary: Instrument = { symbol: "AMZN:XNGS", name: "Amazon.com Inc.", exchangeId: "nasdaq", countryCode: "US", currency: "USD", assetClass: "equity" };
 
 it("matches NSE and ASX by both venue/ticker and issuer name", () => {
@@ -46,4 +47,12 @@ it("keeps public demo offline and handles reference outages without inventing ma
   expect(fetch).not.toHaveBeenCalled();
   vi.stubEnv("PUBLIC_DEMO_MODE", "0");
   expect(await getListingReferences([primary])).toEqual([]);
+});
+
+it("loads exchange references for public discovery without enabling live prices", async () => {
+  vi.stubEnv("PUBLIC_DEMO_MODE", "1");
+  vi.stubEnv("SECURITY_DIRECTORY_PROVIDER", "twelve-data");
+  vi.stubEnv("SEC_USER_AGENT", "TickerApp tests contact@example.com");
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ fields: ["ticker", "exchange"], data: [["AMZN", "Nasdaq"]] })));
+  expect(await getListingReferences([primary])).toEqual([primary]);
 });
