@@ -24,6 +24,8 @@ interface StockPageProps {
   }>;
 }
 
+export const maxDuration = 120;
+
 function formatSymbol(symbol: string) {
   return decodeURIComponent(symbol)
     .trim()
@@ -188,7 +190,7 @@ export default async function StockPage({
 
   // Old search links can reference a secondary listing with no entitled data.
   // Redirect the page visibly; never relabel its quote as another exchange.
-  if (!isDemo && symbol.includes(":")) {
+  if ((!isDemo || process.env.SECURITY_DIRECTORY_PROVIDER === "twelve-data") && symbol.includes(":")) {
     const preferred = (await getSecurityDirectory()).aliases?.[symbol];
     if (preferred) redirect(`/stocks/${encodeURIComponent(preferred)}`);
   }
@@ -218,6 +220,10 @@ export default async function StockPage({
       );
   } catch {
     instrument = null;
+  }
+
+  if (!instrument && process.env.SECURITY_DIRECTORY_PROVIDER === "twelve-data") {
+    instrument = (await getSecurityDirectory()).instruments.find(item => item.symbol.toUpperCase() === symbol) ?? null;
   }
 
   try {

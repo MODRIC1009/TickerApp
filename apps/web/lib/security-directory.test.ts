@@ -11,6 +11,7 @@ beforeEach(() => {
   vi.stubEnv("PUBLIC_DEMO_MODE", "0");
   vi.stubEnv("MARKET_DATA_PROVIDER", "twelve-data");
   vi.stubEnv("SEC_USER_AGENT", "");
+  vi.stubEnv("SECURITY_DIRECTORY_PROVIDER", "");
 });
 
 afterEach(() => {
@@ -25,6 +26,34 @@ const records = [
   { symbol: "COST", name: "Costco Wholesale Corporation", exchange: "NASDAQ", mic_code: "XNGS", country: "United States", currency: "USD", type: "Common Stock" },
   { symbol: "7203", name: "Toyota Motor Corporation", exchange: "Tokyo", mic_code: "XTKS", country: "Japan", currency: "JPY", type: "Common Stock" },
 ];
+
+it("enables worldwide discovery independently of public sample quotes", async () => {
+  vi.stubEnv("PUBLIC_DEMO_MODE", "1");
+  vi.stubEnv("MARKET_DATA_PROVIDER", "demo");
+  vi.stubEnv("SECURITY_DIRECTORY_PROVIDER", "twelve-data");
+  const apple = { ...records[0], symbol: "AAPL", name: "Apple Inc." };
+  const fetch = vi.fn().mockResolvedValue(Response.json({ data: [...records, apple] }));
+  vi.stubGlobal("fetch", fetch);
+  const { getSecurityDirectory } = await import("./security-directory");
+  const directory = await getSecurityDirectory();
+  expect(directory.instruments.map(item => item.symbol)).toEqual(expect.arrayContaining(["COST:XNGS", "7203:XTKS", "AAPL"]));
+  expect(directory.aliases?.["AAPL:XNGS"]).toBe("AAPL");
+  expect(directory.source).toContain("Twelve Data");
+  const { DemoMarketDataProvider } = await import("@tickerapp/market-data");
+  const demo = new DemoMarketDataProvider();
+  expect((await demo.getQuote("AAPL"))?.price).toBe(232.45);
+  await expect(demo.getQuote("COST:XNGS")).rejects.toMatchObject({ code: "not_found" });
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it("keeps the offline sample setup when the directory override is absent", async () => {
+  vi.stubEnv("PUBLIC_DEMO_MODE", "1");
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  const { getSecurityDirectory } = await import("./security-directory");
+  expect((await getSecurityDirectory()).instruments).toHaveLength(4);
+  expect(fetch).not.toHaveBeenCalled();
+});
 
 it("discards incomplete records without losing the valid worldwide directory", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data: [...records, null, { ...records[0], name: " " }, { ...records[0], symbol: "" }] })));

@@ -38,7 +38,7 @@ TickerApp is a personal finance-technology project built as a TypeScript monorep
 | Market charts | Separate TradingView charts with provider branding, provider-controlled coverage and delays, retry handling, and an external-link fallback. |
 | Operational safeguards | Shared Redis request budgets, input validation, security headers, automated quality gates, scheduled functional checks, and documented recovery. |
 
-The public equity samples are **AAPL, MSFT, NVDA, and RELIANCE**; this four-security sample catalog is separate from the worldwide directory available in local Twelve Data mode. Identity lookup and the external chart widget have their own coverage; finding a security there does not make it available for TickerApp equity calculations.
+The public equity samples are **AAPL, MSFT, NVDA, and RELIANCE**. Vercel enables the worldwide reference directory independently, so discovery is not restricted to those four samples. Additional listings show their company and exchange metadata; finding a listing does not grant quote/history access or enable live TickerApp equity calculations.
 
 ## Project status
 
@@ -121,6 +121,7 @@ Use `apps/web/.env.local` locally and server-side environment variables on the h
 | --- | --- |
 | `PUBLIC_DEMO_MODE=1` | Forces sample equity data and retains contextual disclosures. Use for the current public scope at build time and runtime. |
 | `MARKET_DATA_PROVIDER=demo` | Selects the sample market-data adapter for local development. |
+| `SECURITY_DIRECTORY_PROVIDER=twelve-data` | Enables worldwide reference listings independently of the financial-data provider. Enabled on Vercel while `PUBLIC_DEMO_MODE=1` remains in force. Leave unset for offline sample discovery. |
 | `AI_PROVIDER=demo-ai` | Explicit template research for local development; does not call an AI model. |
 | `AI_PROVIDER=groq` + `GROQ_API_KEY` | Enables hosted educational AI using `openai/gpt-oss-120b`, including in public-demo mode. |
 | `SEC_RESEARCH_ENABLED=1` + `SEC_USER_AGENT` | Enables dated US filing evidence. Supply an application identity and a real contact address for SEC requests. |
@@ -138,7 +139,7 @@ The Twelve Data adapter supports local/provider development through `MARKET_DATA
 
 #### Worldwide directory and preferred listings
 
-With `PUBLIC_DEMO_MODE=0` and `MARKET_DATA_PROVIDER=twelve-data`, discovery loads the provider's worldwide stock directory. Concurrent cold searches share one request, with a 90-second download timeout and a three-hour process cache. A failed refresh retains the previous directory; an unavailable initial download returns the built-in catalog with an explicit limitation.
+With `SECURITY_DIRECTORY_PROVIDER=twelve-data`, discovery loads the provider's worldwide stock directory even when financial calculations use sample data. Local live-provider mode also enables this directory by default. Concurrent cold searches share one request, with a 90-second download timeout and a three-hour process cache. Directory routes allow 120 seconds for the initial download and exchange-reference matching on Vercel. A failed refresh retains the previous directory; an unavailable initial download returns the built-in catalog with an explicit limitation.
 
 Listing selection combines explicit issuer mappings with the SEC ticker/exchange register and official NSE and ASX registers. SEC reference requests require `SEC_USER_AGENT`; this is separate from enabling SEC research. NSE and ASX matches require the exchange, ticker, and normalized company name to agree. Independent register failures preserve successful references. Known secondary links redirect to the selected stock, including Costco's former London link to `COST:XNGS` on Nasdaq.
 
