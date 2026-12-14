@@ -55,6 +55,20 @@ it("keeps the offline sample setup when the directory override is absent", async
   expect(fetch).not.toHaveBeenCalled();
 });
 
+it("redirects the Canadian Microsoft link directly to the existing public Nasdaq sample", async () => {
+  vi.stubEnv("PUBLIC_DEMO_MODE", "1");
+  vi.stubEnv("SECURITY_DIRECTORY_PROVIDER", "twelve-data");
+  const common = { ...records[0], symbol: "MSFT", name: "Microsoft Corporation Common Stock" };
+  const receipt = { ...common, name: "Microsoft Corp.", exchange: "NEO", mic_code: "NEOE", currency: "CAD", country: "Canada", type: "Depositary Receipt" };
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data: [receipt, common] })));
+  const { getSecurityDirectory } = await import("./security-directory");
+  const directory = await getSecurityDirectory();
+  expect(directory.instruments.map(item => item.symbol)).toEqual(["MSFT"]);
+  expect(directory.instruments[0].exchangeId).toBe("nasdaq");
+  expect(directory.aliases?.["MSFT:NEOE"]).toBe("MSFT");
+  expect(directory.aliases?.["MSFT:XNGS"]).toBe("MSFT");
+});
+
 it("discards incomplete records without losing the valid worldwide directory", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data: [...records, null, { ...records[0], name: " " }, { ...records[0], symbol: "" }] })));
   const { getSecurityDirectory } = await import("./security-directory");

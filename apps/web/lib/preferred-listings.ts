@@ -13,6 +13,9 @@ export function issuerKey(name: string): string {
     .replace(/\b(?:sponsored|unsponsored|adr|cdr|bdr|cedear|cedar)\b/g, "")
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .replace(/\s+/g, " ").trim()
+    // Generic security labels are not issuer names. Keep explicit classes
+    // (e.g. Class A) and preferred-share descriptions intact.
+    .replace(/\s+(?:common stock|common shares|ordinary shares)$/, "").trim()
     .replace(/\s+(?:incorporated|inc|corporation|corp|limited|ltd|plc)$/, "").trim();
 }
 
@@ -66,7 +69,7 @@ export function selectPreferredListings(instruments: Instrument[], references: I
     if (!isStockListing(item)) continue;
     const issuer = issuerKey(item.name);
     // Opaque provider labels and derivatives are not identifiable company stocks.
-    if (!issuer || issuer === issuerKey(ticker(item)) || /\b(?:warrants?|cw(?:\d+|\s+(?:call|put))|call\s+\d+|put\s+\d+|(?:senior\s+)?notes?\s+(?:due|\d)|(?:corp(?:orate)?|perpetual|convertible)\s+bonds?)\b|\d(?:\.\d+)?%.*\b20\d{2}\b/i.test(item.name)) continue;
+    if (!issuer || (issuer === issuerKey(ticker(item)) && !/\b(?:common stock|common shares|ordinary shares)\b/i.test(item.name)) || /\b(?:warrants?|cw(?:\d+|\s+(?:call|put))|call\s+\d+|put\s+\d+|(?:senior\s+)?notes?\s+(?:due|\d)|(?:corp(?:orate)?|perpetual|convertible)\s+bonds?)\b|\d(?:\.\d+)?%.*\b20\d{2}\b/i.test(item.name)) continue;
     const kind = shareKind(item);
     // Names alone are not issuer IDs. Only collapse unknown issuers when the
     // feed supplies a stable identifier; otherwise preserve distinct listings.

@@ -1,8 +1,37 @@
 import { expect, it } from "vitest";
 import type { Instrument } from "@tickerapp/shared";
-import { listingReferenceCatalog, preferredListingAliases, selectPreferredListings, searchPreferredListings } from "./preferred-listings";
+import { issuerKey, listingReferenceCatalog, preferredListingAliases, selectPreferredListings, searchPreferredListings } from "./preferred-listings";
 
 const stock = (symbol: string, name: string, exchangeId: string, currency = "USD"): Instrument => ({ symbol, name, exchangeId, currency, countryCode: "", assetClass: "equity" });
+
+it("matches Microsoft's common-stock name to its Canadian receipt and redirects it to Nasdaq", () => {
+  const rows = [stock("MSFT:NEOE", "Microsoft Corp.", "NEO", "CAD"), stock("MSFT:XNGS", "Microsoft Corporation Common Stock", "nasdaq"), stock("0QYP:XLON", "Microsoft Corporation Common Stock", "lse"), stock("ZMSF:NEOE", "Microsoft Corporation", "NEO", "CAD")];
+  const selected = selectPreferredListings(rows);
+  expect(selected.map(item => item.symbol)).toEqual(["MSFT:XNGS"]);
+  expect(preferredListingAliases(rows, selected)).toMatchObject({ "MSFT:NEOE": "MSFT:XNGS", "0QYP:XLON": "MSFT:XNGS", "ZMSF:NEOE": "MSFT:XNGS" });
+  expect(searchPreferredListings(selected, "Microsoft")).toEqual(selected);
+  expect(selectPreferredListings([...rows].reverse())).toEqual(selected);
+});
+
+it.each(["Common Stock", "Common Shares", "Ordinary Shares"])("ignores the generic %s suffix for reference-backed issuers", label => {
+  const primary = stock("EXAMPLE:XNYS", `Example Corporation ${label}`, "nyse");
+  const rows = [primary, stock("EXAMPLE:NEOE", "Example Corp.", "NEO", "CAD")];
+  expect(selectPreferredListings(rows, [primary])).toEqual([primary]);
+  expect(issuerKey(primary.name)).toBe("example");
+});
+
+it("preserves explicit classes and preferred series when removing generic share labels", () => {
+  const rows = [stock("ABC.A:XNYS", "Example Corp Class A Common Stock", "nyse"), stock("ABC.B:XNYS", "Example Corp Class B Common Stock", "nyse"), stock("ABC.P:XNYS", "Example Corp Series A Preferred Stock", "nyse")];
+  expect(new Set(rows.map(item => issuerKey(item.name))).size).toBe(3);
+  expect(selectPreferredListings(rows, rows)).toHaveLength(3);
+  expect(issuerKey("Common Stock Holdings Inc.")).toBe("common stock holdings");
+});
+
+it("retains named issuers when the cleaned company name happens to equal its ticker", () => {
+  const primary = stock("NIO:XNYS", "NIO Inc. Common Stock", "nyse");
+  expect(selectPreferredListings([primary])).toEqual([primary]);
+  expect(selectPreferredListings([stock("OPAQUE:XNYS", "OPAQUE", "nyse")])).toEqual([]);
+});
 
 it("filters provider-classified derivatives even when the name resembles a company", () => {
   const source = { providerId: "twelve-data", providerSymbol: "ABC" };
