@@ -11,6 +11,12 @@ TickerApp is a personal finance-technology project built as a TypeScript monorep
 
 > **Public deployment:** equity quotes, risk calculations, portfolios, and backtests use labeled sample data. The deployed application uses Groq for real AI responses, dated SEC filing evidence, and separate TradingView market charts. Local Twelve Data mode supports the worldwide security directory and provider-backed quotes/history where the configured plan permits. Chart data is never used as an input to TickerApp calculations.
 
+## Investment lab
+
+Open `/lab` to compare stocks, search issuer filings and test portfolio allocations. The [research guide](research/README.md) explains the separate stock and regional models, their limitations and how to reproduce the Python experiments.
+
+On 8,645 held-out regional observations, XGBoost reduced Brier loss from 0.1888 to 0.1829 for a 5% drawdown over 20 sessions. F1 was 0.249 at a 50% threshold. Overlapping windows reduce the effective sample size. The snapshot ends on 30 October 2026 and provides historical research context only.
+
 ## Contents
 
 - [Capabilities](#capabilities)
@@ -31,6 +37,9 @@ TickerApp is a personal finance-technology project built as a TypeScript monorep
 | --- | --- |
 | Security discovery | Worldwide directory in Twelve Data mode, preferred-listing selection using SEC/NSE/ASX references and explicit issuer mappings, secondary-symbol redirects, security-type filtering, live OpenFIGI identity lookup, and explicit handling of ambiguity. |
 | Equity analysis | Historical charts, explainable risk components, observation dates, input coverage, and explicit unavailable states. |
+| Stock comparison | Local watchlists, filing ratios, momentum filters, SEC passages and an individual drawdown experiment that withholds unsupported estimates. |
+| Portfolio experiments | Five allocation methods, a sampled efficient frontier, correlation heatmap, 10,000 block-bootstrap scenarios, walk-forward comparisons, sensitivity analysis and report exports. |
+| Regional research | DuckDB and Parquet pipeline, six classifier configurations, volatility and downside models, regime analysis, calibration, drift and TreeSHAP explanations. |
 | Strategy backtesting | Indicator strategies, next-observation execution, transaction costs, returns, drawdowns, and trade outcomes. |
 | Portfolio workspace | Browser-local holdings, JSON import/export, valuation by currency, concentration, correlations, volatility, drawdown, and tail-loss estimates. |
 | Reference FX | Optional reporting-currency valuation using dated Frankfurter/ECB reference rates, with incomplete conversions withheld. |
@@ -169,7 +178,7 @@ The public [methodology page](https://tickerapp-five.vercel.app/methodology) and
 
 ## Quality and validation
 
-The latest implementation review on **12 December 2026**, merged in [PR #9](https://github.com/MODRIC1009/TickerApp/pull/9), passed **594 automated tests across 90 files**, type checking, lint, a production build, and **18 browser checks including 8 axe accessibility scans**. GitHub's required Quality checks also passed. These are dated results; the workflow badges show current workflow status.
+Local verification on **31 December 2026** passed **635 Vitest tests across 95 files**, **4 Python tests** and **21 Playwright checks**, including accessibility scans. Type checking, lint and the production build passed. A local production-mode check of `AA:XNYS` returned seven SEC facts and a Groq response without sample price history. Workflow badges reflect the remote branch separately.
 
 | Evidence | Recorded result and interpretation |
 | --- | --- |

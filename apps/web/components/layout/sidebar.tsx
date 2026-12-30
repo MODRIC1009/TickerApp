@@ -11,6 +11,7 @@ type NavigationItem = {
 };
 
 const navigation: NavigationItem[] = [
+  { label: "Investment lab", href: "/lab", description: "Compare stocks and test risk", icon: <span aria-hidden="true">∿</span> },
   { label: "Charts", href: "/charts", description: "TradingView market charts", icon: <span aria-hidden="true">↗</span> },
   { label: "Markets", href: "/markets", description: "Worldwide security directory", icon: <span aria-hidden="true">◎</span> },
   {

@@ -1,5 +1,6 @@
 
 import { PrivatePortfolioWorkspace } from "@/components/portfolio/private-portfolio-workspace";
+import Link from "next/link";
 
 export default function PortfolioPage() {
   return (
@@ -21,6 +22,7 @@ export default function PortfolioPage() {
 
       <div className="space-y-6">
         <PrivatePortfolioWorkspace />
+        <Link className="mt-3 inline-block text-sm text-accent" href="/lab">Test allocations and stress scenarios →</Link>
       </div>
     </div>
   );

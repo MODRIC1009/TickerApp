@@ -12,6 +12,7 @@ interface AppShellProps {
 }
 
 const mobileNavigation = [
+  { label: "Lab", href: "/lab", icon: <span aria-hidden="true">∿</span> },
   { label: "Charts", href: "/charts", icon: <span aria-hidden="true">↗</span> },
   { label: "Markets", href: "/markets", icon: <span aria-hidden="true">◎</span> },
   {
@@ -190,7 +191,7 @@ export function AppShell({
                           ? "page"
                           : undefined
                       }
-                      className={`relative flex min-w-20 flex-1 flex-col items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
+                      className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-2 text-[10px] font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
                         active
                           ? "bg-surface text-foreground shadow-[0_8px_28px_rgba(0,0,0,0.2)]"
                           : "text-muted hover:bg-surface-hover hover:text-foreground"
