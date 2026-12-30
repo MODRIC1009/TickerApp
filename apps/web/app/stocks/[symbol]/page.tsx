@@ -393,7 +393,8 @@ export default async function StockPage({
         </div>
       </section>
 
-      <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {instrument && <Link className="mt-4 inline-block text-sm text-accent hover:underline" href={`/lab?symbol=${encodeURIComponent(instrument.symbol)}`}>Compare {instrument.symbol} in the investment lab →</Link>}
+      {!referenceOnly && <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Metric
           label="Market Cap"
           value={
@@ -446,7 +447,7 @@ export default async function StockPage({
           value={currency}
           description={`${country} listing`}
         />
-      </section>
+      </section>}
 
       <section className="mt-6">
         <RiskScorePanel

@@ -58,6 +58,29 @@ afterEach(() => {
 });
 
 describe("POST /api/ai/research", () => {
+  it("verifies a directory-only equity before hosted research without sample enrichment", async () => {
+    vi.stubEnv("PUBLIC_DEMO_MODE", "1");
+    vi.stubEnv("SECURITY_DIRECTORY_PROVIDER", "twelve-data");
+    vi.stubEnv("SEC_RESEARCH_ENABLED", "0");
+    vi.stubEnv("AI_PROVIDER", "groq");
+    vi.stubEnv("GROQ_API_KEY", "test-key");
+    const directory = await import("@/lib/security-directory");
+    const alcoa = { ...instrument, symbol: "AA:XNYS", name: "Alcoa Corporation", exchangeId: "nyse" };
+    vi.spyOn(directory, "getSecurityDirectory").mockResolvedValue({
+      instruments: [alcoa], source: "fixture", updatedAt: new Date().toISOString()
+    });
+    const send = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: 429 }));
+    const { POST } = await import("./route");
+    const request = (symbol: string) => createRequest({
+      instrument: { ...alcoa, name: "Forged name", symbol }, question: "Explain asset turnover"
+    }) as never;
+    expect((await POST(request("AA:XLON"))).status).toBe(404);
+    expect(send).not.toHaveBeenCalled();
+    expect((await POST(request("AA:XNYS"))).status).toBe(429);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0][1]?.body).toContain("Alcoa Corporation");
+    expect(send.mock.calls[0][1]?.body).not.toContain("Forged name");
+  });
   it("never sends sample prices or risk measurements to hosted AI", async () => {
     vi.stubEnv("PUBLIC_DEMO_MODE", "1");
     vi.stubEnv("AI_PROVIDER", "groq");

@@ -8,11 +8,15 @@ import {
 import { aiContainer } from "../../../../lib/ai-container";
 import { aiErrorResponse } from "../../../../lib/ai-api";
 import { getMarketDataService } from "../../../../lib/market-data";
+import { getSecurityDirectory } from "@/lib/security-directory";
+
 import { getSecFundamentals } from "../../../../lib/sec-fundamentals";
 import { guardClient, guardCapacity } from "../../../../lib/request-guard";
 import { getRiskAnalysis } from "../../../../lib/risk-service";
 import { cachedResearch } from "../../../../lib/research-cache";
 import { BodyLimitError, readBoundedJson } from "@/lib/bounded-json";
+
+export const maxDuration = 120;
 
 function buildResearchAnswer(
   result: ResearchResult,
@@ -72,7 +76,10 @@ export async function POST(request: NextRequest) {
       // Never promote browser-supplied figures into verified market evidence.
       researchInput.quote = undefined;
       researchInput.metrics = undefined;
-      const canonical = await getMarketDataService().getInstrument(researchInput.instrument.symbol);
+      const symbol = researchInput.instrument.symbol.trim().toUpperCase();
+      const canonical = process.env.SECURITY_DIRECTORY_PROVIDER === "twelve-data" && symbol.includes(":")
+        ? (await getSecurityDirectory()).instruments.find(item => item.symbol.toUpperCase() === symbol)
+        : await getMarketDataService().getInstrument(symbol);
       if (!canonical) return Response.json({ error: "Research security could not be verified." }, { status: 404 });
       researchInput.instrument = canonical;
     }
@@ -83,9 +90,10 @@ export async function POST(request: NextRequest) {
       : Promise.resolve({ facts: [], retrievedAt: new Date().toISOString(), limitation: process.env.PUBLIC_DEMO_MODE === "1" ? (isDemo ? "Public demo: research is a template demonstration, not a live AI answer. No external financial sources were retrieved." : "Sample-data mode: no live market data or external financial sources were retrieved. Explain concepts only; do not treat sample figures as evidence about the real company.") : "SEC enrichment is not enabled for this non-US listing; no issuer identity match has been verified." });
 
     let quoteLimitation: string | undefined;
-    const riskPromise = getRiskAnalysis(researchInput.instrument.symbol).catch(() => undefined);
+    const skipMarket = !isDemo && process.env.PUBLIC_DEMO_MODE === "1";
+    const riskPromise = skipMarket ? undefined : getRiskAnalysis(researchInput.instrument.symbol).catch(() => undefined);
 
-    if (!researchInput.quote) {
+    if (!skipMarket && !researchInput.quote) {
       try {
         const marketDataService =
           getMarketDataService();

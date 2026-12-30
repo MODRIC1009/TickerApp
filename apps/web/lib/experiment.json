@@ -1,0 +1,606 @@
+{
+  "version": "433cf7b41c28",
+  "asOf": "2026-10-30",
+  "model": "XGBoost d2",
+  "provenance": {
+    "source": {
+      "name": "Kenneth R. French Data Library",
+      "downloadedAt": "2026-12-07T21:35:25.317911+00:00",
+      "units": "decimal USD market total returns: (Mkt-RF + RF)/100",
+      "use": "Local research diagnostics; not an equity price feed or redistribution license"
+    },
+    "series": {
+      "Developed": {
+        "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_3_Factors_Daily_CSV.zip",
+        "archive": "93418b0504e85c338ac1e8b389ed163c82782f83b112283d2dec844d0b961fbb",
+        "rows": 7000,
+        "jumps": 0
+      },
+      "Europe": {
+        "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_3_Factors_Daily_CSV.zip",
+        "archive": "23542b0392a94b3307081d4f087a8d018cec410c5d623c8939990fb02edfe414",
+        "rows": 7000,
+        "jumps": 0
+      },
+      "Japan": {
+        "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_3_Factors_Daily_CSV.zip",
+        "archive": "7088408ba38e3fb63f685c10c125aa55d4cb5d7afea37a2890f7dad9c9505190",
+        "rows": 7000,
+        "jumps": 0
+      },
+      "Asia_Pacific_ex_Japan": {
+        "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_3_Factors_Daily_CSV.zip",
+        "archive": "e71c898121e10e125f2d523456ec21ed98aeb3545505b19f32cc71e93c8ff67c",
+        "rows": 7000,
+        "jumps": 0
+      },
+      "North_America": {
+        "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_3_Factors_Daily_CSV.zip",
+        "archive": "1ecd6fa824f880a5968fd54ec3165b5a2171901cffd8e40a56a6059bd2cc9f71",
+        "rows": 7000,
+        "jumps": 0
+      }
+    },
+    "sha256": "46c295c86ea2d47db8b03184e21efa38791cdf016036eaaa86202d69872865e3"
+  },
+  "folds": [
+    {
+      "trainEnd": "2006-10-18",
+      "start": "2006-11-16",
+      "end": "2013-07-02",
+      "rows": 8645,
+      "scores": {
+        "Base rate": {
+          "brier": 0.2495395800943355,
+          "logLoss": 0.694140005161941,
+          "averagePrecision": 0.40381723539618275,
+          "f1": 0.0
+        },
+        "Logistic": {
+          "brier": 0.20858397049200042,
+          "logLoss": 0.6178630983152034,
+          "averagePrecision": 0.6366081467254961,
+          "f1": 0.5362220717670955
+        },
+        "Random forest": {
+          "brier": 0.227147967553052,
+          "logLoss": 0.6528926509747986,
+          "averagePrecision": 0.5209542284465492,
+          "f1": 0.39665211062590977
+        },
+        "Gradient boosting": {
+          "brier": 0.22811865318744884,
+          "logLoss": 0.6515478664673001,
+          "averagePrecision": 0.5296759794287291,
+          "f1": 0.4235639566893008
+        },
+        "LightGBM": {
+          "brier": 0.23879546547805575,
+          "logLoss": 0.678607461076753,
+          "averagePrecision": 0.5015152161257925,
+          "f1": 0.41411520498183707
+        },
+        "XGBoost d2": {
+          "brier": 0.2219175043895609,
+          "logLoss": 0.6386703123888053,
+          "averagePrecision": 0.5473350075475267,
+          "f1": 0.44590643274853803
+        },
+        "XGBoost d4": {
+          "brier": 0.2373887152160017,
+          "logLoss": 0.6786013325197159,
+          "averagePrecision": 0.49922449035348715,
+          "f1": 0.4182892906815021
+        }
+      },
+      "volatility": {
+        "mae": 0.056601806333657884,
+        "rmse": 0.09751142564833958,
+        "qlike": 0.4091534083274797
+      },
+      "baseline": {
+        "mae": 0.059674696259073186,
+        "rmse": 0.09165608628491863,
+        "qlike": 0.37884300570467055
+      },
+      "downside": {
+        "mae": 0.05235606909107645,
+        "rmse": 0.08423405578058996,
+        "qlike": 0.7883776281016275
+      },
+      "downsideBase": {
+        "mae": 0.057923692579574616,
+        "rmse": 0.08314323542668127,
+        "qlike": 1.0199207699969328
+      }
+    },
+    {
+      "trainEnd": "2013-06-04",
+      "start": "2013-07-03",
+      "end": "2020-02-17",
+      "rows": 8645,
+      "scores": {
+        "Base rate": {
+          "brier": 0.18048300002962836,
+          "logLoss": 0.5506812234582418,
+          "averagePrecision": 0.18658183921341817,
+          "f1": 0.0
+        },
+        "Logistic": {
+          "brier": 0.14935898107876444,
+          "logLoss": 0.472381936738525,
+          "averagePrecision": 0.29370562711359915,
+          "f1": 0.13760993274702535
+        },
+        "Random forest": {
+          "brier": 0.1544848590029664,
+          "logLoss": 0.4840275860553398,
+          "averagePrecision": 0.2825262768819363,
+          "f1": 0.21198957428323198
+        },
+        "Gradient boosting": {
+          "brier": 0.15154892755730098,
+          "logLoss": 0.47833539112906803,
+          "averagePrecision": 0.2956029689579545,
+          "f1": 0.1805758906783797
+        },
+        "LightGBM": {
+          "brier": 0.15341440154396266,
+          "logLoss": 0.4852979273750311,
+          "averagePrecision": 0.2921933344659454,
+          "f1": 0.19110690633869443
+        },
+        "XGBoost d2": {
+          "brier": 0.15258694385762384,
+          "logLoss": 0.4812206274977865,
+          "averagePrecision": 0.2947287403020359,
+          "f1": 0.167
+        },
+        "XGBoost d4": {
+          "brier": 0.156050426677163,
+          "logLoss": 0.4926062256541729,
+          "averagePrecision": 0.2824116779753656,
+          "f1": 0.18942528735632183
+        }
+      },
+      "volatility": {
+        "mae": 0.03925627127996487,
+        "rmse": 0.05434425162722164,
+        "qlike": 0.3255922071792673
+      },
+      "baseline": {
+        "mae": 0.041491084263437415,
+        "rmse": 0.06219876448946867,
+        "qlike": 0.5130193027679532
+      },
+      "downside": {
+        "mae": 0.03711679863739234,
+        "rmse": 0.051916465990465614,
+        "qlike": 0.7009335728815758
+      },
+      "downsideBase": {
+        "mae": 0.04148758063251875,
+        "rmse": 0.06037595596429614,
+        "qlike": 2.2748038744597934
+      }
+    },
+    {
+      "trainEnd": "2020-01-20",
+      "start": "2020-02-18",
+      "end": "2026-10-02",
+      "rows": 8645,
+      "scores": {
+        "Base rate": {
+          "brier": 0.18876692295144826,
+          "logLoss": 0.5658204325405299,
+          "averagePrecision": 0.24754193175245806,
+          "f1": 0.0
+        },
+        "Logistic": {
+          "brier": 0.18595406641702047,
+          "logLoss": 0.5612345991405038,
+          "averagePrecision": 0.3588887364955501,
+          "f1": 0.2468970144246897
+        },
+        "Random forest": {
+          "brier": 0.18930547575003298,
+          "logLoss": 0.5665171113057416,
+          "averagePrecision": 0.3502102592393638,
+          "f1": 0.27731352522438873
+        },
+        "Gradient boosting": {
+          "brier": 0.1833986022467994,
+          "logLoss": 0.5502850627461854,
+          "averagePrecision": 0.3562076209114153,
+          "f1": 0.2590909090909091
+        },
+        "LightGBM": {
+          "brier": 0.1879605828284173,
+          "logLoss": 0.5635035636091941,
+          "averagePrecision": 0.35196272335532075,
+          "f1": 0.2689655172413793
+        },
+        "XGBoost d2": {
+          "brier": 0.18289937671685463,
+          "logLoss": 0.5489396677007018,
+          "averagePrecision": 0.35534957937152306,
+          "f1": 0.24934036939313983
+        },
+        "XGBoost d4": {
+          "brier": 0.18966950627952187,
+          "logLoss": 0.5690834786602761,
+          "averagePrecision": 0.3482028018918199,
+          "f1": 0.26574741460357254
+        }
+      },
+      "volatility": {
+        "mae": 0.045162867519623714,
+        "rmse": 0.07953644624989964,
+        "qlike": 0.3705124268020586
+      },
+      "baseline": {
+        "mae": 0.05342234895665771,
+        "rmse": 0.09303845662243697,
+        "qlike": 0.43640380227924314
+      },
+      "downside": {
+        "mae": 0.04349715498775963,
+        "rmse": 0.07179588711157102,
+        "qlike": 0.7204456922935822
+      },
+      "downsideBase": {
+        "mae": 0.051929393873952005,
+        "rmse": 0.08411898021929007,
+        "qlike": 1.2154796127939438
+      }
+    }
+  ],
+  "forecasts": [
+    {
+      "region": "Asia_Pacific_ex_Japan",
+      "probability": 0.2921087443828583,
+      "band": "Moderate",
+      "low": 0.21844565339724192,
+      "high": 0.3033571871429136,
+      "volatility": 0.10535532165375892,
+      "downside": 0.07258423950287302,
+      "base": -0.9163967967033386,
+      "shap": {
+        "volatility 5": -0.044869933277368546,
+        "momentum 5": -0.00896422192454338,
+        "volatility 20": -0.013673597946763039,
+        "momentum 20": -0.0017908940790221095,
+        "volatility 63": -0.24917827546596527,
+        "momentum 63": 0.016214143484830856,
+        "drawdown": 0.28409209847450256,
+        "downside": -0.07339387387037277,
+        "RSI": 0.015734845772385597,
+        "MACD": -0.0016039992915466428,
+        "trend": 0.030220087617635727,
+        "skew": 0.04207953065633774,
+        "kurtosis": 0.03466343134641647,
+        "market correlation": 0.0017031473107635975,
+        "volatility shift": 0.0
+      },
+      "regime": {
+        "hmm": "Calm",
+        "kmeans": "Calm",
+        "mixture": "Calm",
+        "lastShift": "2025-04-04",
+        "breaches": {
+          "Active": {
+            "mean": 0.056320400500625784,
+            "size": 799
+          },
+          "Calm": {
+            "mean": 0.054678007290400975,
+            "size": 823
+          },
+          "Stressed": {
+            "mean": 0.061224489795918366,
+            "size": 147
+          }
+        },
+        "coverage": {
+          "kupiec": 0.2583662718977545,
+          "christoffersen": 0.0007128092821162195,
+          "after": 0.15151515151515152,
+          "normal": 0.04973037747153984
+        }
+      }
+    },
+    {
+      "region": "Developed",
+      "probability": 0.29758694767951965,
+      "band": "Moderate",
+      "low": 0.2404801757291415,
+      "high": 0.3641869930827319,
+      "volatility": 0.11252025239136548,
+      "downside": 0.07842409431840318,
+      "base": -0.9163967967033386,
+      "shap": {
+        "volatility 5": 0.012670923955738544,
+        "momentum 5": -0.00896422192454338,
+        "volatility 20": -0.001034039305523038,
+        "momentum 20": -0.0017908940790221095,
+        "volatility 63": -0.21505391597747803,
+        "momentum 63": 0.016214143484830856,
+        "drawdown": -0.02539978176355362,
+        "downside": 0.06816861778497696,
+        "RSI": 0.0188994649797678,
+        "MACD": -0.0016039992915466428,
+        "trend": 0.02251345105469227,
+        "skew": 0.010776830837130547,
+        "kurtosis": 0.1604817509651184,
+        "market correlation": 0.0017031473107635975,
+        "volatility shift": 0.0
+      },
+      "regime": {
+        "hmm": "Calm",
+        "kmeans": "Active",
+        "mixture": "Calm",
+        "lastShift": "2026-03-31",
+        "breaches": {
+          "Active": {
+            "mean": 0.056451612903225805,
+            "size": 744
+          },
+          "Calm": {
+            "mean": 0.03994673768308921,
+            "size": 751
+          },
+          "Stressed": {
+            "mean": 0.09124087591240876,
+            "size": 274
+          }
+        },
+        "coverage": {
+          "kupiec": 0.35807214072773175,
+          "christoffersen": 0.001903975794198172,
+          "after": 0.14583333333333334,
+          "normal": 0.049641148325358854
+        }
+      }
+    },
+    {
+      "region": "Europe",
+      "probability": 0.31073927879333496,
+      "band": "Moderate",
+      "low": 0.21625244860632586,
+      "high": 0.316095492018992,
+      "volatility": 0.13507330821799926,
+      "downside": 0.10019339065653253,
+      "base": -0.9163967967033386,
+      "shap": {
+        "volatility 5": -0.04084234684705734,
+        "momentum 5": -0.00896422192454338,
+        "volatility 20": -0.011601333506405354,
+        "momentum 20": -0.0017908940790221095,
+        "volatility 63": -0.15212617814540863,
+        "momentum 63": 0.008299462497234344,
+        "drawdown": 0.12306034564971924,
+        "downside": 0.0041138045489788055,
+        "RSI": -0.03505127131938934,
+        "MACD": -0.0016039992915466428,
+        "trend": 0.030220087617635727,
+        "skew": 0.03740134462714195,
+        "kurtosis": 0.16691356897354126,
+        "market correlation": 0.0017031473107635975,
+        "volatility shift": 0.0
+      },
+      "regime": {
+        "hmm": "Calm",
+        "kmeans": "Calm",
+        "mixture": "Calm",
+        "lastShift": "2026-03-03",
+        "breaches": {
+          "Active": {
+            "mean": 0.06027820710973725,
+            "size": 647
+          },
+          "Calm": {
+            "mean": 0.05174353205849269,
+            "size": 889
+          },
+          "Stressed": {
+            "mean": 0.07725321888412018,
+            "size": 233
+          }
+        },
+        "coverage": {
+          "kupiec": 0.12145940380239009,
+          "christoffersen": 9.720506105764463e-05,
+          "after": 0.1650485436893204,
+          "normal": 0.05165165165165165
+        }
+      }
+    },
+    {
+      "region": "Japan",
+      "probability": 0.28989991545677185,
+      "band": "Moderate",
+      "low": 0.2666288105779741,
+      "high": 0.30231151240056287,
+      "volatility": 0.14322749399003762,
+      "downside": 0.09346373107801009,
+      "base": -0.9163967967033386,
+      "shap": {
+        "volatility 5": -0.044869933277368546,
+        "momentum 5": -0.00896422192454338,
+        "volatility 20": -0.011601333506405354,
+        "momentum 20": -0.004343654960393906,
+        "volatility 63": -0.15425027906894684,
+        "momentum 63": -0.008164165541529655,
+        "drawdown": 0.10591906309127808,
+        "downside": 0.09907033294439316,
+        "RSI": 0.0291574839502573,
+        "MACD": -0.0016039992915466428,
+        "trend": 0.03728033974766731,
+        "skew": 0.003543505445122719,
+        "kurtosis": -0.01448950543999672,
+        "market correlation": -0.006157162599265575,
+        "volatility shift": 0.0
+      },
+      "regime": {
+        "hmm": "Calm",
+        "kmeans": "Active",
+        "mixture": "Calm",
+        "lastShift": "2026-03-10",
+        "breaches": {
+          "Active": {
+            "mean": 0.0603448275862069,
+            "size": 580
+          },
+          "Calm": {
+            "mean": 0.05377720870678617,
+            "size": 781
+          },
+          "Stressed": {
+            "mean": 0.0784313725490196,
+            "size": 408
+          }
+        },
+        "coverage": {
+          "kupiec": 0.03025402901198362,
+          "christoffersen": 0.0010885173146755432,
+          "after": 0.13761467889908258,
+          "normal": 0.056660638939119955
+        }
+      }
+    },
+    {
+      "region": "North_America",
+      "probability": 0.2826980650424957,
+      "band": "Moderate",
+      "low": 0.2598836421966553,
+      "high": 0.32853874556056856,
+      "volatility": 0.14596853808487606,
+      "downside": 0.1051982770739751,
+      "base": -0.9163967967033386,
+      "shap": {
+        "volatility 5": 0.012670923955738544,
+        "momentum 5": -0.00896422192454338,
+        "volatility 20": -0.001034039305523038,
+        "momentum 20": -0.0017908940790221095,
+        "volatility 63": -0.2546146512031555,
+        "momentum 63": 0.016214143484830856,
+        "drawdown": -0.04254107177257538,
+        "downside": 0.16185641288757324,
+        "RSI": 0.019697057083249092,
+        "MACD": -0.0016039992915466428,
+        "trend": 0.02251345105469227,
+        "skew": 0.03052489645779133,
+        "kurtosis": 0.030648138374090195,
+        "market correlation": 0.0017031473107635975,
+        "volatility shift": 0.0
+      },
+      "regime": {
+        "hmm": "Calm",
+        "kmeans": "Active",
+        "mixture": "Calm",
+        "lastShift": "2026-03-31",
+        "breaches": {
+          "Active": {
+            "mean": 0.04395604395604396,
+            "size": 819
+          },
+          "Calm": {
+            "mean": 0.03930817610062893,
+            "size": 636
+          },
+          "Stressed": {
+            "mean": 0.09235668789808917,
+            "size": 314
+          }
+        },
+        "coverage": {
+          "kupiec": 0.8660902365231523,
+          "christoffersen": 0.0005729150034881441,
+          "after": 0.15730337078651685,
+          "normal": 0.04526503871351995
+        }
+      }
+    }
+  ],
+  "calibration": [
+    {
+      "predicted": 0.08867780551189135,
+      "observed": 0.3445378151260504,
+      "n": 119
+    },
+    {
+      "predicted": 0.1559914952605596,
+      "observed": 0.1413005272407733,
+      "n": 2845
+    },
+    {
+      "predicted": 0.24662128651716075,
+      "observed": 0.22086358425678257,
+      "n": 2617
+    },
+    {
+      "predicted": 0.34595643955541977,
+      "observed": 0.32494608195542773,
+      "n": 1391
+    },
+    {
+      "predicted": 0.4434579901979156,
+      "observed": 0.3700384122919334,
+      "n": 781
+    },
+    {
+      "predicted": 0.5482062006509433,
+      "observed": 0.46021505376344085,
+      "n": 465
+    },
+    {
+      "predicted": 0.6518126431450968,
+      "observed": 0.4052044609665427,
+      "n": 269
+    },
+    {
+      "predicted": 0.7382422387599945,
+      "observed": 0.3333333333333333,
+      "n": 150
+    },
+    {
+      "predicted": 0.8031809628009796,
+      "observed": 0.625,
+      "n": 8
+    }
+  ],
+  "drift": {
+    "kurtosis": 0.21371503825914004,
+    "market correlation": 0.1904895785358353,
+    "momentum 63": 0.1382184884900016,
+    "drawdown": 0.12326687667025557,
+    "trend": 0.12021354026969625,
+    "MACD": 0.10430454312437033,
+    "momentum 20": 0.08281637059553143,
+    "skew": 0.04614373480764883,
+    "volatility 63": 0.041048308948358286,
+    "momentum 5": 0.03814773602157876,
+    "RSI": 0.036058315409207654,
+    "volatility shift": 0.03177720734488596,
+    "volatility 20": 0.020413986950460646,
+    "volatility 5": 0.007391735307657374,
+    "downside": 0.004741405195889437
+  },
+  "importance": {
+    "volatility 5": 0.03587646782398224,
+    "momentum 5": 0.013876632787287235,
+    "volatility 20": 0.008180945180356503,
+    "momentum 20": 0.004510445054620504,
+    "volatility 63": 0.1823788732290268,
+    "momentum 63": 0.008369752205908298,
+    "drawdown": 0.21438904106616974,
+    "downside": 0.17225401103496552,
+    "RSI": 0.03520707041025162,
+    "MACD": 0.0035362422931939363,
+    "trend": 0.06040417402982712,
+    "skew": 0.03370251879096031,
+    "kurtosis": 0.059314172714948654,
+    "market correlation": 0.003087572753429413,
+    "volatility shift": 0.0
+  }
+}
